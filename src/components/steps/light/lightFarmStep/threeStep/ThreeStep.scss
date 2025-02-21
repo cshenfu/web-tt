@@ -1,0 +1,51 @@
+$primary-color: var(--theme);
+$primary-light-color: var(--themeLight);
+$primary-gradation-color: var(--themeGradation);
+.three-component {
+    width: 672px;
+    margin: 0 auto;
+    min-height: calc(100vh - 270px);
+
+    .illustrate {
+        height: 42px;
+        background: #FEF1DF;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        margin-bottom: 16px;
+
+        .illustrate-icon {
+            margin: 0 12px;
+            color: $primary-color;
+        }
+    }
+
+    .handle-submit-group {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 97px;
+
+        button {
+            width: 200px;
+            height: 44px;
+            border-radius: 4px;
+            border: 2px solid $primary-color;
+            background: #ffffff;
+            color: $primary-color;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+
+            &.step-next {
+                box-shadow: 0px 5px 18px 0px $primary-light-color;
+                background: $primary-gradation-color;
+                border: none;
+                color: #ffffff;
+                margin-left: 24px;
+            }
+        }
+    }
+}

@@ -1,0 +1,48 @@
+.three-component {
+    width: 672px;
+    margin: 0 auto;
+    min-height: calc(100vh - 270px);
+
+    .illustrate {
+        height: 42px;
+        background: #FEF1DF;
+        border-radius: 4px;
+        display: flex;
+        align-items: center;
+        margin-bottom: 16px;
+
+        .illustrate-icon {
+            margin: 0 12px;
+            color: #FE830F;
+        }
+    }
+
+    .handle-submit-group {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 97px;
+
+        button {
+            width: 200px;
+            height: 44px;
+            border-radius: 4px;
+            border: 2px solid #036b64;
+            background: #ffffff;
+            color: #036b64;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+
+            &.step-next {
+                box-shadow: 0px 5px 18px 0px #9ac4c1;
+                background: linear-gradient(90deg, #3fafa8 0%, #036b64 100%);
+                border: none;
+                color: #ffffff;
+                margin-left: 24px;
+            }
+        }
+    }
+}

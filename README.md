@@ -1,4 +1,4 @@
-# WH-WEATHER-WEB
+# wh-ge-web
 
 
 
@@ -15,14 +15,14 @@ Already a pro? Just edit this README.md and make it your own. Want to make it ea
 
 ```
 cd existing_repo
-git remote add origin https://gitlab.enableai.cn/web/wh-weather-web.git
+git remote add origin https://gitlab.enableai.cn/web/wh-ge-web.git
 git branch -M main
 git push -uf origin main
 ```
 
 ## Integrate with your tools
 
-- [ ] [Set up project integrations](https://gitlab.enableai.cn/web/wh-weather-web/-/settings/integrations)
+- [ ] [Set up project integrations](https://gitlab.enableai.cn/web/wh-ge-web/-/settings/integrations)
 
 ## Collaborate with your team
 
