@@ -316,7 +316,7 @@
             if (res.isEffective) {
                 sessionStorage.setItem('projectID', file.id);
                 router.push({
-                    path: '/styleAI/createAuto',
+                    path: '/weatherAI/createAuto',
                     query: {
                         type: 'edit',
                     },
@@ -325,7 +325,7 @@
         });
         // sessionStorage.setItem('projectID', file.id);
         // router.push({
-        //     path: '/styleAI/createAuto',
+        //     path: '/weatherAI/createAuto',
         //     query: {
         //         type: 'edit',
         //     },

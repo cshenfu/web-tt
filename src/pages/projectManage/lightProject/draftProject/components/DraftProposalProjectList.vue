@@ -132,7 +132,7 @@
     const editFile = (file) => {
         sessionStorage.setItem('projectID', file.id);
         router.push({
-            path: '/styleAI/createProposal',
+            path: '/weatherAI/createProposal',
             query: {
                 type: 'draft',
             },

@@ -8,11 +8,11 @@ const themes = {
       '--themeOverall': 'linear-gradient(315deg, #FFFBF3 0%, #FFF9EE 100%)'
     },
     dark: {
-      '--theme': '#036B64',
-      '--themeLight': '#f2f7f7',
-      '--themeGradation': 'linear-gradient(90deg, #049087 0%, #3FAFA8 100%)',
+      '--theme': '#0389EA',
+      '--themeLight': '#F2F5F7',
+      '--themeGradation': 'linear-gradient( 90deg, #0389EA 0%, #11C2E3 100%)',
       '--themeProgress': '#E5F0EF',
-      '--themeOverall': 'linear-gradient(315deg, #F2FFFF 0%, #EDFDFA 100%)'
+      '--themeOverall': 'linear-gradient( 315deg, #F4FCFF 0%, #E7F5FF 100%)'
     },
   };
   

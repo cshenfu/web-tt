@@ -853,7 +853,7 @@
                         },
                     });
                 } else {
-                    router.push({ path: '/styleAI/reportResult' });
+                    router.push({ path: '/weatherAI/reportResult' });
                 }
             } else {
                 formLoading.value = false;

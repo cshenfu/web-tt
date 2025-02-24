@@ -1,35 +1,35 @@
-import createProject from '@/pages/styleAI/home/createProject.vue';
-import createAutoProject from '@/pages/styleAI/home/createAutoProject.vue';
-import createProposalProject from '@/pages/styleAI/home/createProposalProject.vue';
+import createProject from '@/pages/weatherAI/home/createProject.vue';
+import createAutoProject from '@/pages/weatherAI/home/createAutoProject.vue';
+import createProposalProject from '@/pages/weatherAI/home/createProposalProject.vue';
 
 import createLightProject from '@/pages/photovoltaicAI/home/createProject.vue';
-const STYLEAI_ROUTES = [
+const weatherAI_ROUTES = [
     {
-        path: '/styleAI',
-        name: 'styleAI',
-        component: () => import('@/pages/styleAI/Index.vue'),
-        redirect: '/styleAI/home',
+        path: '/weatherAI',
+        name: 'weatherAI',
+        component: () => import('@/pages/weatherAI/Index.vue'),
+        redirect: '/weatherAI/home',
         meta: {
             title: '风范AI',
             activeKey: 'wind', // head选中标识
             isBeta: false
         },
         children: [{
-                path: '/styleAI/home',
+                path: '/weatherAI/home',
                 name: 'Home',
-                component: () => import('@/pages/styleAI/home/Home.vue'),
+                component: () => import('@/pages/weatherAI/home/Home.vue'),
                 meta: {
                     title: '首页',
                     parentActiveKey: 'wind',
                     iconActive: 'shouyexuanzhong',
-                    icon: 'shouyemoren',
+                    icon: 'shouyeweixuan',
                     leftMenu: true //左侧菜单标识
                 },
             },
             {
-                path: '/styleAI/create',
+                path: '/weatherAI/create',
                 name: 'createProject',
-                // component: () => import('@/pages/styleAI/home/createProject.vue'),
+                // component: () => import('@/pages/weatherAI/home/createProject.vue'),
                 component: createProject,
                 meta: {
                     title: '创建一键可研项目',
@@ -38,9 +38,9 @@ const STYLEAI_ROUTES = [
                 },
             },
             {
-                path: '/styleAI/createAuto',
+                path: '/weatherAI/createAuto',
                 name: 'createAutoProject',
-                // component: () => import('@/pages/styleAI/home/createAutoProject.vue'),
+                // component: () => import('@/pages/weatherAI/home/createAutoProject.vue'),
                 component: createAutoProject,
                 meta: {
                     title: '创建AI找风资源项目',
@@ -49,9 +49,9 @@ const STYLEAI_ROUTES = [
                 },
             },
             {
-                path: '/styleAI/createProposal',
+                path: '/weatherAI/createProposal',
                 name: 'createProposalProject',
-                // component: () => import('@/pages/styleAI/home/createAutoProject.vue'),
+                // component: () => import('@/pages/weatherAI/home/createAutoProject.vue'),
                 component: createProposalProject,
                 meta: {
                     title: '创建风电项目建议书',
@@ -60,36 +60,36 @@ const STYLEAI_ROUTES = [
                 },
             },
             {
-                path: '/styleAI/project',
+                path: '/weatherAI/project',
                 name: 'project',
                 component: () => import('@/pages/projectManage/windProject/Project.vue'),
                 meta: {
-                    title: '项目',
+                    title: '下载',
                     leftMenu: true,
-                    iconActive: 'wodexiangmuxuanzhong',
-                    icon: 'wodexiangmumoren',
+                    iconActive: 'xiazaixuanzhong',
+                    icon: 'xiazaiweixuan',
                     parentActiveKey: 'wind',
                 },
             },
+            // {
+            //     path: '/weatherAI/draft',
+            //     name: 'draftLists',
+            //     component: () => import('@/pages/projectManage/windProject/draftProject/DraftList.vue'),
+            //     meta: {
+            //         title: '草稿',
+            //         leftMenu: true,
+            //         iconActive: 'xiangmucaogaoxuanzhong',
+            //         icon: 'xiangmucaogaomoren',
+            //         parentActiveKey: 'wind',
+            //     },
+            // },
             {
-                path: '/styleAI/draft',
-                name: 'draftLists',
-                component: () => import('@/pages/projectManage/windProject/draftProject/DraftList.vue'),
-                meta: {
-                    title: '草稿',
-                    leftMenu: true,
-                    iconActive: 'xiangmucaogaoxuanzhong',
-                    icon: 'xiangmucaogaomoren',
-                    parentActiveKey: 'wind',
-                },
-            },
-            {
-                path: '/styleAI/historical',
+                path: '/weatherAI/historical',
                 name: 'historicalVersion',
                 component: () => import('@/pages/projectManage/windProject/historyList/HistoricalVersion.vue'),
                 meta: {
                     title: '一键可研历史版本',
-                    leftActive: '/styleAI/project',
+                    leftActive: '/weatherAI/project',
                     parentActiveKey: 'wind',
                 },
             },
@@ -99,7 +99,7 @@ const STYLEAI_ROUTES = [
                 component: () => import('@/pages/projectManage/windProject/historyList/AutoHistoricalVersion.vue'),
                 meta: {
                     title: 'AI找风资源历史版本',
-                    leftActive: '/styleAI/project',
+                    leftActive: '/weatherAI/project',
                     parentActiveKey: 'wind',
                 },
             },
@@ -109,17 +109,17 @@ const STYLEAI_ROUTES = [
                 component: () => import('@/pages/projectManage/windProject/historyList/ProposalVersion.vue'),
                 meta: {
                     title: '项目建议书历史版本',
-                    leftActive: '/styleAI/project',
+                    leftActive: '/weatherAI/project',
                     parentActiveKey: 'wind',
                 },
             },
             {
-                path: '/styleAI/reportResult',
+                path: '/weatherAI/reportResult',
                 name: 'reportResult',
                 component: () => import('@/pages/resultReport/ReportResult.vue'),
                 meta: {
                     title: '项目结果页',
-                    leftActive: '/styleAI/project',
+                    leftActive: '/weatherAI/project',
                     parentActiveKey: 'wind',
                 },
             },
@@ -129,7 +129,7 @@ const STYLEAI_ROUTES = [
                 component: () => import('@/pages/resultReport/AutoResult.vue'),
                 meta: {
                     title: 'AI找风资源项目结果页',
-                    leftActive: '/styleAI/project',
+                    leftActive: '/weatherAI/project',
                     parentActiveKey: 'wind',
                 },
             },
@@ -150,7 +150,7 @@ const STYLEAI_ROUTES = [
                     title: '服务',
                     parentActiveKey: 'wind',
                     iconActive: 'fuwuxuanzhong',
-                    icon: 'fuwumoren',
+                    icon: 'fuwuweixuan',
                     leftMenu: true //左侧菜单标识
                 },
             },
@@ -183,7 +183,7 @@ const PHOTOVOLTAICAI_ROUTES = [
         {
             path: '/light/create',
             name: 'pvCreateProject',
-            // component: () => import('@/pages/styleAI/home/createProject.vue'),
+            // component: () => import('@/pages/weatherAI/home/createProject.vue'),
             component: createLightProject,
             meta: {
                 title: '创建一键可研项目',
@@ -274,9 +274,9 @@ const PHOTOVOLTAICAI_ROUTES = [
 // 根据环境变量切换路由
 let  routesResult= []
 if(process.env.PACK_NAME){
-    routesResult =  process.env.PACK_NAME === 'styleAI'? STYLEAI_ROUTES : PHOTOVOLTAICAI_ROUTES;
+    routesResult =  process.env.PACK_NAME === 'weatherAI'? weatherAI_ROUTES : PHOTOVOLTAICAI_ROUTES;
 }else {
-    routesResult = [...STYLEAI_ROUTES,...PHOTOVOLTAICAI_ROUTES];
+    routesResult = [...weatherAI_ROUTES,...PHOTOVOLTAICAI_ROUTES];
 }
 export const routes = [{
         path: '/',
@@ -305,11 +305,6 @@ export const routes = [{
         path: '/wh/login',
         name: 'login',
         component: () => import('@/pages/login/Login.vue'),
-    },
-    {
-        path: '/wh/platformLogin',
-        name: 'platformLogin',
-        component: () => import('@/pages/login/PlatformLogin.vue'),
     },
     {
         path: '/guide',

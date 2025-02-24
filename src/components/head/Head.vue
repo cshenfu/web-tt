@@ -47,16 +47,24 @@
                                             </template>
                                         </span>
                                     </li>
-                                    <!-- <li>
-                                <i>天同平台</i>
-                            </li> -->
+                                    <li>
+                                        <i>天同平台</i>
+                                        <span>
+                                            <div
+                                                    class="wind-head platform-head"
+                                                    v-if="item.meta.activeKey == 'wind'"
+                                                >
+                                                    <img src="@/assets/img/head/wind.png" alt="" />
+                                                </div>
+                                        </span>
+                                    </li>
                                 </ul>
                             </div>
                         </template>
                         <img class="platform-template-image" :src="currentPlatformIcon" alt="" />
                         <iconpark-icon
                             :class="isShowPlatform ? 'platform-template-iconpark-active' : ''"
-                            name="sanjiaoxiala"
+                            name="xiasanjiao"
                             :size="8"
                         ></iconpark-icon>
                     </a-popover>
@@ -172,9 +180,6 @@
         }
     }
 </style>
-<style>
-
-</style>
 <script setup>
     import { reactive, ref, onBeforeMount, onMounted, onUnmounted, watch } from 'vue';
     import { message } from 'ant-design-vue';
@@ -185,6 +190,7 @@
     import { logout } from '@/api/modules/login';
     import windPlatformIcon from '@/assets/img/head/wind.png';
     import lightPlatformIcon from '@/assets/img/head/light.png';
+    import weatherPlatformIcon from '@/assets/img/head/weather.png'
     const publicDataStore = usePublicDataStore();
     const router = useRouter();
     const activeIndex = ref(-1);

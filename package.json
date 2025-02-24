@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "scripts": {
     "dev": "vite",
-    "dev:WA": "cross-env NODE_ENV=development PACK_NAME=styleAI vite",
+    "dev:WA": "cross-env NODE_ENV=development PACK_NAME=weatherAI vite",
     "dev:PA": "cross-env NODE_ENV=development PACK_NAME=photovoltaicAI vite",
     "test": "cross-env NODE_ENV=test vite --mode test",
     "prod": "cross-env NODE_ENV=production vite --mode production",
@@ -12,7 +12,7 @@
     "build:development": "cross-env NODE_ENV=development vite build --config vite.config.build.js --mode development",
     "build:test": "cross-env NODE_ENV=development vite build --config vite.config.build.js --mode development",
     "build": "cross-env NODE_ENV=production vite build --config vite.config.build.js",
-    "build:WA": "cross-env NODE_ENV=production PACK_NAME=styleAI vite build --config vite.config.build.js",
+    "build:WA": "cross-env NODE_ENV=production PACK_NAME=weatherAI vite build --config vite.config.build.js",
     "build:PA": "cross-env NODE_ENV=production PACK_NAME=photovoltaicAI vite build --config vite.config.build.js",
     "postversion": "git push && git push --tags"
   },

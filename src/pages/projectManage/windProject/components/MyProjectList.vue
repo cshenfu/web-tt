@@ -488,7 +488,7 @@
                 sessionStorage.setItem('projectID', file.id);
                 publicDataStore.createProjectMode = props.itemType == 4 ? 2 : 1;
                 router.push({
-                    path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
+                    path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/weatherAI/create',
                     query: {
                         type: 'edit',
                     },
@@ -497,7 +497,7 @@
         })
         // sessionStorage.setItem('projectID', file.id);
         // router.push({
-        //     path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
+        //     path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/weatherAI/create',
         //     query: {
         //         type: 'edit',
         //     },
@@ -602,7 +602,7 @@
     const goToResult = (record) => {
         sessionStorage.setItem('projectID', record.id);
         router.push({
-            path: publicDataStore.headActiveKey == 'light' ? '/light/reportResult' : '/styleAI/reportResult',
+            path: publicDataStore.headActiveKey == 'light' ? '/light/reportResult' : '/weatherAI/reportResult',
             query: {
                 projectType: 1,
             },
@@ -613,7 +613,7 @@
         console.log(props.itemType);
         publicDataStore.createProjectMode = props.itemType == 1 ? 1 : 2;
         router.push({
-            path: publicDataStore.headActiveKey == 'light' ? '/light/historical' : '/styleAI/historical',
+            path: publicDataStore.headActiveKey == 'light' ? '/light/historical' : '/weatherAI/historical',
             query: {
                 id: record.id,
                 projectTitle: record.projectName,

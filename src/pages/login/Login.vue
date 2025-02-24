@@ -146,10 +146,28 @@
      * 数据部分
      */
     const data = reactive({});
+    // 获取同域名跨标签数据（获取登录信息）
     onBeforeMount(() => {
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
         areaDataStore.allDataCount = {};
         setThemeVariables(themes.dark);
+        if (route.query.origin) {
+            console.log('五环平台过来的');
+            window.opener.postMessage('setLogin', '*');
+        }
+        window.addEventListener('message', (e) => {
+            console.log('收到消息：' + e.data);
+            if (e.data) {
+                const sessionStorageData = JSON.parse(e.data);
+                console.log(sessionStorageData);
+                for (const key in sessionStorageData) {
+                    if (Object.hasOwnProperty.call(sessionStorageData, key)) {
+                        const element = sessionStor[key];
+                        sessionStorage.setItem(key, element);
+                    }
+                }
+            }
+        })
     });
 
     const loginBgLeft = ref(0);
@@ -238,7 +256,7 @@
                                             path:
                                                 process.env.PACK_NAME === 'photovoltaicAI'
                                                     ? '/light'
-                                                    : '/styleAI',
+                                                    : '/weatherAI',
                                         });
                                     },
                                     isExistPackage: `${res.data?.isExistPackage}`,

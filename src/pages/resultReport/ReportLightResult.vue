@@ -274,7 +274,7 @@
         gtag('event', 'view_project_list', {
             user_info_id: sessionStorage.getItem('userId'),
         });
-        router.push({ path: publicDataStore.headActiveKey == 'light' ? '/light/project' : '/styleAI/project' });
+        router.push({ path: publicDataStore.headActiveKey == 'light' ? '/light/project' : '/weatherAI/project' });
     };
     // 手机号规则校验
     const verifyPhone = () => {

@@ -7,7 +7,7 @@
         @mouseleave="mouseLeave"
     >
         <div class="customer">
-            <div class="guide-icon" @mouseenter="checkGuideMouseEnter" v-if="!isLogin">
+            <!-- <div class="guide-icon" @mouseenter="checkGuideMouseEnter" v-if="!isLogin">
                 <a-popover
                     v-model:open="visibleGuide"
                     :placement="isLeft ? 'rightBottom' : 'leftBottom'"
@@ -23,7 +23,7 @@
                         <span>指南</span>
                     </div>
                 </a-popover>
-            </div>
+            </div> -->
             <div  :class="isLogin ? 'customer-icon-forLogin' : 'customer-icon'" @mouseenter="checkMouseEnter">
                 <a-popover
                     v-model:open="visible"
@@ -107,7 +107,7 @@
     });
     const resizeStyle = () => {
         customEleStyle.value = {
-            top: window.innerHeight - 144 + 'px',
+            top: window.innerHeight - 104 + 'px',
             left: 8 + 'px',
         };
         if (isLogin.value) {
@@ -276,15 +276,15 @@
                 border-radius: 0 0 30px 30px;
                 &:first-child {
                     border-radius: 30px 30px 0 0;
-                    &::after {
-                        content: '';
-                        height: 0.5px;
-                        background: #e8ebf6;
-                        position: absolute;
-                        bottom: 0;
-                        width: 39px;
-                        z-index: auto;
-                    }
+                    // &::after {
+                    //     content: '';
+                    //     height: 0.5px;
+                    //     background: #e8ebf6;
+                    //     position: absolute;
+                    //     bottom: 0;
+                    //     width: 39px;
+                    //     z-index: auto;
+                    // }
                 }
                 &.customer-icon-forLogin{
                     width: 60px;

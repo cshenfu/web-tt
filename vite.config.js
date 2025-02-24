@@ -12,12 +12,12 @@ import writeVersion from './src/utils/versionUpdatePlugin';
 const env = process.env;
 const now = new Date().getTime();
 const htmlParams = {
-    styleAI: {
+    weatherAI: {
       minify: 'terser',
       pages: [
         {
-          filename: 'styleAI',
-          entry: '/src/pages/styleAI/main.js',
+          filename: 'weatherAI',
+          entry: '/src/pages/weatherAI/main.js',
           template: 'index.html',
         },
       ],

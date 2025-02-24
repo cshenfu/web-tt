@@ -1,84 +1,9 @@
 <template>
-    <div class="style-home-content">
-        <div class="home-banner">
-            <div>
-                <img src="../../../assets/img/home/wind-title.png" alt="">
-            </div>
-            <div class="home-banner-content">
-                自研风范AI，风电前期项目一键生成报告，含风资源分析、布机及可行性研究，自动解析地形图、气象数据，规划道路，<br />出图快准，操作简便，小时级反馈。
-            </div>
+    <div class="weather-home-content">
+        <div class="weather-map-template">
+            
+            <cesiumMap></cesiumMap>
         </div>
-        <a-row :gutter="[18, 18]">
-            <template v-for="(item, itemIndex) in paramsList">
-                <a-col :span="paramsList.length == 2 || paramsList.length == 4 ? 12 : 8">
-                    <!-- <div v-if="item.params !== 4"
-                        class="style-home"
-                        v-softDog="{
-                            callback: reporting,
-                            params: item.params,
-                            packageType: PACKAGE_TYPE[item.type],
-                        }"
-                    > -->
-                    <div v-if="item.params !== 4"
-                        class="style-home"
-                        @click="reporting(item.params, item.mode)"
-                    >
-                        <div class="style-home-left">
-                            <img :src="item.bg" alt="" />
-                            <div
-                                class="style-home-left-title"
-                                :class="
-                                    paramsList.length == 2 || paramsList.length == 4
-                                        ? 'style-home-left-title'
-                                        : 'style-home-left-title style-home-center-title'
-                                "
-                            >
-                                <p>{{ item.title }}</p>
-                                <span>{{ item.subTitle }}</span>
-                                <div v-if="!(paramsList.length == 2 || paramsList.length == 4)">
-                                    <img class="wind-btn" :src="item.btn" alt="" />
-                                </div>
-                            </div>
-                        </div>
-                        <div
-                            v-if="paramsList.length == 2 || paramsList.length == 4"
-                            class="style-home-right hove-bg"
-                        >
-                            <img class="wind-btn" :src="item.btn" alt="" />
-                        </div>
-                    </div>
-                    <div v-else
-                        class="style-home"
-                        @click="reporting(item.params, item.mode)"
-                    >
-                        <div class="style-home-left">
-                            <img :src="item.bg" alt="" />
-                            <div
-                                class="style-home-left-title"
-                                :class="
-                                    paramsList.length == 2 || paramsList.length == 4
-                                        ? 'style-home-left-title'
-                                        : 'style-home-left-title style-home-center-title'
-                                "
-                            >
-                                <p>{{ item.title }}</p>
-                                <span>{{ item.subTitle }}</span>
-                                <div v-if="!(paramsList.length == 2 || paramsList.length == 4)">
-                                    <img class="wind-btn" :src="item.btn" alt="" />
-                                </div>
-                            </div>
-                        </div>
-                        <div
-                            v-if="paramsList.length == 2 || paramsList.length == 4"
-                            class="style-home-right hove-bg"
-                        >
-                            <img class="wind-btn" :src="item.btn" alt="" />
-                        </div>
-                    </div>
-                </a-col>
-            </template>
-        </a-row>
-        <!-- <current-project></current-project> -->
     </div>
     <projectPackage
         :TipsDialogVisible="TipsDialogVisible"
@@ -94,7 +19,6 @@
     import { useRouter } from 'vue-router';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import projectPackage from '../../../components/projectPackage/projectPackage.vue';
-    import CurrentProject from '@/components/currentProject/CurrentProject.vue';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { Modal } from 'ant-design-vue';
 
@@ -112,6 +36,8 @@
     import exploreBtnIcon from '@/assets/img/index/explore-btn.png';
     
     import usePublicDataStore from '@/pinia/modules/public';
+
+    import cesiumMap from '@/components/polyMap/cesiumMap.vue';
     const publicDataStore = usePublicDataStore()
     console.log('---数据---', publicDataStore);
     const router = useRouter();
@@ -221,20 +147,20 @@
                 sessionStorage.setItem('isInitiate', data.data.isInitiate);
                 if (data.data.isInitiate) {
                     // 可以去创建模板
-                    // let path = type ==1?'/styleAI/create':'/styleAI/createAuto';
+                    // let path = type ==1?'/weatherAI/create':'/weatherAI/createAuto';
                     let path = '';
                     switch (type) {
                         case 1:
-                            path = '/styleAI/create';
+                            path = '/weatherAI/create';
                             break;
                         case 2:
-                            path = '/styleAI/createAuto';
+                            path = '/weatherAI/createAuto';
                             break;
                         case 3:
-                            path = '/styleAI/createProposal';
+                            path = '/weatherAI/createProposal';
                             break;
                         case 4:
-                            path = '/styleAI/create';
+                            path = '/weatherAI/create';
                             break;
                         default:
                             break;

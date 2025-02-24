@@ -134,7 +134,7 @@
     const editFile = (file) => {
         sessionStorage.setItem('projectID', file.id);
         router.push({
-            path: publicDataStore.headActiveKey=='light' ? '/light/create' : '/styleAI/create',
+            path: publicDataStore.headActiveKey=='light' ? '/light/create' : '/weatherAI/create',
             query: {
                 type: 'draft',
             },

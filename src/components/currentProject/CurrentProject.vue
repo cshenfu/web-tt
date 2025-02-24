@@ -232,13 +232,13 @@
         let path = null;
         switch (file.itemType) {
             case 1:
-                path = publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create';
+                path = publicDataStore.headActiveKey == 'light' ? '/light/create' : '/weatherAI/create';
                 break;
             case 2:
-                path = '/styleAI/createAuto';
+                path = '/weatherAI/createAuto';
                 break;
             case 3:
-                path = '/styleAI/createProposal';
+                path = '/weatherAI/createProposal';
                 break;
             default:
                 break;
@@ -295,13 +295,13 @@
         let path;
         switch (file.itemType) {
             case 1:
-                path = publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create';
+                path = publicDataStore.headActiveKey == 'light' ? '/light/create' : '/weatherAI/create';
                 break;
             case 2:
-                path = '/styleAI/createAuto';
+                path = '/weatherAI/createAuto';
                 break;
             case 3:
-                path = '/styleAI/createProposal';
+                path = '/weatherAI/createProposal';
                 break;
             default:
                 break;
@@ -614,7 +614,7 @@
     };
     const goproject = ()=> {
         router.push({
-            path: publicDataStore.headActiveKey == 'light' ? '/light/project' : '/styleAI/project'
+            path: publicDataStore.headActiveKey == 'light' ? '/light/project' : '/weatherAI/project'
         })
     }
     onBeforeMount(() => {

@@ -147,7 +147,7 @@
         publicDataStore.createProjectMode = props.itemType == 4 ? 2 : 1;
         console.log(props.itemType);
         router.push({
-            path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/styleAI/create',
+            path: publicDataStore.headActiveKey == 'light' ? '/light/create' : '/weatherAI/create',
             query: {
                 type: 'draft',
             },
