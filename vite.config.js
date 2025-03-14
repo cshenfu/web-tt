@@ -22,16 +22,6 @@ const htmlParams = {
         },
       ],
     },
-    photovoltaicAI: {
-      minify: 'terser',
-      pages: [
-        {
-          filename: 'photovoltaicAI',
-          entry: '/src/pages/photovoltaicAI/main.js',
-          template: 'index.html',
-        },
-      ],
-    },
     default: {
         minify: 'terser',
         entry: '/src/main.js',

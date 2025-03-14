@@ -1,11 +1,14 @@
 <template>
-    <!-- <div class="login-component" v-loading="[formLoading, true]"> -->
-    <div class="login-component">
+    <div class="login-component" v-loading="[formLoading, true]">
         <div class="logo-box">
             <img src="@/assets/img/login/login-logo.png" alt="" />
         </div>
         <div class="login-content" v-if="isLogin">
-            <img class="login-content-image" src="../../assets/img/platformLogin/login-platform.png" alt="">
+            <img
+                class="login-content-image"
+                src="../../assets/img/platformLogin/login-platform.png"
+                alt=""
+            />
             <div>
                 <h2></h2>
                 <a-form ref="loginFormRef" :model="loginForm" :rules="rules">
@@ -90,28 +93,6 @@
     let areaDataStore = useAreaDataStore();
     const btnDisabled = ref(true);
     const isLogin = ref(true);
-    // let CPU = 1;
-
-    // const checkCPU = () => {
-    //     const agent = navigator.userAgent.toLowerCase();
-    //     const isMac = (function () {
-    //         return /macintosh|mac os x/i.test(navigator.userAgent);
-    //     })();
-    //     if (agent.indexOf('win32') >= 0 || agent.indexOf('wow32') >= 0) {
-    //         // console("32位");
-    //         CPU = 1;
-    //     } else if (agent.indexOf('win64') >= 0 || agent.indexOf('wow64') >= 0) {
-    //         // console("64位");
-    //         CPU = 2;
-    //     }
-    //     if (isMac) {
-    //         CPU = 3;
-    //         // console("这是mac系统");
-    //     }
-    //     sessionStorage.setItem('userCpu', CPU);
-    // };
-
-    // checkCPU();
     const formLoading = ref(false);
     /**
      * 登录信息
@@ -151,23 +132,25 @@
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
         areaDataStore.allDataCount = {};
         setThemeVariables(themes.dark);
-        if (route.query.origin) {
-            console.log('五环平台过来的');
-            window.opener.postMessage('setLogin', '*');
-        }
         window.addEventListener('message', (e) => {
             console.log('收到消息：' + e.data);
             if (e.data) {
                 const sessionStorageData = JSON.parse(e.data);
-                console.log(sessionStorageData);
                 for (const key in sessionStorageData) {
                     if (Object.hasOwnProperty.call(sessionStorageData, key)) {
-                        const element = sessionStor[key];
+                        const element = sessionStorageData[key];
                         sessionStorage.setItem(key, element);
                     }
                 }
+                formLoading.value = false;
+                loginSuccessEvent({
+                    data: {
+                        userId: sessionStorage.userId,
+                        isExistPackage: false,
+                    },
+                });
             }
-        })
+        });
     });
 
     const loginBgLeft = ref(0);
@@ -190,6 +173,11 @@
         eventBus.on('loginResult', updateLoginResult);
         history.pushState(null, document.title, location.href);
         window.addEventListener('popstate', stopBackEvent);
+        if (route.query.origin) {
+            formLoading.value = true;
+            console.log('五环平台过来的');
+            window.opener.postMessage('weather', '*');
+        }
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     onBeforeUnmount(() => {
@@ -197,7 +185,50 @@
         window.removeEventListener('popstate', stopBackEvent);
     });
     watchEffect(() => {});
-
+    const loginSuccessEvent = (rew) => {
+        gtag('event', 'user_login', {
+            user_info_id: rew.data?.userId,
+        });
+        // 获取用户OBS的临时token
+        getCertificate().then((res) => {
+            if (res && res.data) {
+                const infos = {
+                    ak: res.data.access,
+                    sk: res.data.secret,
+                    securityToken: res.data.securityToken,
+                    endPoint: obsClientInfo.endPoint,
+                    expiresAt: res.data.expiresAt,
+                };
+                sessionStorage.setItem('obsInfo', JSON.stringify(infos));
+            }
+        });
+        // 获取用户专属客服
+        getCustomer().then((res) => {
+            if (res && res.code == 200) {
+                const customerInfo = {
+                    name: res.data.customerManagerName,
+                    phone: res.data.customerManagerPhone,
+                    companyProfile: res.data.companyProfile,
+                };
+                sessionStorage.setItem('customerInfo', JSON.stringify(customerInfo));
+            }
+        });
+        console.log('登录成功', rew);
+        // 加密狗业务逻辑验证
+        softDog.beforeMount(null, {
+            value: {
+                callback: () => {
+                    router.push({
+                        path:
+                            process.env.PACK_NAME === 'photovoltaicAI'
+                                ? '/light'
+                                : '/weatherAI/home',
+                    });
+                },
+                isExistPackage: `${rew.data?.isExistPackage}`,
+            },
+        });
+    };
     const customLogin = useDebounceFn(() => {
         let data = {
             isUserSide: true,
@@ -217,51 +248,52 @@
                         sessionStorage.setItem('userName', loginForm.username);
                         formLoading.value = false;
                         if (res.code === 200) {
-                            gtag('event', 'user_login', {
-                                user_info_id: res.data?.userId,
-                            });
-                            // 获取用户OBS的临时token
-                            getCertificate().then((res) => {
-                                if (res && res.data) {
-                                    const infos = {
-                                        ak: res.data.access,
-                                        sk: res.data.secret,
-                                        securityToken: res.data.securityToken,
-                                        endPoint: obsClientInfo.endPoint,
-                                        expiresAt: res.data.expiresAt,
-                                    };
-                                    sessionStorage.setItem('obsInfo', JSON.stringify(infos));
-                                }
-                            });
-                            // 获取用户专属客服
-                            getCustomer().then((res) => {
-                                if (res && res.code == 200) {
-                                    const customerInfo = {
-                                        name: res.data.customerManagerName,
-                                        phone: res.data.customerManagerPhone,
-                                        companyProfile: res.data.companyProfile,
-                                    };
-                                    sessionStorage.setItem(
-                                        'customerInfo',
-                                        JSON.stringify(customerInfo),
-                                    );
-                                }
-                            });
-                            console.log('登录成功', res);
-                            // 加密狗业务逻辑验证
-                            softDog.beforeMount(null, {
-                                value: {
-                                    callback: () => {
-                                        router.push({
-                                            path:
-                                                process.env.PACK_NAME === 'photovoltaicAI'
-                                                    ? '/light'
-                                                    : '/weatherAI',
-                                        });
-                                    },
-                                    isExistPackage: `${res.data?.isExistPackage}`,
-                                },
-                            });
+                            loginSuccessEvent(res);
+                            // gtag('event', 'user_login', {
+                            //     user_info_id: res.data?.userId,
+                            // });
+                            // // 获取用户OBS的临时token
+                            // getCertificate().then((res) => {
+                            //     if (res && res.data) {
+                            //         const infos = {
+                            //             ak: res.data.access,
+                            //             sk: res.data.secret,
+                            //             securityToken: res.data.securityToken,
+                            //             endPoint: obsClientInfo.endPoint,
+                            //             expiresAt: res.data.expiresAt,
+                            //         };
+                            //         sessionStorage.setItem('obsInfo', JSON.stringify(infos));
+                            //     }
+                            // });
+                            // // 获取用户专属客服
+                            // getCustomer().then((res) => {
+                            //     if (res && res.code == 200) {
+                            //         const customerInfo = {
+                            //             name: res.data.customerManagerName,
+                            //             phone: res.data.customerManagerPhone,
+                            //             companyProfile: res.data.companyProfile,
+                            //         };
+                            //         sessionStorage.setItem(
+                            //             'customerInfo',
+                            //             JSON.stringify(customerInfo),
+                            //         );
+                            //     }
+                            // });
+                            // console.log('登录成功', res);
+                            // // 加密狗业务逻辑验证
+                            // softDog.beforeMount(null, {
+                            //     value: {
+                            //         callback: () => {
+                            //             router.push({
+                            //                 path:
+                            //                     process.env.PACK_NAME === 'photovoltaicAI'
+                            //                         ? '/light'
+                            //                         : '/weatherAI',
+                            //             });
+                            //         },
+                            //         isExistPackage: `${res.data?.isExistPackage}`,
+                            //     },
+                            // });
                         } else {
                             formLoading.value = false;
                             btnDisabled.value = false;

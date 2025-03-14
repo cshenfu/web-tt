@@ -1,7 +1,6 @@
 <template>
     <div class="head-component">
         <div class="head-logo">
-            <!-- <img src="@/assets/img/login/login-logo-new.png" alt="" /> -->
             <img
                 style="cursor: pointer"
                 src="@/assets/img/login/login-logo.png"
@@ -17,51 +16,39 @@
                                     <li>
                                         <i>天机平台</i>
                                         <span
-                                            @click="goJump(item, itemIndex), isShowPlatform = !isShowPlatform"
-                                            v-for="(item, itemIndex) in menu"
-                                            :key="item.route"
-                                            :class="
-                                                item.meta?.disabled
-                                                    ? ''
-                                                    : activeIndex == item.meta.activeKey
-                                                      ? item.meta.activeKey == 'wind' ? 'windActive' : 'lightActive'
-                                                      : ''
-                                            "
+                                            @click="goPlatFrom('wind')"
                                         >
-                                            <template v-if="!item.meta.isShowHeadMenu">
                                                 <div
                                                     class="wind-head platform-head"
-                                                    v-if="item.meta.activeKey == 'wind'"
                                                 >
                                                     <img src="@/assets/img/head/wind.png" alt="" />
                                                 </div>
+                                        </span>
+                                        <span
+                                            @click="goPlatFrom('light')"
+                                        >
                                                 <div
                                                     class="light-head platform-head"
-                                                    v-if="
-                                                        item.meta.activeKey == 'light' &&
-                                                        isDevelopment
-                                                    "
+                                                    v-if="isDevelopment"
                                                 >
                                                     <img src="@/assets/img/head/light.png" alt="" />
                                                 </div>
-                                            </template>
                                         </span>
                                     </li>
                                     <li>
                                         <i>天同平台</i>
-                                        <span>
+                                        <span class="weatherActive">
                                             <div
                                                     class="wind-head platform-head"
-                                                    v-if="item.meta.activeKey == 'wind'"
                                                 >
-                                                    <img src="@/assets/img/head/wind.png" alt="" />
+                                                    <img src="@/assets/img/head/weather.png" alt="" />
                                                 </div>
                                         </span>
                                     </li>
                                 </ul>
                             </div>
                         </template>
-                        <img class="platform-template-image" :src="currentPlatformIcon" alt="" />
+                        <img class="platform-template-image" :src="weatherPlatformIcon" alt="" />
                         <iconpark-icon
                             :class="isShowPlatform ? 'platform-template-iconpark-active' : ''"
                             name="xiasanjiao"
@@ -69,43 +56,16 @@
                         ></iconpark-icon>
                     </a-popover>
                 </div>
-
-                <!-- <span
-                    @click="goJump(item, itemIndex)"
-                    v-for="(item, itemIndex) in menu"
-                    :key="item.route"
-                    :class="
-                        item.meta?.disabled
-                            ? ''
-                            : activeIndex == item.meta.activeKey
-                              ? 'active'
-                              : ''
-                    "
-                >
-                    <template v-if="!item.meta.isShowHeadMenu">
-                        <div class="wind-head" v-if="item.meta.activeKey == 'wind'">
-                            <img src="@/assets/img/head/wind.png" alt="" />
-                        </div>
-                        <div
-                            class="light-head"
-                            v-if="item.meta.activeKey == 'light' && isDevelopment"
-                        >
-                            <img src="@/assets/img/head/light.png" alt="" />
-                        </div>
-                    </template>
-                </span> -->
             </div>
         </div>
-        <!-- <div class="head-menu">
-            <img style="height: 24px" src="@/assets/img/head/guoqi.png" alt="" />
-        </div> -->
         <img style="height: 24px;margin-top: 4px;" src="@/assets/img/head/guoqi.png" alt="" />
         <div class="head-user">
             <a-dropdown :trigger="['click']" placement="bottomRight" @openChange="visibleChange">
                 <div class="ant-dropdown-link" @click.prevent>
                     <span class="name">{{ userName }}</span>
-                    <iconpark-icon
-                        :name="isShow ? 'sanjiaoshouqi' : 'sanjiaoxiala'"
+                    <iconpark-icon :style="{'transform': 'rotateZ(' + (isShow ? 180 : 0) + 'deg)'}"
+                        name="xiasanjiao"
+                        size="8"
                     ></iconpark-icon>
                 </div>
                 <template #overlay>
@@ -175,6 +135,10 @@
                         background: url(../../assets/img/head/light-bg.png) no-repeat;
                         background-size: cover;
                     }
+                    &.weatherActive {
+                        background: url(../../assets/img/head/weather-bg.png) no-repeat;
+                        background-size: cover;
+                    }
                 }
             }
         }
@@ -200,6 +164,10 @@
     const userName = ref('');
     const isDevelopment = ref(true);
     const currentPlatformIcon = ref(null);
+    const platFormPath = {
+        wind: 'http://172.16.13.55:3200' + '/wh/login?origin=weather',
+        light:  'http://172.16.13.55:3200' + '/wh/login?origin=weather',
+    }
     const goJump = (menu, index) => {
         // if (menu['route'] == '/project') {
         //     // 用户行为日志--项目列表查看
@@ -215,6 +183,10 @@
             });
         }
     };
+    let targetWindow = null;
+    const goPlatFrom = (item) => {
+       targetWindow = window.open(platFormPath[item]);
+    }
     const visibleChange = (value) => {
         isShow.value = value;
     };
@@ -245,10 +217,22 @@
         }
         isShow.value = false;
     };
+    
+    const postMessage = () => {
+        targetWindow.postMessage(JSON.stringify(sessionStorage), '*');
+    }
+    const getMessageEvent = (e) => {
+        if (e.data == 'wh') {
+            // 来自五环的消息
+            postMessage();
+        }
+    }
     onBeforeMount(() => {
         menu.value = routes[0]['children'].filter((item) => !item.meta.isShowHeadMenu);
+        console.log(menu.value);
     });
     onMounted(() => {
+        window.addEventListener('message', getMessageEvent);
         // 判断是否是开发环境
         isDevelopment.value = process.env.NODE_ENV === 'development';
         // 获取用户信息
