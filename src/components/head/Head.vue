@@ -179,7 +179,7 @@
             activeIndex.value = menu.meta.activeKey;
             publicDataStore.headActiveKey = menu.meta.activeKey;
             router.push({
-                path: menu.children[0].path,
+                path: menu.children ? menu.children[0].path : menu.path,
             });
         }
     };

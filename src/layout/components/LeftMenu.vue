@@ -70,7 +70,7 @@
                 leftMenuData = activeKeyRoutes.filter((route) => route.meta?.leftMenu);
             }
         }
-        // console.log(leftMenuData, '计算结果', publicDataStore.headActiveKey);
+        console.log(leftMenuData, '计算结果', publicDataStore.headActiveKey);
         return leftMenuData;
     });
     const findActiveKeyRoutes = (routes, activeKey) => {

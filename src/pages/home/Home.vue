@@ -1,0 +1,175 @@
+<template>
+    <div class="platform-banner">
+        <img src="@/assets/img/home/wind-bg.png" alt="" />
+    </div>
+    <div class="platform-grid">
+        <a-row justify="space-between" :gutter="24">
+            <a-col :span="8">
+                <div class="gutter-box">
+                    <div class="gutter-box-header"> 风电设计工具套件 </div>
+                    <a-row justify="space-between" :gutter="16">
+                        <a-col :span="12" v-for="item in windTool">
+                            <div
+                                class="gutter-box-item"
+                                :class="item.disabled ? 'gutter-box-item-disabled' : ''"
+                                @click="goJump(item.path)"
+                                >{{ item.name }}</div
+                            >
+                        </a-col>
+                    </a-row>
+                </div>
+            </a-col>
+            <a-col :span="8"
+                ><div class="gutter-box">
+                    <div class="gutter-box-header"> 光伏设计工具套件 </div>
+                    <a-row justify="space-between" :gutter="16">
+                        <a-col :span="12" v-for="item in lightTool">
+                            <div
+                                class="gutter-box-item"
+                                :class="item.disabled ? 'gutter-box-item-disabled' : ''"
+                                >{{ item.name }}</div
+                            >
+                        </a-col>
+                    </a-row>
+                </div>
+            </a-col>
+            <a-col :span="8">
+                <div class="gutter-box gutter-box-flex-column">
+                    <div class="gutter-box-header"> 气象精灵平台 </div>
+                    <div class="gutter-box-desc">
+                        气象精灵平台是一款面向风电场选址与资源评估场景打造的智能化气象数据服务工具，充分融合最新的AI模型能力与行业专业算法，为新能源项目提供精准、高效的风资源支撑。主要功能包括风资源图谱，提供气象精灵数据、ERA5中尺度数据下载服务。
+                    </div>
+                    <a-button class="gutter-box-button" @click="goJump('/weatherAI')"> 去使用 </a-button>
+                </div>
+            </a-col>
+        </a-row>
+    </div>
+</template>
+<script setup>
+    import { ref, computed, watch, onMounted } from 'vue';
+    import { useRoute, useRouter } from 'vue-router';
+    const route = useRoute();
+    const router = useRouter();
+    const windTool = ref([
+        {
+            name: 'AI测风塔分析',
+            path: '/anemometer/home',
+        },
+        {
+            name: 'AI发电量计算',
+            disabled: true,
+        },
+        {
+            name: '技经概算',
+            disabled: true,
+        },
+        {
+            name: '财务评价分析',
+            disabled: true,
+        },
+        {
+            name: '以大代小技经测算',
+            disabled: true,
+        },
+        {
+            name: 'AI集电线路设计',
+            disabled: true,
+        },
+        {
+            name: 'AI道路设计',
+            disabled: true,
+        },
+        {
+            name: 'AI升压站选址',
+            disabled: true,
+        },
+    ]);
+    const lightTool = ref([
+        {
+            name: '光伏总平面布置',
+            disabled: true,
+        },
+        {
+            name: 'AI道路设计',
+            disabled: true,
+        },
+        {
+            name: 'AI集电线路设计',
+            disabled: true,
+        },
+        {
+            name: 'AI升压站选址',
+            disabled: true,
+        },
+    ]);
+    const goJump = (path) => {
+        path &&
+            router.push({
+                path: path,
+            });
+    };
+</script>
+<style scoped lang="scss">
+    .platform-banner {
+        img {
+            width: 100%;
+        }
+    }
+    .gutter-box {
+        background: linear-gradient(180deg, #d1ecff 0%, #f0f9ff 11%, #fefeff 100%);
+        box-shadow: 0px 0px 6px 6px rgba(235, 235, 235, 0.1);
+        border-radius: 4px;
+        padding: 24px 28px 32px 28px;
+        height: 400px;
+        margin-top: 24px;
+        .gutter-box-header {
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        .gutter-box-item {
+            background: #e7f2fa;
+            border-radius: 4px;
+            height: 56px;
+            text-align: center;
+            font-size: 14px;
+            line-height: 56px;
+            margin-top: 22px;
+            transition: all 0.1s;
+            cursor: pointer;
+            &:hover {
+                background: linear-gradient(90deg, #2883ff 0%, #2bb7ff 100%);
+                color: #ffffff;
+            }
+        }
+        .gutter-box-item-disabled {
+            cursor: not-allowed;
+            opacity: 0.5;
+            &:hover {
+                background: #e7f2fa;
+                color: #363b4d;
+            }
+        }
+        .gutter-box-desc {
+            color: #7c8294;
+            line-height: 30px;
+            text-align: justify;
+            font-size: 14px;
+            margin-top: 22px;
+        }
+        .gutter-box-button {
+            width: 247px;
+            height: 40px;
+            background: #e7f2fa;
+            border-radius: 4px;
+            border: none;
+            margin-top: auto;
+            margin-left: auto;
+            margin-right: auto;
+        }
+    }
+    .gutter-box-flex-column {
+        display: flex;
+        flex-direction: column;
+    }
+</style>

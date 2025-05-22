@@ -1,0 +1,269 @@
+$primary-color: var(--theme);
+$primary-light-color: var(--themeLight);
+$primary-gradation-color: var(--themeGradation);
+$illustrate-color: #7C8294;
+:deep(.ant-modal-confirm-btns button) {
+    background-color: #fff !important;
+}
+.frist-step-form {
+    width: 820px;
+    margin: 0 auto;
+
+    :deep(.ant-form-item .ant-form-item-label >label::after) {
+        display: none;
+    }
+
+    :deep(.self-input-width .ant-form-item-control-input) {
+        width: 100% !important;
+    }
+    
+    :deep(.ant-form-item .ant-form-item-control-input) {
+        width: 340px;
+    }
+    :deep(.ant-input-number-input) {
+        font-size: 14px;
+    }
+    :deep(.ant-select-selection-item) {
+        font-size: 14px;
+    }
+    :deep(.handle-point-control-left .ant-select-item) {
+        font-size: 12px;
+    }
+    :deep(.ant-input-number-disabled) {
+        background: transparent;
+    }
+    
+    
+    .flex-horizontal {
+        display: flex;
+        align-items: center;
+
+        >div {
+            height: 20px;
+            display: flex;
+            align-items: center;
+            margin: 0 20px 0 0;
+
+            a {
+                color: $primary-color;
+            }
+
+            .upload-file {
+                cursor: pointer;
+
+                span {
+                    display: flex;
+                    align-items: center;
+                    color: $primary-color;
+                }
+            }
+        }
+    }
+
+    .line-download {
+        margin: 0;
+
+        a {
+            color: $primary-color;
+            margin-left: 5px;
+        }
+
+    }
+
+    // 其他类型输入框样式
+    .special-input {
+        width: 260px;
+    }
+
+    .special-select {
+        width: 76px;
+    }
+
+    .illustrate {
+        color: $illustrate-color;
+        font-size: 12px;
+    }
+
+    .form-item-illustrate {
+        color: $illustrate-color;
+        font-size: 12px;
+        padding-top: 10px;
+        display: flex;
+
+        >span {
+            flex: 1;
+
+            &:first-child {
+                flex: none;
+                width: 40px;
+            }
+        }
+    }
+
+    .handle-submit-group {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding-bottom: 97px;
+
+        button {
+            width: 240px;
+            height: 44px;
+            border-radius: 4px;
+            border: 2px solid $primary-color;
+            background: #ffffff;
+            color: $primary-color;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+
+            &.step-next {
+                box-shadow: 0px 5px 18px 0px $primary-light-color;
+                background: $primary-gradation-color;
+                border: none;
+                color: #ffffff;
+                margin-left: 24px;
+            }
+        }
+    }
+
+    .booster-list {
+        .booster-list-item {
+            width: 50%;
+            flex: 1;
+
+            // margin-right: 20px;
+            :deep(.ant-input-number-affix-wrapper) {
+                width: 100% !important;
+            }
+
+            :deep(.ant-form-item-control-input) {
+                width: 100% !important;
+            }
+        }
+    }
+
+    .handle-point-content {
+        margin-bottom: 20px;
+    }
+
+    .position-margin {
+        margin-top: 5px;
+    }
+
+    .error-info-title {
+        font-size: 12px;
+        color: #7C8294;
+        padding: 16px 0 12px 0;
+    }
+
+    .error-info-list {
+        li {
+            font-size: 12px;
+            color: #363B4D;
+            border: 1px solid #E4E6EE;
+            border-bottom: none;
+            padding: 10px 12px;
+
+            &:last-child {
+                border-bottom: 1px solid #E4E6EE;
+            }
+        }
+    }
+}
+
+.handle-point-control-other {
+    background-color: #e5f0ef;
+    border-radius: 20px;
+    margin-right: 5px;
+
+    i {
+        cursor: pointer;
+        display: inline-block;
+        text-align: center;
+        font-style: normal;
+        line-height: 20px;
+        font-size: 12px;
+        width: 20px;
+        height: 20px;
+        margin-right: 5px;
+        border-radius: 100%;
+
+        &.active {
+            background: $primary-color;
+            color: #ffffff;
+        }
+
+        &:last-child {
+            margin-right: 0;
+        }
+    }
+}
+.handle-point-control {
+    position: relative;
+}
+.handle-point-control-left{
+    margin-right: 16px;
+    :deep(.ant-select-selection-item) {
+        font-size: 12px;
+    }
+    :deep(.ant-select-selector) {
+        font-size: 12px;
+    }
+}
+.handle-point-control-right {
+    position: absolute;
+    right: -160px;
+    top: 40px;
+    :deep(label) {
+        font-size: 12px;
+    }
+}
+
+.handle-point-component {
+    margin-top: 12px;
+
+    :deep(.ant-form-item) {
+        .ant-input-number-affix-wrapper {
+            border-radius: 4px 0 0 4px;
+        }
+
+        &:nth-child(2n) {
+            .ant-input-number-affix-wrapper {
+                border-radius: 0 4px 4px 0;
+                border-left: none;
+            }
+        }
+    }
+}
+.boosterStationLocations-group{
+    position: relative;
+    width: 500px;
+}
+.boosterStationLocations-group-dark{
+    padding: 16px 16px 0 16px;
+    background: rgba(245, 246, 249, 0.5);
+    .booster-select{
+        width: 140px;
+        float: right;
+    }
+}
+.boosterStationLocations-group-item{
+    background: rgba(245, 246, 249, 0.5);
+    width: 500px;
+    padding: 16px;
+    padding-right: 140px;
+    .booster-select{
+        position: absolute;
+        right: -146px;
+        width: 100px;
+        top: 16px;
+    }
+}
+.booster-error-msg{
+    font-size: 12px;
+    color: #FF4D4F;
+    padding-bottom: 16px;
+}

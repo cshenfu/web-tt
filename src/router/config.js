@@ -11,7 +11,7 @@ const weatherAI_ROUTES = [
         },
         children: [{
                 path: '/weatherAI/home',
-                name: 'Home',
+                name: 'weatherHome',
                 component: () => import('@/pages/weatherAI/home/Home.vue'),
                 meta: {
                     title: '首页',
@@ -57,13 +57,50 @@ const weatherAI_ROUTES = [
         ]
     },
 ]
+const anemometer_ROUTES = [
+    {
+        path: '/anemometer',
+        name: 'anemometer',
+        component: () => import('@/pages/anemometer/Index.vue'),
+        redirect: '/anemometer/home',
+        meta: {
+            title: '测风塔分析',
+            activeKey: 'anemometer', // head选中标识
+            isBeta: false
+        },
+        children:[{
+            path: '/anemometer/home',
+            name: 'Home',
+            component: () => import('@/pages/anemometer/home/Home.vue'),
+            meta: {
+                title: '首页',
+                parentActiveKey: 'anemometer',
+                iconActive: 'shouyexuanzhong',
+                icon: 'shouyeweixuan',
+                leftMenu: true //左侧菜单标识
+            },
+        },]
+    }
+]
+const platform_ROUTES = [{
+    path: '/home',
+    name: 'home',
+    component: () => import('@/pages/home/Home.vue'),
+    meta: {
+        title: '首页',
+        activeKey: 'home',
+        isBeta: false
+    }
+}]
 export const routes = [{
         path: '/',
         name: 'layout',
         component: () => import('@/layout/Layout.vue'),
         redirect: '/wh/login',
-        children: weatherAI_ROUTES
+        children: [...platform_ROUTES, ...weatherAI_ROUTES, ...anemometer_ROUTES]
+        // children: weatherAI_ROUTES
     },
+    
     {
         path: '/wh/login',
         name: 'login',

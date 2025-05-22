@@ -360,7 +360,7 @@
         border: 1px dashed #d2d5e1;
         .avatar-uploader {
             .up-load-file {
-                width: 412px;
+                // width: 412px;
                 height: 100px;
                 border-radius: 4px;
                 display: flex;

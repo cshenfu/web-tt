@@ -222,7 +222,6 @@
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import projectPackage from '../../../components/projectPackage/projectPackage.vue';
     import { PACKAGE_TYPE, tdKey } from '@/assets/js/static.js';
-    import { Modal } from 'ant-design-vue';
     import Upload from '@/components/steps/components/upload/Upload.vue';
     import usePublicDataStore from '@/pinia/modules/public';
     import echartsRadar from './echartsRadar.vue';
@@ -235,7 +234,7 @@
     import { getPolygonCenterPoint } from '@/utils/getPolygonCenterPoint'; // 获取多边形中心点
     import { isPolygonSelfIntersecting } from '@/utils/isPolygonSelfIntersecting'; // 验证封闭区域是否存在自相交
     import { useObsUpload } from '@/components/obsClient/obsUpload';
-    import { get } from 'lodash';
+    import { message, Modal } from 'ant-design-vue';
     const roadKey = ref(false);
     const resourceMapKey = ref(false);
     const value1 = ref(null); // 轮毂高度变量
