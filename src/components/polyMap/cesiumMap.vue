@@ -5,9 +5,19 @@
     </div>
 </template>
 <script setup>
-    import { onMounted, ref } from 'vue';
+    import { onMounted, ref, watch } from 'vue';
     import pointIcon from '../../assets/img/mapIcon/pointIcon.png';
     const emits = defineEmits(['getWeatherData', 'getCesiumMapScale']);
+    const props = defineProps({
+        roadKey: {
+            type: Boolean,
+            default: false,
+        },
+        resourceMapKey: {
+            type: Boolean,
+            default: false,
+        },
+    });
     Cesium.Ion.defaultAccessToken =
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJmZGUyMWFkMC0yMjNhLTRhOGItYTkzZi1lNDczYTViZWMwNGIiLCJpZCI6MjM3Mjg3LCJpYXQiOjE3MjQ3NTEyMjh9.69ON-sVcu0zuQGUVjUAeZWKZ5zsaqCc1oBGW3Q-M08Q';
     let viewer;
@@ -18,7 +28,15 @@
     // 服务负载子域
     let subdomains = ['0', '1', '2', '3', '4', '5', '6', '7'];
     const lngLatPoint = ref();
-    const roadKey = ref(false);
+    let roadKey, resourceMapKey, roadProvide, resourceProvide;
+
+    const tempEntities = ref([]);
+    const floatingPoint = ref();
+    const activeShape = ref();
+    const pointNum = ref(0);
+
+    const isDraw = ref(false);
+
     const onInitMap = () => {
         // cesium 初始化
         viewer = new Cesium.Map('cesiumContainer', {
@@ -39,14 +57,14 @@
 
         // 抗锯齿
         viewer.scene.fxaa = true;
-        viewer.scene.postProcessStages.fxaa.enabled = false;
+        // viewer.scene.postProcessStages.fxaa.enabled = false;
         // 水雾特效
         viewer.scene.globe.showGroundAtmosphere = true;
         // 设置最大俯仰角，[-90,0]区间内，默认为-30，单位弧度
         viewer.scene.screenSpaceCameraController.constrainedPitch = Cesium.Math.toRadians(-20);
         viewer.scene.screenSpaceCameraController.autoResetHeadingPitch = false;
         viewer.scene.screenSpaceCameraController.inertiaZoom = 0.5;
-        viewer.scene.screenSpaceCameraController.minimumZoomDistance = 50;
+        viewer.scene.screenSpaceCameraController.minimumZoomDistance = 100;
         viewer.scene.screenSpaceCameraController.maximumZoomDistance = 20000000;
         viewer.scene.screenSpaceCameraController.zoomEventTypes = [
             Cesium.CameraEventType.RIGHT_DRAG,
@@ -70,6 +88,10 @@
             Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK,
         );
 
+        // 约束相机视角
+        viewer.camera.constrainedAxis = Cesium.Cartesian3.UNIT_Z;
+        // viewer.camera.setMinimumPickingLevel(Cesium.SceneTransforms.wgs84ToWindowCoordinates(viewer.scene, new Cesium.Cartesian3(0, 0, 0)).z); // 设置最小拾取级别，避免穿透地面
+
         add3DImagery();
 
         new Cesium.Credit(false);
@@ -77,6 +99,9 @@
         // 地图点击事件
         let handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
         handler.setInputAction(function (event) {
+            if (isDraw.value) {
+                return false;
+            }
             var scene = viewer.scene;
             var pickRay = scene.camera.getPickRay(event.position); // event.position 是鼠标点击的屏幕位置
             var pickedPosition = scene.globe.pick(pickRay, scene);
@@ -91,7 +116,7 @@
                 flyToCenter({
                     x: longitude,
                     y: latitude,
-                    z: 3000,
+                    z: height,
                 });
                 emits('toPostLngLat', {
                     lng: longitude,
@@ -140,6 +165,53 @@
                 roadGeoJsonLoad(getCurrentExtent());
             }
         });
+    };
+    const addWMSImagery = () => {
+        // http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=application/openlayers
+        const provide = new Cesium.WebMapServiceImageryProvider({
+            url: 'http://localhost:8080/geoserver/weather/wms',
+            layers: 'weather:weather_43S_20230101-20240101',
+            // proxy: new Cesium.DefaultProxy('/proxy/'),
+            parameters: {
+                format: 'jpeg/png',
+                transparent: true,
+                service: 'WMS',
+            },
+        });
+
+        resourceProvide = new Cesium.WebMapServiceImageryProvider({
+            url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_451/wind',
+            layers: 'raster',
+            parameters: {
+                format: 'image/png',
+                transparent: true,
+                service: 'WMS',
+                srs: 'EPSG:4326',
+            },
+        });
+        roadProvide = new Cesium.WebMapServiceImageryProvider({
+            url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_221/layer_src_line_wms?service=WMS',
+            layers: 'line',
+            request: 'GetMap',
+            parameters: {
+                format: 'image/png',
+                transparent: true,
+                service: 'WMS',
+                params: '全国道路',
+            },
+        });
+        let imageURL1 =
+            'http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=application/openlayers#toggle'
+            const tdtImageryProvider = new Cesium.UrlTemplateImageryProvider({
+                url: imageURL1,
+                credit: 'Tianditu',
+            });
+
+        resourceMapKey = viewer.imageryLayers.addImageryProvider(resourceProvide, 3);
+        roadKey = viewer.imageryLayers.addImageryProvider(roadProvide, 7);
+        roadKey.show = false;
+        resourceMapKey.show = false;
+        viewer.imageryLayers.addImageryProvider(provide);
     };
     const addImagery = () => {
         //天地图影像
@@ -291,6 +363,8 @@
             { x: 1, y: 0, level: 2, boundBox: { minX: -135, minY: 45, maxX: -90, maxY: 90 } },
             { x: 0, y: 0, level: 2, boundBox: { minX: -180, minY: 45, maxX: -135, maxY: 90 } },
         ]);
+
+        addWMSImagery();
     };
     const addPolygonData = (polygonData) => {
         console.log(polygonData, 'polygonData');
@@ -309,52 +383,60 @@
         });
     };
     // 切换地图模式
-    const changeMapMode = (index) => {
-        if (index == 3) {
-            // 切换成3D模式
-            // console.log(viewer.imageryLayers);
-            // if (tdtImageryProvider) {
-            //     viewer.imageryLayers.remove(viewer.imageryLayers.get(2));
-            //     viewer.imageryLayers.remove(viewer.imageryLayers.get(1));
-            //     tdtImageryProvider = tdtImageryProvider2 = null;
-            // }
-            // add3DImagery()
-            // viewer.imageryLayers.removeAll();
-            // add3DImagery();
-            // viewer.scene.morphTo3D(1);
-            viewer.scene.mode = Cesium.SceneMode.SCENE3D;
-            // viewer.scene.morphToColumbusView(true);
-            // var ray = viewer.camera.getPickRay(event.position);
-            // viewer.scene.globe.pick(ray, viewer.scene);
-            if (dataSource) {
-                viewer.zoomTo(dataSource);
-            }
-            // viewer.scene.globe.depthTestAgainstTerrain = true;
+    const changeMapMode = (index, value) => {
+        if (index == 0) {
+            // 开启资源图谱
+            resourceMapKey && (resourceMapKey.show = true);
         } else if (index == 1) {
-            // 切换成2D模式（卫星）
-            // viewer.imageryLayers.removeAll();
-            // addImagery();
-            // viewer.scene.morphTo2D(true);
-            console.log(viewer.imageryLayers);
-            viewer.scene.mode = Cesium.SceneMode.SCENE2D;
-            if (dataSource) {
-                viewer.zoomTo(dataSource);
-            }
-            // viewer.scene.globe.depthTestAgainstTerrain = false;
-        } else if (index == 2) {
-            viewer.camera.pickEllipsoid(event.position, viewer.scene.globe.ellipsoid);
-            // 切换路况
-            // addWFS();
-            // addNewWFS();
-            // onStartPimitive();
-            // bigGeojson();
-            // 初始加载
-            // loadGeoJSONChunk();
-            // });
-        } else if (index == 0) {
-            // 资源图谱热力图
+            // 开启路网
+            roadKey && (roadKey.show = true);
+        } else if (index == -1) {
+            console.log(resourceMapKey, 'resourceMapKey');
+            console.log(roadKey, 'roadKey');
+            // 关闭资源图谱、关闭路网
+            resourceMapKey && (resourceMapKey.show = false);
+            roadKey && (roadKey.show = false);
         }
-        flyToCenter();
+
+        // if (index == 3) {
+        //     // 切换成3D模式
+        //     // console.log(viewer.imageryLayers);
+        //     // if (tdtImageryProvider) {
+        //     //     viewer.imageryLayers.remove(viewer.imageryLayers.get(2));
+        //     //     viewer.imageryLayers.remove(viewer.imageryLayers.get(1));
+        //     //     tdtImageryProvider = tdtImageryProvider2 = null;
+        //     // }
+        //     // add3DImagery()
+        //     // viewer.imageryLayers.removeAll();
+        //     // add3DImagery();
+        //     // viewer.scene.morphTo3D(1);
+        //     viewer.scene.mode = Cesium.SceneMode.SCENE3D;
+        //     // viewer.scene.morphToColumbusView(true);
+        //     // var ray = viewer.camera.getPickRay(event.position);
+        //     // viewer.scene.globe.pick(ray, viewer.scene);
+        //     if (dataSource) {
+        //         viewer.zoomTo(dataSource);
+        //     }
+        //     // viewer.scene.globe.depthTestAgainstTerrain = true;
+        // } else if (index == 1) {
+        //     // 切换成2D模式（卫星）
+        //     // viewer.imageryLayers.removeAll();
+        //     // addImagery();
+        //     // viewer.scene.morphTo2D(true);
+        //     console.log(viewer.imageryLayers);
+        //     viewer.scene.mode = Cesium.SceneMode.SCENE2D;
+        //     if (dataSource) {
+        //         viewer.zoomTo(dataSource);
+        //     }
+        //     // viewer.scene.globe.depthTestAgainstTerrain = false;
+        // } else if (index == 2) {
+        //     viewer.camera.pickEllipsoid(event.position, viewer.scene.globe.ellipsoid);
+        //     // 切换路况
+
+        // } else if (index == 0) {
+        //     // 资源图谱热力图
+        // }
+        // flyToCenter();
     };
     // 添加地图点数据，并定位点数据中心
     const flyToCenter = (point) => {
@@ -385,7 +467,7 @@
             // console.log(centerPoint);
             viewer.entities.add({
                 name: 'centerPointData',
-                position: Cesium.Cartesian3.fromDegrees(point.x, point.y, 2000),
+                position: Cesium.Cartesian3.fromDegrees(point.x, point.y, point.z),
                 billboard: {
                     image: pointIcon,
                     scale: 0.5,
@@ -397,20 +479,38 @@
                 },
                 // distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 2000),
             });
+            // viewer.camera.setView({
+            //     destination: new Cesium.Cartesian3.fromDegrees(point.x, point.y, 20000),
+            //     orientation: {
+            //         heading: Cesium.Math.toRadians(0),
+            //         pitch: Cesium.Math.toRadians(-90),
+            //         roll: 0,
+            //     },
+            // });
+            // viewer.camera.flyTo({
+            //     easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
+            //     duration: 1,
+            //     destination: new Cesium.Cartesian3.fromDegrees(centerPoint.x, centerPoint.y, 10000),
+            //     orientation: {
+            //         heading: Cesium.Math.toRadians(0),
+            //         pitch: Cesium.Math.toRadians(-90),
+            //         roll: 0,
+            //     },
+            // });
 
             // 如果路网按钮开着，需要加载视图内的路网数据
-            roadKey.value && roadGeoJsonLoad(getCurrentExtent());
+            // roadKey.value && roadGeoJsonLoad(getCurrentExtent());
         }
-        viewer.camera.flyTo({
-            easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
-            duration: 1,
-            destination: new Cesium.Cartesian3(centerPoint.x, centerPoint.y, centerPoint.z),
-            orientation: {
-                heading: Cesium.Math.toRadians(0),
-                pitch: Cesium.Math.toRadians(-90),
-                roll: 0,
-            },
-        });
+        // viewer.camera.flyTo({
+        //     easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
+        //     duration: 1,
+        //     destination: new Cesium.Cartesian3(centerPoint.x, centerPoint.y, 1000),
+        //     orientation: {
+        //         heading: Cesium.Math.toRadians(0),
+        //         pitch: Cesium.Math.toRadians(-90),
+        //         roll: 0,
+        //     },
+        // });
     };
     // 获取视图内的四角坐标经纬度
     const getCurrentExtent = () => {
@@ -467,29 +567,422 @@
         return extent.ymin + ',' + extent.xmin + ',' + extent.ymax + ',' + extent.xmax;
     };
     const roadGeoJsonLoad = async (bbox) => {
-        try {
-            const response = await fetch(
-                'http://gisserver.tianditu.gov.cn/TDTService/wfs?service=WFS&version=2.0.0&srsname=EPSG:4326&request=GetFeature&typename=LRDL&outputFormat=application/json&BBOX=' +
-                    bbox,
-            ); // 替换为你的GeoJSON文件路径
-            const geoJsonData = await response.json();
-            console.log(geoJsonData);
-            dataSource = await Cesium.GeoJsonDataSource.load(geoJsonData, {
+        // try {
+        //     const response = await fetch(
+        //         'http://gisserver.tianditu.gov.cn/TDTService/wfs?service=WFS&version=2.0.0&srsname=EPSG:4326&request=GetFeature&typename=LRDL&outputFormat=application/json&BBOX=' +
+        //             bbox,
+        //     ); // 替换为你的GeoJSON文件路径
+        //     const geoJsonData = await response.json();
+        //     console.log(geoJsonData);
+        //     dataSource = await Cesium.GeoJsonDataSource.load(geoJsonData, {
+        //         clampToGround: true,
+        //         stroke: Cesium.Color.YELLOW.withAlpha(0.7),
+        //         fill: Cesium.Color.TRANSPARENT,
+        //         strokeWidth: 2,
+        //     });
+        //     viewer.dataSources.add(dataSource);
+        // } catch (error) {
+        //     console.error('加载GeoJSON数据失败:', error);
+        // }
+    };
+
+    /* 空间两点距离计算函数 */
+    const getLength = (start, end) => {
+        // 将起点与终点位置信息从笛卡尔坐标形式转换为Cartographic形式
+        let startCartographic = Cesium.Cartographic.fromCartesian(start);
+        let endCartographic = Cesium.Cartographic.fromCartesian(end);
+        // 初始化测地线
+        let geodesic = new Cesium.EllipsoidGeodesic();
+        // 设置测地线起点和终点，EllipsoidGeodesic中setEndPoints常与surfaceDistance搭配使用
+        geodesic.setEndPoints(startCartographic, endCartographic);
+        // 获取起点和终点之间的表面距离，单位为km，规定四舍五入保留两位小数
+        // surfaceDistance返回number 单位为m，带小数
+        // console.log((geodesic.surfaceDistance / 1000).toFixed(2))
+        return (geodesic.surfaceDistance / 1000).toFixed(2);
+    };
+    /* 空间两点计算中点函数 */
+    const getMidpoint = (start, end) => {
+        let startPoint = Cesium.Cartographic.fromCartesian(start);
+        let endPoint = Cesium.Cartographic.fromCartesian(end);
+        let geodesic = new Cesium.EllipsoidGeodesic();
+        geodesic.setEndPoints(startPoint, endPoint);
+        let geoPoint = geodesic.interpolateUsingFraction(0.5);
+        console.log(Cesium.Ellipsoid.WGS84.cartographicToCartesian(geoPoint));
+        return Cesium.Ellipsoid.WGS84.cartographicToCartesian(geoPoint);
+    };
+    const addLabel = (midPoint, labelLength) => {
+        return viewer.entities.add({
+            name: '中点',
+            position: midPoint,
+            label: {
+                text: labelLength + 'km',
+                font: '20px sans-serif',
+                fillColor: Cesium.Color.WHITE,
+                outlineWidth: 2,
+                backgroundColor: Cesium.Color.BLACK,
+                showBackground: true,
+                style: Cesium.LabelStyle.FILL,
+                verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+                horizontalOrigin: Cesium.HorizontalOrigin.CENTER,
+                heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+                disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            },
+        });
+    };
+    /* 测量空间面积 */
+    // 方向
+    const Bearing = (from, to) => {
+        let fromCartographic = Cesium.Cartographic.fromCartesian(from);
+        let toCartographic = Cesium.Cartographic.fromCartesian(to);
+        let lat1 = fromCartographic.latitude;
+        let lon1 = fromCartographic.longitude;
+        let lat2 = toCartographic.latitude;
+        let lon2 = toCartographic.longitude;
+        let angle = -Math.atan2(
+            Math.sin(lon1 - lon2) * Math.cos(lat2),
+            Math.cos(lat1) * Math.sin(lat2) -
+                Math.sin(lat1) * Math.cos(lat2) * Math.cos(lon1 - lon2),
+        );
+        if (angle < 0) {
+            angle += Math.PI * 2.0;
+        }
+        return angle;
+    };
+    // 角度
+    const pointAngle = (point1, point2, point3) => {
+        let bearing21 = this.Bearing(point2, point1);
+        let bearing23 = this.Bearing(point2, point3);
+        let angle = bearing21 - bearing23;
+        if (angle < 0) {
+            angle += Math.PI * 2.0;
+        }
+        return angle;
+    };
+    const getArea = (positions) => {
+        let res = 0;
+        for (let i = 0; i < positions.length - 2; i++) {
+            let j = (i + 1) % positions.length;
+            let k = (i + 2) % positions.length;
+            let totalAngle = this.pointAngle(positions[i], positions[j], positions[k]);
+            let tempLength1 = this.getLength(positions[j], positions[0]);
+            let tempLength2 = this.getLength(positions[k], positions[0]);
+            res += (tempLength1 * tempLength2 * Math.sin(totalAngle)) / 2;
+        }
+        res = res.toFixed(2);
+        // console.log(res)
+        res = parseFloat(res);
+        // console.log(Math.abs(res))
+        return Math.abs(res);
+    };
+    const addArea = (area, positions) => {
+        return viewer.entities.add({
+            name: '多边形面积',
+            position: positions[positions.length - 1],
+            label: {
+                text: area + '平方公里',
+                font: '20px sans-serif',
+                fillColor: Cesium.Color.WHITE,
+                outlineWidth: 2,
+                backgroundColor: Cesium.Color.BLACK,
+                showBackground: true,
+                style: Cesium.LabelStyle.FILL,
+                pixelOffset: new Cesium.Cartesian2(60, -60),
+                verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+                horizontalOrigin: Cesium.HorizontalOrigin.CENTER,
+                heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+                disableDepthTestDistance: Number.POSITIVE_INFINITY,
+            },
+        });
+    };
+    /* 绘制函数 */
+    const drawPointLabel = (position, pointNum) => {
+        // 本质上就是添加一个点的实体
+        return viewer.entities.add({
+            name: '点几何对象',
+            position: position,
+            point: {
+                color: Cesium.Color.WHEAT,
+                pixelSize: 5,
+                outlineWidth: 3,
+                disableDepthTestDistance: Number.POSITIVE_INFINITY, //
+                heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, // 规定贴地
+            },
+            label: {
+                text: pointNum,
+                font: '20px sans-serif',
+                fillColor: Cesium.Color.WHITE,
+                outlineWidth: 2,
+                backgroundColor: Cesium.Color.BLACK,
+                showBackground: false,
+                style: Cesium.LabelStyle.FILL,
+                verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+                horizontalOrigin: Cesium.HorizontalOrigin.CENTER,
+            },
+        });
+    };
+    const drawPoint = (position) => {
+        // 本质上就是添加一个点的实体
+        return viewer.entities.add({
+            position: position,
+            point: {
+                color: Cesium.Color.WHEAT,
+                pixelSize: 5,
+                outlineWidth: 3,
+                disableDepthTestDistance: Number.POSITIVE_INFINITY,
+                heightReference: Cesium.HeightReference.CLAMP_TO_GROUND, // 规定贴地
+            },
+        });
+    };
+    const drawPolyline = (positions) => {
+        clearAllDrawn()
+        if (positions.length < 1) return;
+        return viewer.entities.add({
+            name: '线几何对象',
+            polyline: {
+                positions: positions,
+                width: 5.0,
+                material: new Cesium.PolylineGlowMaterialProperty({
+                    // eslint-disable-next-line new-cap
+                    color: Cesium.Color.WHEAT,
+                }),
+                depthFailMaterial: new Cesium.PolylineGlowMaterialProperty({
+                    // eslint-disable-next-line new-cap
+                    color: Cesium.Color.WHEAT,
+                }),
                 clampToGround: true,
-                stroke: Cesium.Color.YELLOW.withAlpha(0.7),
-                fill: Cesium.Color.TRANSPARENT,
-                strokeWidth: 2,
-            });
-            viewer.dataSources.add(dataSource);
-        } catch (error) {
-            console.error('加载GeoJSON数据失败:', error);
+            },
+        });
+    };
+    const drawPolygon = (positions) => {
+        let viewer = this.viewer;
+        if (positions.length < 2) return;
+        return viewer.entities.add({
+            name: '面几何对象',
+            polygon: {
+                hierarchy: positions,
+                // eslint-disable-next-line new-cap
+                material: new Cesium.ColorMaterialProperty(Cesium.Color.WHEAT.withAlpha(0.4)),
+            },
+        });
+    };
+    /* 清除实体 */
+    const clearAllDrawn = () => {
+        tempEntities.value = [];
+        pointNum.value = 0;
+        viewer.entities.removeAll();
+    };
+    // 测量距离、面积
+    const drawLineMeasureGraphics = (type) => {
+        isDraw.value = true;
+        let position = [];
+        let tempPoints = [];
+        let activeShapePoints = [];
+        // 开启深度检测
+        viewer.scene.globe.depthTestAgainstTerrain = true;
+        // 创建场景的HTML canvas元素
+        let handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
+        switch (type) {
+            // 绘制线
+            case 'Polyline':
+                // 取消鼠标双击事件
+                viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(
+                    Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK,
+                );
+                // 监听鼠标移动
+                handler.setInputAction(function (movement) {
+                    if (Cesium.defined(floatingPoint.value)) {
+                        let newPosition = viewer.scene.pickPosition(movement.endPosition);
+                        if (Cesium.defined(newPosition)) {
+                            floatingPoint.value.position.setValue(newPosition);
+                            activeShapePoints.pop();
+                            activeShapePoints.push(newPosition);
+                        }
+                    }
+                }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
+                // 左键单击开始画线
+                handler.setInputAction(function (click) {
+                    let earthPosition = viewer.scene.pickPosition(click.position);
+                    if (Cesium.defined(earthPosition)) {
+                        floatingPoint.value = drawPoint(earthPosition);
+                    }
+                    // 获取位置信息
+                    // 从相机位置创建一条射线，这条射线通过世界中movement.position像素所在的坐标,返回Cartesian3坐标
+                    let ray = viewer.camera.getPickRay(click.position);
+                    // 找到射线与渲染的地球表面之间的交点。射线必须以世界坐标给出。返回Cartesian3坐标
+                    position = viewer.scene.globe.pick(ray, viewer.scene);
+                    tempPoints.push(position); // 记录点位
+                    pointNum.value += 1;
+                    let tempLength = tempPoints.length; // 记录点数
+                    // 调用绘制点的接口
+                    let point = drawPointLabel(
+                        tempPoints[tempPoints.length - 1],
+                        JSON.stringify(pointNum.value),
+                    );
+                    tempEntities.value.push(point);
+                    // 存在超过一个点时
+                    if (tempLength > 1) {
+                        // 绘制线
+                        let pointLength = getLength(
+                            tempPoints[tempPoints.length - 2],
+                            tempPoints[tempPoints.length - 1],
+                        );
+                        let midPosition = getMidpoint(
+                            tempPoints[tempPoints.length - 2],
+                            tempPoints[tempPoints.length - 1],
+                        );
+                        let pointline = drawPolyline([
+                            tempPoints[tempPoints.length - 2],
+                            tempPoints[tempPoints.length - 1],
+                        ]);
+                        let pointLabel = addLabel(midPosition, pointLength);
+                        tempEntities.value.push(pointline); // 保存记录
+                        tempEntities.value.push(pointLabel);
+                    }
+                }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+                // 右键单击结束画线
+                handler.setInputAction(function (click) {
+                    console.log(pointNum.value);
+                    activeShapePoints.pop();
+                    viewer.entities.remove(activeShapePoints);
+                    viewer.entities.remove(floatingPoint.value);
+                    tempPoints = []; // 清空点位记录
+                    handler.destroy();
+                    handler = null;
+                    floatingPoint.value = undefined;
+                    activeShape.value = undefined;
+                    activeShapePoints = [];
+                    console.log(pointNum.value);
+                }, Cesium.ScreenSpaceEventType.RIGHT_CLICK);
+                break;
+            // 绘制面
+            case 'Polygon':
+                // 取消鼠标双击事件
+                viewer.cesiumWidget.screenSpaceEventHandler.removeInputAction(
+                    Cesium.ScreenSpaceEventType.LEFT_DOUBLE_CLICK,
+                );
+                // 监听鼠标移动
+                handler.setInputAction(function (movement) {
+                    if (Cesium.defined(floatingPoint.value)) {
+                        let newPosition = viewer.scene.pickPosition(movement.endPosition);
+                        if (Cesium.defined(newPosition)) {
+                            floatingPoint.value.position.setValue(newPosition);
+                            activeShapePoints.pop();
+                            activeShapePoints.push(newPosition);
+                        }
+                    }
+                }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
+                // 左键单击开始画线
+                handler.setInputAction(function (click) {
+                    let earthPosition = viewer.scene.pickPosition(click.position);
+                    if (Cesium.defined(earthPosition)) {
+                        if (activeShapePoints.length === 0) {
+                            floatingPoint.value = drawPoint(earthPosition);
+                            activeShapePoints.push(earthPosition);
+                            const dynamicPositions = new Cesium.CallbackProperty(function () {
+                                return new Cesium.PolygonHierarchy(activeShapePoints);
+                            }, false);
+                            activeShape.value = drawPolygon(dynamicPositions);
+                        }
+                        activeShapePoints.push(earthPosition);
+                    }
+                    // 获取位置信息
+                    let ray = viewer.camera.getPickRay(click.position);
+                    position = viewer.scene.globe.pick(ray, viewer.scene);
+                    tempPoints.push(position); // 记录点位
+                    let tempLength = tempPoints.length; // 记录点数
+                    pointNum.value += 1;
+                    // 调用绘制点的接口
+                    let point = drawPointLabel(
+                        tempPoints[tempPoints.length - 1],
+                        JSON.stringify(pointNum.value),
+                    );
+                    tempEntities.value.push(point);
+                    // 存在超过一个点时
+                    if (tempLength > 1) {
+                        // 绘制线
+                        let pointline = drawPolyline([
+                            tempPoints[tempPoints.length - 2],
+                            tempPoints[tempPoints.length - 1],
+                        ]);
+                        tempEntities.value.push(pointline); // 保存记录
+                    }
+                }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+                // 右键单击结束画面
+                handler.setInputAction(function (click) {
+                    // 选择一个椭球或地图
+                    let cartesian = viewer.camera.pickEllipsoid(
+                        click.position,
+                        viewer.scene.globe.ellipsoid,
+                    );
+                    if (cartesian) {
+                        let tempLength = tempPoints.length;
+                        if (tempLength < 3) {
+                            alert('闭合操作需要至少3个点嗷');
+                        } else {
+                            // 闭合最后一条线
+                            let pointline = drawPolyline([
+                                tempPoints[0],
+                                tempPoints[tempPoints.length - 1],
+                            ]);
+                            tempEntities.value.push(pointline);
+                            drawPolygon(tempPoints);
+                            let pointArea = getArea(tempPoints);
+                            addArea(JSON.stringify(pointArea), tempPoints);
+                            tempEntities.value.push(tempPoints);
+                            handler.destroy();
+                            handler = null;
+                        }
+                    }
+                    activeShapePoints.pop();
+                    viewer.entities.remove(activeShapePoints);
+                    viewer.entities.remove(floatingPoint.value);
+                    floatingPoint.value = undefined;
+                    activeShapePoints = [];
+                }, Cesium.ScreenSpaceEventType.RIGHT_CLICK);
+                break;
         }
     };
+
+    watch(
+        () => [props.resourceMapKey, props.roadKey],
+        () => {
+            resourceMapKey && (resourceMapKey.show = props.resourceMapKey);
+            roadKey && (roadKey.show = props.roadKey);
+            console.log(viewer.imageryLayers, roadProvide);
+            // if (props.roadKey) {
+            //     roadKey.show = true;
+            //     viewer.imageryLayers.raiseToTop(roadKey);
+            //     console.log(viewer.imageryLayers.indexOf(roadKey));
+            // } else {
+            //     roadKey.show = false;
+            // }
+            // if (props.resourceMapKey) {
+            //     viewer.imageryLayers.raiseToTop(resourceMapKey);
+            // }
+            // resourceMapKey && viewer.imageryLayers.remove(resourceMapKey, true) && (resourceMapKey = null);
+            // roadKey && viewer.imageryLayers.remove(roadKey, true) && (roadKey = null);
+            // if (props.roadKey) {
+            //     console.log(roadKey);
+            //     // 打开路况，需要吧路况底图图层置顶
+            //     addRoad();
+            // }
+            // if (props.resourceMapKey) {
+            //     // viewer.imageryLayers.remove(resourceMapKey, true);
+            //     // viewer.imageryLayers.add(resourceMapKey);
+            //     addResource();
+            //     // viewer.imageryLayers.moveTo(resourceMapKey, viewer.imageryLayers.length - 1);
+            // }
+        },
+        {
+            deep: true,
+        },
+    );
     defineExpose({
         changeMapMode,
         flyToCenter,
         addPolygonData,
         roadKey,
+        drawLineMeasureGraphics,
     });
     onMounted(() => {
         onInitMap();
@@ -507,5 +1000,10 @@
     }
     :deep(.cesium-viewer-bottom) {
         display: none;
+    }
+</style>
+<style>
+    .cesium-widget {
+        height: calc(100vh - 40px);
     }
 </style>

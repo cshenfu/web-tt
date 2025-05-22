@@ -1,10 +1,13 @@
 <template>
     <div class="weather-home-content">
         <div class="weather-map-template">
+            <!-- <cesiumMap1></cesiumMap1> -->
             <cesiumMap
                 ref="cesiumMapRef"
                 @toPostLngLat="getDataFromClick"
                 @updateCesiumMapScale="getCesiumMapScale"
+                :roadKey="roadKey"
+                :resourceMapKey="resourceMapKey"
             >
                 <div class="weather-map-tools">
                     <div class="weather-map-search">
@@ -123,7 +126,7 @@
                     </div>
                     <!-- 操作地图面板 -->
                     <div class="weather-map-handle">
-                        <span
+                        <!-- <span
                             v-for="(item, itemIndex) in weahterHandleData"
                             :key="item.name"
                             :class="weatherHandleIndex == itemIndex ? 'active' : ''"
@@ -138,7 +141,43 @@
                                 "
                             ></iconpark-icon>
                             <i>{{ item.name }}</i>
+                        </span> -->
+
+                        <!-- {
+                            iconName: 'ziyuantupumoren',
+                            iconNameActive: 'ziyuantupuxuanzhong',
+                            name: '资源图谱',
+                        },
+                        {
+                            iconName: 'weixingmoren',
+                            iconNameActive: 'weixingxuanzhong',
+                            name: '卫星',
+                        },
+                        {
+                            iconName: 'luwangmoren',
+                            iconNameActive: 'luwangxuanzhong',
+                            name: '路网',
+                        },
+                        {
+                            iconName: '3Dmoren',
+                            iconNameActive: '3Dxuanzhong',
+                            name: '3D地形',
+                        }, -->
+                        <span @click="resourceMapKey = !resourceMapKey" :class="resourceMapKey ? 'active' : ''">
+                            <iconpark-icon
+                                size="14"
+                                :name="resourceMapKey ? 'ziyuantupuxuanzhong' : 'ziyuantupumoren'"
+                            ></iconpark-icon>
+                            <i>资源图谱</i>
                         </span>
+                        <span @click="roadKey = !roadKey" :class="roadKey ? 'active' : ''">
+                            <iconpark-icon
+                                size="14"
+                                :name="roadKey ? 'luwangxuanzhong' : 'luwangmoren'"
+                            ></iconpark-icon>
+                            <i>路网</i>
+                        </span>
+                        <!-- <button @click="drawLine">绘制路线测量距离</button> -->
                     </div>
                     <div class="weather-address-search" v-if="isShowAddressResult">
                         <ul>
@@ -188,6 +227,7 @@
     import usePublicDataStore from '@/pinia/modules/public';
     import echartsRadar from './echartsRadar.vue';
     import cesiumMap from '@/components/polyMap/cesiumMap.vue';
+    import cesiumMap1 from '@/components/polyMap/cesiumMap1.vue';
     import axios from 'axios';
     import JSZip from 'jszip';
     import { formatKMLFileEvent } from '@/utils/formatKMLFile';
@@ -196,6 +236,9 @@
     import { isPolygonSelfIntersecting } from '@/utils/isPolygonSelfIntersecting'; // 验证封闭区域是否存在自相交
     import { useObsUpload } from '@/components/obsClient/obsUpload';
     import { get } from 'lodash';
+    const roadKey = ref(false);
+    const resourceMapKey = ref(false);
+    const value1 = ref(null); // 轮毂高度变量
     let fieldFanDataStore = usefieldFanDataStore();
     const cesiumMapShow = ref(false);
     const activeIndex = ref(0);
@@ -481,8 +524,13 @@
         console.log(result);
     };
     const selectMapMode = (index) => {
-        weatherHandleIndex.value = index;
-        cesiumMapRef.value.changeMapMode(index);
+        if (index == weatherHandleIndex.value) {
+            weatherHandleIndex.value = -1;
+            // 关闭路网和资源图谱图层
+        } else {
+            weatherHandleIndex.value = index;
+        }
+        cesiumMapRef.value.changeMapMode(weatherHandleIndex.value);
     };
     function isLonLat(str) {
         const lonReg = /^-?((180(\.0{1,6})?)|((1[0-7]\d|[\d]{1,2})(\.\d{1,6})?))$/;
@@ -572,6 +620,11 @@
         // console.log('比例尺变化', value);
         cesiumMapScale.value = value;
     };
+
+
+    const drawLine = () => {
+        cesiumMapRef.value.drawLineMeasureGraphics('Polyline');
+    }
     onMounted(() => {
         // cesiumMapShow.value = true;
         if (sessionStorage.getItem('customerInfo')) {
