@@ -1,0 +1,163 @@
+.login-component {
+    position: relative;
+    width: 100%;
+    height: calc(100vh - 44px);
+    background: url(../../assets/img/platformLogin/login-bg.jpg) no-repeat;
+    background-size: cover;
+    .login-bg{
+        position: absolute;
+        width: 1143px;
+        height: 608px;
+        left: 0;
+        bottom: 0;
+        transition: all linear 0.02s;
+    }
+    .login-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 874px;
+        height: 549px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        margin: auto;
+        background-color: #fff;
+        border-radius: 12px;
+        .login-content-image{
+            height: 100%;
+        }
+        .title {
+            height: 18px;
+            font-size: 24px;
+            font-family:
+                PingFangSC,
+                PingFang SC;
+            font-weight: 600;
+            color: #363c4c;
+            line-height: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            span {
+                margin: 0 12px;
+            }
+        }
+        >div{
+            margin-right: 40px;
+        }
+        h2 {
+            width: 80px;
+            height: 10px;
+            background: #D0E2CF;
+            margin: 60px 0 46px 0;
+            position: relative;
+            margin-right: auto;
+            &::after {
+                content: '用户登录';
+                height: 18px;
+                width: 80px;
+                height: 18px;
+                font-size: 18px;
+                font-family:
+                    PingFangSC,
+                    PingFang SC;
+                font-weight: 600;
+                color: #363c4c;
+                line-height: 18px;
+                position: absolute;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                top: -13px;
+            }
+        }
+        .login-form-title{
+            margin-bottom: 10px;
+            color: #666666;
+        }
+        .submit-btn {
+            border: none;
+            width: 380px;
+            height: 44px;
+            // background: linear-gradient(90deg, #3fafa8 0%, #036b64 100%);
+            background: #F2F4F7;
+            // box-shadow: 0px 5px 18px 0px #9ac4c1;
+            box-shadow: none;
+            border-radius: 4px;
+            margin-top: 50px;
+            font-weight: bold;
+            color:#7C8294;
+            font-size: 16px;
+            letter-spacing: 0px;
+            &:hover{
+                color: #ffffff;
+                background: linear-gradient(90deg, #3FAFA8 0%, #036B64 100%);
+            }
+        }
+        :deep(.ant-input-affix-wrapper) {
+            // background: #F2F4F7;
+            border-color: #F2F4F7;
+            border-width: 2px;
+            box-shadow: none;
+            &:hover{
+                border-color: #036b64;
+                background: #ffffff;
+            }
+            .ant-input{
+                background: transparent;
+                font-size: 14px;
+                height: 30px;
+            }
+        }
+        :deep(.ant-input-affix-wrapper-focused) {
+            border-color: #036b64;
+            background: #ffffff;
+        } 
+        :deep(.ant-input-affix-wrapper-status-error) {
+            background: #ffffff;
+            border-color: #ff4d4f;
+            border-width: 2px;
+            &:hover{
+                border-color: #ff4d4f;
+            }
+        }
+        :deep(.ant-form-item-explain-error) {
+            font-size: 12px;
+        }
+        :deep(.ant-form) {
+            width: 380px;
+        }
+    }
+    .logo-box {
+        position: absolute;
+        left: 24px;
+        top: 24px;
+        display: flex;
+        align-items: center;
+        font-size: 18px;
+        color: #293462;
+        font-weight: 600;
+        img {
+            height: 34px;
+            margin-right: 20px;
+        }
+        span {
+            position: relative;
+            &::after {
+                content: '';
+                width: 4px;
+                height: 4px;
+                background: #363b4d;
+                border-radius: 100%;
+                position: absolute;
+                top: 0;
+                bottom: 0;
+                left: -10px;
+                margin: auto;
+            }
+        }
+    }
+}
