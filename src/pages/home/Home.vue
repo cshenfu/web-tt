@@ -39,7 +39,7 @@
                     <div class="gutter-box-desc">
                         气象精灵平台是一款面向风电场选址与资源评估场景打造的智能化气象数据服务工具，充分融合最新的AI模型能力与行业专业算法，为新能源项目提供精准、高效的风资源支撑。主要功能包括风资源图谱，提供气象精灵数据、ERA5中尺度数据下载服务。
                     </div>
-                    <a-button class="gutter-box-button" @click="goJump('/weatherAI')"> 去使用 </a-button>
+                    <button class="gutter-box-button" @click="goJump('/weatherAI')"> 去使用 </button>
                 </div>
             </a-col>
         </a-row>
@@ -166,6 +166,12 @@
             margin-top: auto;
             margin-left: auto;
             margin-right: auto;
+            cursor: pointer;
+            color: #363b4d;
+            &:hover {
+                background: linear-gradient(90deg, #2883ff 0%, #2bb7ff 100%);
+                color: #ffffff;
+            }
         }
     }
     .gutter-box-flex-column {
