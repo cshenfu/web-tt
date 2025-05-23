@@ -98,15 +98,36 @@
 
         // 地图点击事件
         let handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
-        handler.setInputAction(function (event) {
+        handler.setInputAction(async function (event) {
             if (isDraw.value) {
                 return false;
             }
             var scene = viewer.scene;
             var pickRay = scene.camera.getPickRay(event.position); // event.position 是鼠标点击的屏幕位置
             var pickedPosition = scene.globe.pick(pickRay, scene);
-            if (Cesium.defined(pickedPosition)) {
-                var cartographic = Cesium.Cartographic.fromCartesian(pickedPosition);
+            // 高程修正（可选）
+            
+            const adjustHeight = async (cartesian3) => {
+                const cartographic = Cesium.Cartographic.fromCartesian(cartesian3);
+
+                // 获取精确地形高度（异步）
+                const [height] = await Cesium.sampleTerrainMostDetailed(
+                    viewer.terrainProvider,
+                    [cartographic],
+                );
+
+                // 重新生成带地形高度的坐标
+                return Cesium.Cartesian3.fromRadians(
+                    cartographic.longitude,
+                    cartographic.latitude,
+                    height.height + 500, // 加1米防止贴合地面
+                );
+            };
+
+            const adjustedPosition = await adjustHeight(pickedPosition);
+
+            if (Cesium.defined(adjustedPosition)) {
+                var cartographic = Cesium.Cartographic.fromCartesian(adjustedPosition);
                 var longitude = Cesium.Math.toDegrees(cartographic.longitude);
                 var latitude = Cesium.Math.toDegrees(cartographic.latitude);
                 var height = cartographic.height;
@@ -201,11 +222,11 @@
             },
         });
         let imageURL1 =
-            'http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=application/openlayers#toggle'
-            const tdtImageryProvider = new Cesium.UrlTemplateImageryProvider({
-                url: imageURL1,
-                credit: 'Tianditu',
-            });
+            'http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=application/openlayers#toggle';
+        const tdtImageryProvider = new Cesium.UrlTemplateImageryProvider({
+            url: imageURL1,
+            credit: 'Tianditu',
+        });
 
         resourceMapKey = viewer.imageryLayers.addImageryProvider(resourceProvide, 3);
         roadKey = viewer.imageryLayers.addImageryProvider(roadProvide, 7);
@@ -464,7 +485,8 @@
                     viewer.entities.remove(entity);
                 }
             });
-            // console.log(centerPoint);
+            console.log(centerPoint);
+            console.log(point);
             viewer.entities.add({
                 name: 'centerPointData',
                 position: Cesium.Cartesian3.fromDegrees(point.x, point.y, point.z),
@@ -479,14 +501,26 @@
                 },
                 // distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 2000),
             });
-            // viewer.camera.setView({
-            //     destination: new Cesium.Cartesian3.fromDegrees(point.x, point.y, 20000),
-            //     orientation: {
-            //         heading: Cesium.Math.toRadians(0),
-            //         pitch: Cesium.Math.toRadians(-90),
-            //         roll: 0,
-            //     },
-            // });
+            // （临时调整）
+            const heading = viewer.camera.heading
+            viewer.camera.flyTo({
+                easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
+                duration: 1.5,
+                destination: new Cesium.Cartesian3(centerPoint.x, centerPoint.y, centerPoint.z),
+                orientation: {
+                    heading: heading,
+                    pitch: Cesium.Math.toRadians(-90),
+                    roll: 0,
+                },
+            });
+            viewer.camera.setView({
+                destination: new Cesium.Cartesian3.fromDegrees(point.x, point.y, 20000),
+                orientation: {
+                    heading: Cesium.Math.toRadians(0),
+                    pitch: Cesium.Math.toRadians(-90),
+                    roll: 0,
+                },
+            });
             // viewer.camera.flyTo({
             //     easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
             //     duration: 1,
@@ -504,7 +538,7 @@
         // viewer.camera.flyTo({
         //     easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
         //     duration: 1,
-        //     destination: new Cesium.Cartesian3(centerPoint.x, centerPoint.y, 1000),
+        //     destination: new Cesium.Cartesian3(centerPoint.x, centerPoint.y, centerPoint.z + 1500),
         //     orientation: {
         //         heading: Cesium.Math.toRadians(0),
         //         pitch: Cesium.Math.toRadians(-90),
@@ -734,7 +768,7 @@
         });
     };
     const drawPolyline = (positions) => {
-        clearAllDrawn()
+        clearAllDrawn();
         if (positions.length < 1) return;
         return viewer.entities.add({
             name: '线几何对象',

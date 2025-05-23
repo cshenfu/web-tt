@@ -569,7 +569,7 @@
                 axios
                     .get(
                         `http://api.tianditu.gov.cn/v2/search?postStr={"keyWord":"${mapSearchValue.value}","level":12,"mapBound":"-180,-90,180,90","queryType":7,"start":0,"count":10}&type=query&tk=` +
-                            '50fad109f108ebbbe0bb85893a272e6f',
+                            '73d12bf9ba3a754d082c3187012ae118',
                     )
                     .then((res) => {
                         console.log(res);
@@ -619,6 +619,11 @@
         // console.log('比例尺变化', value);
         cesiumMapScale.value = value;
     };
+
+// 视图定位到指定位置
+    const flyToPosition = (position) => {
+
+    }
 
 
     const drawLine = () => {

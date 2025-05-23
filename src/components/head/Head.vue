@@ -49,11 +49,11 @@
                             </div>
                         </template>
                         <img class="platform-template-image" :src="weatherPlatformIcon" alt="" />
-                        <iconpark-icon
+                        <!-- <iconpark-icon
                             :class="isShowPlatform ? 'platform-template-iconpark-active' : ''"
                             name="xiasanjiao"
                             :size="8"
-                        ></iconpark-icon>
+                        ></iconpark-icon> -->
                     </a-popover>
                 </div>
             </div>
@@ -154,7 +154,8 @@
     import { logout } from '@/api/modules/login';
     import windPlatformIcon from '@/assets/img/head/wind.png';
     import lightPlatformIcon from '@/assets/img/head/light.png';
-    import weatherPlatformIcon from '@/assets/img/head/weather.png'
+    // import weatherPlatformIcon from '@/assets/img/head/weather.png'
+    import weatherPlatformIcon from '@/assets/img/head/tiantong.png'
     const publicDataStore = usePublicDataStore();
     const router = useRouter();
     const activeIndex = ref(-1);
