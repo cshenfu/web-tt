@@ -100,7 +100,7 @@
         const points = ref([]);
         // 安全飞行参数配置
         const FLY_OPTIONS = {
-            MIN_HEIGHT: 1000, // 最低观察高度（米）
+            MIN_HEIGHT: 500, // 最低观察高度（米）
             PITCH_ANGLE: -90, // 俯视角（度）
             DURATION: 2.5, // 飞行时间（秒）
         };
@@ -161,14 +161,11 @@
             const targetHeight = Cesium.Cartographic.fromCartesian(targetPos).height;
 
             // 动态调整飞行高度曲线
-            console.log(
-                '安全高度数据：',
-                currentHeight,
+            console.log('安全高度数据：',currentHeight,
                 targetHeight + FLY_OPTIONS.MIN_HEIGHT,
-                FLY_OPTIONS.MIN_HEIGHT,
-            );
+                FLY_OPTIONS.MIN_HEIGHT,)
             const altitude = Math.max(
-                currentHeight > 10000 ? 10000 : currentHeight,
+                currentHeight> 10000 ? 10000 : currentHeight,
                 targetHeight + FLY_OPTIONS.MIN_HEIGHT,
                 FLY_OPTIONS.MIN_HEIGHT,
             );
@@ -238,6 +235,49 @@
                 lng: longitude,
                 lat: latitude,
             });
+            return false;
+
+            var scene = viewer.scene;
+            var pickRay = scene.camera.getPickRay(event.position); // event.position 是鼠标点击的屏幕位置
+            var pickedPosition = scene.globe.pick(pickRay, scene);
+            // 高程修正（可选）
+
+            const adjustHeight = async (cartesian3) => {
+                const cartographic = Cesium.Cartographic.fromCartesian(cartesian3);
+
+                // 获取精确地形高度（异步）
+                const [height] = await Cesium.sampleTerrainMostDetailed(viewer.terrainProvider, [
+                    cartographic,
+                ]);
+
+                // 重新生成带地形高度的坐标
+                return Cesium.Cartesian3.fromRadians(
+                    cartographic.longitude,
+                    cartographic.latitude,
+                    height.height + 500, // 加1米防止贴合地面
+                );
+            };
+
+            const adjustedPosition = await adjustHeight(pickedPosition);
+
+            if (Cesium.defined(adjustedPosition)) {
+                var cartographic = Cesium.Cartographic.fromCartesian(adjustedPosition);
+                var longitude = Cesium.Math.toDegrees(cartographic.longitude);
+                var latitude = Cesium.Math.toDegrees(cartographic.latitude);
+                var height = cartographic.height;
+                console.log(
+                    'Longitude: ' + longitude + ', Latitude: ' + latitude + ', Height: ' + height,
+                );
+                flyToCenter({
+                    x: longitude,
+                    y: latitude,
+                    z: height,
+                });
+                emits('toPostLngLat', {
+                    lng: longitude,
+                    lat: latitude,
+                });
+            }
         }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
         // 获取地图缩放比例
