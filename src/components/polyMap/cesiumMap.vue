@@ -22,7 +22,7 @@
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJmZGUyMWFkMC0yMjNhLTRhOGItYTkzZi1lNDczYTViZWMwNGIiLCJpZCI6MjM3Mjg3LCJpYXQiOjE3MjQ3NTEyMjh9.69ON-sVcu0zuQGUVjUAeZWKZ5zsaqCc1oBGW3Q-M08Q';
     let viewer;
     let dataSource;
-    let token = '73d12bf9ba3a754d082c3187012ae118';
+    let token = 'b04c9f3d78771f84c625eabc5b458c28';
     // 服务域名
     let tdtUrl = 'https://t{s}.tianditu.gov.cn/';
     // 服务负载子域
@@ -53,6 +53,8 @@
             navigationInstructionsInitiallyVisible: false,
             showRenderLoopErrors: false,
             shadows: false,
+            maximumZoomDistance: 10000,
+            minimumZoomDistance: 5000,
         });
 
         // 抗锯齿
@@ -64,8 +66,6 @@
         viewer.scene.screenSpaceCameraController.constrainedPitch = Cesium.Math.toRadians(-20);
         viewer.scene.screenSpaceCameraController.autoResetHeadingPitch = false;
         viewer.scene.screenSpaceCameraController.inertiaZoom = 0.5;
-        viewer.scene.screenSpaceCameraController.minimumZoomDistance = 100;
-        viewer.scene.screenSpaceCameraController.maximumZoomDistance = 20000000;
         viewer.scene.screenSpaceCameraController.zoomEventTypes = [
             Cesium.CameraEventType.RIGHT_DRAG,
             Cesium.CameraEventType.WHEEL,
@@ -96,54 +96,148 @@
 
         new Cesium.Credit(false);
 
+        // start
+        const points = ref([]);
+        // 安全飞行参数配置
+        const FLY_OPTIONS = {
+            MIN_HEIGHT: 1000, // 最低观察高度（米）
+            PITCH_ANGLE: -90, // 俯视角（度）
+            DURATION: 2.5, // 飞行时间（秒）
+        };
+        // 获取安全坐标（核心）
+        const getSafePosition = async (screenPos) => {
+            try {
+                // 步骤1：获取精确地形坐标
+                const terrainPos = await getTerrainPosition(screenPos);
+                if (!terrainPos) return null;
+
+                // 步骤2：转换为笛卡尔坐标
+                const cartesian = Cesium.Cartesian3.fromRadians(
+                    terrainPos.longitude,
+                    terrainPos.latitude,
+                    terrainPos.height,
+                );
+
+                // 步骤3：计算安全高度
+                const surfaceNormal = viewer.scene.globe.ellipsoid.geodeticSurfaceNormal(cartesian);
+                const elevatedPos = Cesium.Cartesian3.add(
+                    cartesian,
+                    Cesium.Cartesian3.multiplyByScalar(
+                        surfaceNormal,
+                        // FLY_OPTIONS.MIN_HEIGHT,
+                        terrainPos.height,
+                        new Cesium.Cartesian3(),
+                    ),
+                    new Cesium.Cartesian3(),
+                );
+
+                return elevatedPos;
+            } catch (error) {
+                console.error('坐标获取失败:', error);
+                return null;
+            }
+        };
+
+        // 地形坐标获取
+        const getTerrainPosition = async (screenPos) => {
+            const ray = viewer.camera.getPickRay(screenPos);
+            const position = viewer.scene.globe.pick(ray, viewer.scene);
+            if (!position) return null;
+
+            const cartographic = Cesium.Cartographic.fromCartesian(position);
+            const [sample] = await Cesium.sampleTerrainMostDetailed(viewer.terrainProvider, [
+                cartographic,
+            ]);
+            return {
+                longitude: sample.longitude,
+                latitude: sample.latitude,
+                height: sample.height + 1, // 防止z-fighting
+            };
+        };
+
+        // 安全飞行控制
+        const flyToSafe = async (targetPos) => {
+            const currentHeight = viewer.camera.positionCartographic.height;
+            const targetHeight = Cesium.Cartographic.fromCartesian(targetPos).height;
+
+            // 动态调整飞行高度曲线
+            console.log(
+                '安全高度数据：',
+                currentHeight,
+                targetHeight + FLY_OPTIONS.MIN_HEIGHT,
+                FLY_OPTIONS.MIN_HEIGHT,
+            );
+            const altitude = Math.max(
+                currentHeight > 10000 ? 10000 : currentHeight,
+                targetHeight + FLY_OPTIONS.MIN_HEIGHT,
+                FLY_OPTIONS.MIN_HEIGHT,
+            );
+
+            viewer.camera.flyTo({
+                destination: Cesium.Cartesian3.fromRadians(
+                    Cesium.Cartographic.fromCartesian(targetPos).longitude,
+                    Cesium.Cartographic.fromCartesian(targetPos).latitude,
+                    altitude,
+                ),
+                orientation: {
+                    heading: viewer.camera.heading,
+                    // pitch: Cesium.Math.toRadians(FLY_OPTIONS.PITCH_ANGLE),
+                    roll: 0,
+                },
+                easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
+                flyOverLongitudeWeight: 0.5, // 路径曲率控制
+                maximumHeight: altitude * 1.5, // 防止穿山
+                duration: FLY_OPTIONS.DURATION,
+            });
+        };
+        // 添加地面点
+        const addSurfacePoint = (position) => {
+            var cartographic = Cesium.Cartographic.fromCartesian(position);
+            var longitude = Cesium.Math.toDegrees(cartographic.longitude);
+            var latitude = Cesium.Math.toDegrees(cartographic.latitude);
+            var height = cartographic.height;
+            viewer.entities.values.forEach((entity) => {
+                if (entity.billboard) {
+                    viewer.entities.remove(entity);
+                }
+            });
+            viewer.entities.add({
+                name: 'centerPointData',
+                position: Cesium.Cartesian3.fromDegrees(longitude, latitude, height),
+                billboard: {
+                    image: pointIcon,
+                    scale: 0.5,
+                    heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+                    horizontalOrigin: Cesium.HorizontalOrigin.CENTER,
+                    verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+                    disableDepthTestDistance: Number.POSITIVE_INFINITY,
+                    // scaleByDistance: new Cesium.NearFarScalar(1.5e2, 2.0, 1.5e7, 0.5)
+                },
+                // distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 2000),
+            });
+        };
+
+        // end
+
         // 地图点击事件
         let handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
         handler.setInputAction(async function (event) {
             if (isDraw.value) {
                 return false;
             }
-            var scene = viewer.scene;
-            var pickRay = scene.camera.getPickRay(event.position); // event.position 是鼠标点击的屏幕位置
-            var pickedPosition = scene.globe.pick(pickRay, scene);
-            // 高程修正（可选）
-            
-            const adjustHeight = async (cartesian3) => {
-                const cartographic = Cesium.Cartographic.fromCartesian(cartesian3);
 
-                // 获取精确地形高度（异步）
-                const [height] = await Cesium.sampleTerrainMostDetailed(
-                    viewer.terrainProvider,
-                    [cartographic],
-                );
-
-                // 重新生成带地形高度的坐标
-                return Cesium.Cartesian3.fromRadians(
-                    cartographic.longitude,
-                    cartographic.latitude,
-                    height.height + 500, // 加1米防止贴合地面
-                );
-            };
-
-            const adjustedPosition = await adjustHeight(pickedPosition);
-
-            if (Cesium.defined(adjustedPosition)) {
-                var cartographic = Cesium.Cartographic.fromCartesian(adjustedPosition);
-                var longitude = Cesium.Math.toDegrees(cartographic.longitude);
-                var latitude = Cesium.Math.toDegrees(cartographic.latitude);
-                var height = cartographic.height;
-                console.log(
-                    'Longitude: ' + longitude + ', Latitude: ' + latitude + ', Height: ' + height,
-                );
-                flyToCenter({
-                    x: longitude,
-                    y: latitude,
-                    z: height,
-                });
-                emits('toPostLngLat', {
-                    lng: longitude,
-                    lat: latitude,
-                });
+            const position = await getSafePosition(event.position);
+            if (position) {
+                await flyToSafe(position);
+                addSurfacePoint(position);
             }
+            var cartographic = Cesium.Cartographic.fromCartesian(position);
+            var longitude = Cesium.Math.toDegrees(cartographic.longitude);
+            var latitude = Cesium.Math.toDegrees(cartographic.latitude);
+            emits('toPostLngLat', {
+                lng: longitude,
+                lat: latitude,
+            });
         }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
         // 获取地图缩放比例
@@ -288,17 +382,25 @@
         viewer.terrainProvider = provider;
 
         // 将三维球定位到中国
-        viewer.camera.flyTo({
-            destination: Cesium.Cartesian3.fromDegrees(103.84, 31.15, 17850000),
-            orientation: {
-                heading: Cesium.Math.toRadians(348.4202942851978),
-                pitch: Cesium.Math.toRadians(-89.74026687972041),
-                roll: Cesium.Math.toRadians(0),
-            },
-            complete: function callback() {
-                // 定位完成之后的回调函数
-            },
-        });
+        // viewer.camera.flyTo({
+        //     destination: Cesium.Cartesian3.fromDegrees(103.84, 31.15, 17850000),
+        //     orientation: {
+        //         heading: Cesium.Math.toRadians(348.4202942851978),
+        //         pitch: Cesium.Math.toRadians(-89.74026687972041),
+        //         roll: Cesium.Math.toRadians(-90),
+        //     },
+        //     complete: function callback() {
+        //         // 定位完成之后的回调函数
+        //     },
+        // });
+        // viewer.camera.setView({
+        //     destination: new Cesium.Cartesian3.fromDegrees(103.84, 31.15, 17850000),
+        //     orientation: {
+        //         heading: Cesium.Math.toRadians(0),
+        //         pitch: Cesium.Math.toRadians(-90),
+        //         roll: 0,
+        //     },
+        // });
 
         // 叠加三维地名服务
         var wtfs = new Cesium.GeoWTFS({
@@ -502,25 +604,28 @@
                 // distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 2000),
             });
             // （临时调整）
-            const heading = viewer.camera.heading
+            const heading = viewer.camera.heading;
+            const pitch = viewer.camera.pitch;
+            console.log(heading, 'heading的值');
             viewer.camera.flyTo({
                 easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
                 duration: 1.5,
                 destination: new Cesium.Cartesian3(centerPoint.x, centerPoint.y, centerPoint.z),
                 orientation: {
                     heading: heading,
-                    pitch: Cesium.Math.toRadians(-90),
+                    pitch: pitch,
                     roll: 0,
                 },
+                minimumHeight: 5000,
             });
-            viewer.camera.setView({
-                destination: new Cesium.Cartesian3.fromDegrees(point.x, point.y, 20000),
-                orientation: {
-                    heading: Cesium.Math.toRadians(0),
-                    pitch: Cesium.Math.toRadians(-90),
-                    roll: 0,
-                },
-            });
+            // viewer.camera.setView({
+            //     destination: new Cesium.Cartesian3.fromDegrees(point.x, point.y, point.z + 10000),
+            //     orientation: {
+            //         heading: heading,
+            //         pitch: Cesium.Math.toRadians(-90),
+            //         roll: 0,
+            //     },
+            // });
             // viewer.camera.flyTo({
             //     easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
             //     duration: 1,

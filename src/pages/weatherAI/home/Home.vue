@@ -565,6 +565,10 @@
                     lng: lon,
                     lat: lat,
                 });
+                getDataFromClick({
+                    lng: lon,
+                    lat: lat,
+                })
             } else {
                 axios
                     .get(
