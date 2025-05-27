@@ -383,7 +383,7 @@
             transition: border-color linear 0.2s;
 
             &:hover {
-                border-color: #036b64;
+                border-color: #0389EA;
             }
         }
 
@@ -504,7 +504,7 @@
                         font-size: 12px;
 
                         span {
-                            color: #036b64;
+                            color: #0389EA;
                         }
                     }
                 }

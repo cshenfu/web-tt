@@ -205,7 +205,7 @@
                 font-family:
                     PingFangSC,
                     PingFang SC;
-                color: #036b64;
+                color: #0389EA;
                 font-size: 14px;
                 line-height: 15px;
                 font-weight: 500;
@@ -255,7 +255,7 @@
                 &.active {
                     background: #f2f7f7;
                     font-weight: 500;
-                    color: #036b64;
+                    color: #0389EA;
                     backdrop-filter: blur(10px);
                 }
             }

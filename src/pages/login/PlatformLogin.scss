@@ -82,7 +82,7 @@
             border: none;
             width: 380px;
             height: 44px;
-            // background: linear-gradient(90deg, #3fafa8 0%, #036b64 100%);
+            // background: linear-gradient(90deg, #3fafa8 0%, #0389EA 100%);
             background: #F2F4F7;
             // box-shadow: 0px 5px 18px 0px #9ac4c1;
             box-shadow: none;
@@ -94,7 +94,7 @@
             letter-spacing: 0px;
             &:hover{
                 color: #ffffff;
-                background: linear-gradient(90deg, #3FAFA8 0%, #036B64 100%);
+                background: linear-gradient(90deg, #3FAFA8 0%, #0389EA 100%);
             }
         }
         :deep(.ant-input-affix-wrapper) {
@@ -103,7 +103,7 @@
             border-width: 2px;
             box-shadow: none;
             &:hover{
-                border-color: #036b64;
+                border-color: #0389EA;
                 background: #ffffff;
             }
             .ant-input{
@@ -113,7 +113,7 @@
             }
         }
         :deep(.ant-input-affix-wrapper-focused) {
-            border-color: #036b64;
+            border-color: #0389EA;
             background: #ffffff;
         } 
         :deep(.ant-input-affix-wrapper-status-error) {

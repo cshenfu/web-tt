@@ -22,14 +22,24 @@
                 >
                     <slot name="customBtn"></slot>
                     <div class="up-load-file" v-if="!$slots.customBtn">
-                        <iconpark-icon name="shangchuan" size="25"></iconpark-icon>
-                        <div class="tip-content">
-                            <slot name="tip" />
-                        </div>
+                        <iconpark-icon
+                            name="shangchuanwenjian"
+                            v-if="name === 'file'"
+                            size="20"
+                            class="up-load-file-icon"
+                        ></iconpark-icon>
+                        <iconpark-icon
+                            name="shangchuantupian"
+                            v-else
+                            size="20"
+                            class="up-load-file-icon"
+                        ></iconpark-icon>
                     </div>
                 </a-upload>
             </a-spin>
-            
+            <div class="tip-content">
+                <slot name="tip" />
+            </div>
         </div>
         <div class="up-list" v-if="showUploadList">
             <ul>
@@ -86,8 +96,8 @@
                             name="jinggao"
                             size="14px"
                             class="upload-error-icon"
-                        ></iconpark-icon>
-                        <span v-html="item.msg"></span>
+                        ></iconpark-icon
+                        >{{ item.msg }}
                     </div>
                 </li>
             </ul>
@@ -354,30 +364,29 @@
     .upload-item {
         display: flex;
         align-items: center;
-        flex-direction: column;
-        background: #F5F6F9;
-        border-radius: 4px;
-        border: 1px dashed #d2d5e1;
         .avatar-uploader {
             .up-load-file {
-                // width: 412px;
-                height: 100px;
+                width: 52px;
+                height: 52px;
+                background: #f5f6f9;
                 border-radius: 4px;
+                border: 1px dashed #d2d5e1;
+                // margin-right: 16px;
                 display: flex;
                 justify-content: center;
                 align-items: center;
-                flex-direction: column;
                 cursor: pointer;
                 transition: border-color linear 0.2s;
                 &:hover {
                     border-color: $primary-color;
                 }
+                img{
+                    height: 20px;
+                }
             }
         }
         .tip-content {
-            text-align: center;
-            color: #7C8294;
-            margin-top: 4px;
+            margin-left: 16px;
         }
     }
     .up-list {

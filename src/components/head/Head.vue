@@ -9,7 +9,7 @@
             />
             <div>
                 <div class="platform-template">
-                    <a-popover v-model:visible="isShowPlatform" trigger="click" placement="bottomLeft">
+                    <a-popover v-model:open="isShowPlatform" trigger="click" placement="bottomLeft">
                         <template #content>
                             <div class="platform-template-content" @click.stop="null">
                                 <ul>

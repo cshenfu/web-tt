@@ -90,7 +90,7 @@ watch(() => props.page , (pageValue) => {
 .table-list {
   // margin-top: 16px;
   :deep(.ant-table-wrapper .ant-table-tbody >tr.ant-table-row:hover>td,.ant-table-wrapper .ant-table-tbody >tr >td.ant-table-cell-row-hover){
-    // background: #036B64;
+    // background: #0389EA;
   }
 }
 .table-pagination {

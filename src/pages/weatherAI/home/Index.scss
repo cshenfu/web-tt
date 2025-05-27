@@ -1,4 +1,4 @@
-$primary-color: #036B64;
+$primary-color: #0389EA;
 
 .align-center {
     width: 100%;
@@ -94,7 +94,7 @@ $primary-color: #036B64;
                 width: 200px;
                 height: 44px;
                 border: none;
-                background: linear-gradient(90deg, #3FAFA8 0%, #036B64 100%);
+                background: linear-gradient(90deg, #3FAFA8 0%, #0389EA 100%);
                 box-shadow: 0px 5px 18px 0px #9AC4C1;
                 border-radius: 22px;
                 display: flex;
@@ -123,7 +123,7 @@ $primary-color: #036B64;
             color: #FE830F;
         }
         &.success{
-            color:#036B64;
+            color:#0389EA;
         }
         
     }

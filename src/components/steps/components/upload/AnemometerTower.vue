@@ -412,7 +412,7 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
             .upload-img {
                 font-size: 12px;
                 span {
-                    color: #036b64;
+                    color: #0389EA;
                 }
             }
         }
@@ -442,7 +442,7 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
                 width: 52px;
                 height: 52px;
                 border-radius: 4px;
-                border: 1px solid #036b64;
+                border: 1px solid #0389EA;
             }
         }
     }

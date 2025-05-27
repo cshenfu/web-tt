@@ -24,7 +24,7 @@
                 // window.document.getElementsByTagName('body')[0].style.setProperty('--themeGradation', 'linear-gradient( 270deg, #F4C62A 0%, #FF8411 100%)');
             } else {
                 setThemeVariables(themes.dark);
-                // window.document.getElementsByTagName('body')[0].style.setProperty('--theme', '#036B64');
+                // window.document.getElementsByTagName('body')[0].style.setProperty('--theme', '#0389EA');
                 // window.document.getElementsByTagName('body')[0].style.setProperty('--themeLight', '#f2f7f7');
                 // window.document.getElementsByTagName('body')[0].style.setProperty('--themeGradation', 'linear-gradient( 90deg, #049087 0%, #3FAFA8 100%)');
             }
@@ -42,7 +42,7 @@
         :locale="zhCN"
         :theme="{
             token: {
-                colorPrimary: '#036b64',
+                colorPrimary: '#0389EA',
             },
         }"
     >

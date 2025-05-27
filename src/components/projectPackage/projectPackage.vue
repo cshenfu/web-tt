@@ -28,7 +28,7 @@
                     :style="{
                         background:
                             messageInfoData[messageType]['type'] == 'success'
-                                ? '#036B64'
+                                ? '#0389EA'
                                 : '#FE830F',
                         color: '#ffffff',
                         boxShadow: 'none'
@@ -132,7 +132,7 @@
     );
 </script>
 <style scoped lang="scss">
-    $primary-color: #036b64;
+    $primary-color: #0389EA;
 
     .align-center {
         text-align: center;
@@ -227,7 +227,7 @@
                     width: 200px;
                     height: 44px;
                     border: none;
-                    background: linear-gradient(90deg, #3fafa8 0%, #036b64 100%);
+                    background: linear-gradient(90deg, #3fafa8 0%, #0389EA 100%);
                     box-shadow: 0px 5px 18px 0px #9ac4c1;
                     border-radius: 22px;
                     display: flex;
@@ -256,7 +256,7 @@
                 color: #fe830f;
             }
             &.success {
-                color: #036b64;
+                color: #0389EA;
             }
         }
     }

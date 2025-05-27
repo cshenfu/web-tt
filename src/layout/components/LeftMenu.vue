@@ -23,7 +23,7 @@
                                 ? item.meta.iconActive
                                 : item.meta.icon
                         "
-                        class="left-icon" :style="{ 'color' : item.meta.iconIsLight ? '#ff8411' : '#109B8F'}"
+                        class="left-icon" :style="{ 'color' : item.meta.iconIsLight ? '#ff8411' : '#0389ef'}"
                     ></iconpark-icon>
                 </template>
                 <span>{{ item.meta.title }}</span>

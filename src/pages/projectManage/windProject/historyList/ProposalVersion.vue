@@ -47,7 +47,7 @@
                         </template>
                         <iconpark-icon
                             name="bangzhu"
-                            style="color: #036b64; cursor: pointer"
+                            style="color: #0389EA; cursor: pointer"
                         ></iconpark-icon>
                     </a-popover>
                 </div>
