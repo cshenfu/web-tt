@@ -97,7 +97,7 @@ const anemometer_ROUTES = [{
             component: () => import('@/pages/projectManage/anemometerProject/resultProject/ProjectResult.vue'),
             meta: {
                 title: '项目',
-                leftMenu: true,
+                leftMenu: false,
                 iconActive: 'wodexiangmuxuanzhong',
                 icon: 'wodexiangmumoren',
                 parentActiveKey: 'anemometer',
