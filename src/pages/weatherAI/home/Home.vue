@@ -56,7 +56,7 @@
                             </span>
                         </span>
                         <span class="search-handle" @click="searchFlyTo">
-                            <iconpark-icon size="18" name="feiji"></iconpark-icon>
+                            <iconpark-icon size="18" color="#a8adbe" name="feiji"></iconpark-icon>
                         </span>
                     </div>
                     <!-- 文件操作模块 -->
