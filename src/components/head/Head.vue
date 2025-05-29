@@ -156,6 +156,7 @@
     import lightPlatformIcon from '@/assets/img/head/light.png';
     // import weatherPlatformIcon from '@/assets/img/head/weather.png'
     import weatherPlatformIcon from '@/assets/img/head/tiantong.png'
+    import { TJPlatform } from '@/assets/js/static';
     const publicDataStore = usePublicDataStore();
     const router = useRouter();
     const activeIndex = ref(-1);
@@ -166,8 +167,8 @@
     const isDevelopment = ref(true);
     const currentPlatformIcon = ref(null);
     const platFormPath = {
-        wind: 'http://172.16.13.55:3200' + '/wh/login?origin=weather',
-        light:  'http://172.16.13.55:3200' + '/wh/login?origin=weather',
+        wind: TJPlatform['wind'][process.env.NODE_ENV] + '?origin=weather&to=wind',
+        light: TJPlatform['light'][process.env.NODE_ENV] + '?origin=weather&to=light',
     }
     const goJump = (menu, index) => {
         // if (menu['route'] == '/project') {

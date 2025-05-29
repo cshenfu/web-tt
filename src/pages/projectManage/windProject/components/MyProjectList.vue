@@ -171,6 +171,11 @@
             </template>
             <template #operation="record">
                 <!-- 只有审核计算完成、计算终止状态才显示按钮 -->
+                <div class="operation-btn">
+                    <span class="operation-btn-item" @click="goToProjectDetail(record)">
+                        查看
+                    </span>
+                </div>
                 <div
                     class="operation-btn"
                     v-if="record.projectStatus == 5 || record.projectStatus == 4"
@@ -468,6 +473,12 @@
             }
         });
     };
+    // 查看项目
+    const goToProjectDetail = (record) => {
+        router.push({
+            path: '/anemometer/project/result',
+        })
+    }
     // 调整
     const handleChangeFile = async (file) => {
         let { checkPackage } = await useProjectHandle();

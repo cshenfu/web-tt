@@ -62,6 +62,20 @@ const fileIconList = {
   const guideReportPath = 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/configuration/%E4%B8%80%E9%94%AE%E9%A3%8E%E7%94%B5%E5%8F%AF%E7%A0%94%E4%BA%A7%E5%93%81%E6%93%8D%E4%BD%9C%E8%AF%B4%E6%98%8E%E6%89%8B%E5%86%8C.pdf';
   // pdfview插件配置文件
   const pdfViewConfigurationPath = 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/configuration/viewer.properties';
+  // 天机平台地址配置
+  const TJPlatform = {
+    wind: {
+      development: 'http://localhost:3200/wh/login',
+      test: 'https://testr.wh-ge.com/wh/login',
+      production: 'https://qaiq.wh-ge.com/wh/login'
+    },
+    light: {
+      development: 'http://localhost:3200/wh/login',
+      test: 'https://testr.wh-ge.com/wh/login',
+      production: 'https://qaiq.wh-ge.com/wh/login'
+    }
+    
+  }
 export {
     fileIconList,
     obsClientInfo,
@@ -71,5 +85,6 @@ export {
     guideReportPath,
     pdfViewConfigurationPath,
     PACKAGE_TYPE,
-    tdKey
+    tdKey,
+    TJPlatform
 }

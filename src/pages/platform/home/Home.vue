@@ -111,9 +111,13 @@
 </script>
 <style scoped lang="scss">
     .platform-banner {
+        margin-left: 12px;
         img {
             width: 100%;
         }
+    }
+    .platform-grid{
+        margin-left: 12px;
     }
     .gutter-box {
         background: linear-gradient(180deg, #d1ecff 0%, #f0f9ff 11%, #fefeff 100%);
