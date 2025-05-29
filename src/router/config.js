@@ -129,6 +129,18 @@ const platform_ROUTES = [
                     leftMenu: true //左侧菜单标识
                 },
             },
+            {
+                path: '/weatherAI/reportResult',
+                name: 'platformReportResult',
+                component: () => import('@/pages/resultReport/ReportResultNew.vue'),
+                meta: {
+                    title: '项目进度',
+                    parentActiveKey: 'platform',
+                    iconActive: 'fuwuxuanzhong1',
+                    icon: 'fuwuweixuan',
+                    leftMenu: false //左侧菜单标识
+                },
+            },
         ]
     }
 ]

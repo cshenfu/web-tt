@@ -56,7 +56,7 @@
             <div class="report-title" v-else>{{projectStatus == 2 ? '项目排队中': '项目计算中'}}</div>
             <div class="report-content" v-if="projectStatus !== 5">
               {{ projectStatus == 2 ? '若项目开始计算，' : ''}} 预计<span class="report-content-time">{{ dayLong }}</span
-                >个小时可完成，会以短信方式推送您项目计算结果 您也可到<span
+                >分钟可完成， 可到<span
                     class="report-content-item"
                     @click="goMyItem"
                     >【我的项目】</span
@@ -280,6 +280,7 @@ $primary-color: var(--theme);
     overflow: auto;
     background-color: #fff;
     height: calc(100vh - 50px);
+    margin-left: 12px;
 }
     .report-result {
         width: 429px;

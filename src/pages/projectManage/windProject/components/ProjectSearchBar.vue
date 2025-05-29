@@ -5,6 +5,28 @@
             @resetSearch="resetSearch"
         >
             <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
+                <a-select
+                    @dropdownVisibleChange="(e) => openDropDown(e, 'second')"
+                    v-model:value="searchKey.projectStatus"
+                    style="width: 140px; margin-right: 10px"
+                    placeholder="项目类型"
+                    allowClear
+                >
+                    <template #suffixIcon>
+                        <iconpark-icon name="xiala" v-if="!isSelectOpen.second"></iconpark-icon>
+                        <iconpark-icon
+                            name="shouqi"
+                            v-if="isSelectOpen.second"
+                            :class="isSelectOpen.second ? 'green' : ''"
+                        ></iconpark-icon>
+                    </template>
+                    <a-select-option
+                        v-for="(item, index) in PROJECT_STATUS"
+                        :value="item.value"
+                        :key="item.value"
+                        >{{ item.label }}</a-select-option
+                    >
+                </a-select>
                 <a-cascader
                     @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
                     v-model:value="searchKey.areaCode"

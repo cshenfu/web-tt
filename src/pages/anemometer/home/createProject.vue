@@ -4,6 +4,12 @@
             class="create-project-box"
             :class="isFull ? 'create-project-box full-step' : 'create-project-box'"
         >
+            <iconpark-icon
+                class="return-back-icon"
+                name="fanhui"
+                size="24"
+                @click="goHome"
+            ></iconpark-icon>
             <div class="report-title"> 测风塔分析 </div>
             <createProjectForm></createProjectForm>
         </div>
@@ -135,7 +141,7 @@
         transition: all ease 0.2s;
         .return-back-icon {
             position: fixed;
-            left: 26px;
+            left: 86px;
             cursor: pointer;
             z-index: 999;
             color: $primary-color;
