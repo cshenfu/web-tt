@@ -41,6 +41,11 @@ const fileIconList = {
     'proposal': 3,
     'lightDefault': 10,
   }
+  const PACKAGE_TYPE_TT = {
+    'wind': 101,
+    'light': 102,
+    'weather': 103,
+  }
   // 天地图Key
   const tdKey = $config_tdKey;
   const dogKey = 1;
@@ -86,5 +91,6 @@ export {
     pdfViewConfigurationPath,
     PACKAGE_TYPE,
     tdKey,
-    TJPlatform
+    TJPlatform,
+    PACKAGE_TYPE_TT
 }

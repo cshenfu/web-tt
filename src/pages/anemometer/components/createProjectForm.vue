@@ -146,7 +146,7 @@
                     v-softDog="{
                         callback: nextThreetStep,
                         params: 'next',
-                        packageType: publicDataStore.createProjectMode,
+                        packageType: PACKAGE_TYPE_TT['wind'],
                     }"
                     type="primary"
                     >提交</a-button
@@ -178,7 +178,7 @@
     } from '@/api/modules/wind/firstStep';
     import { useObsUpload } from '@/components/obsClient/obsUpload';
     import { cloneDeep } from 'lodash-es';
-    import { templatePath, PACKAGE_TYPE } from '@/assets/js/static.js';
+    import { templatePath, PACKAGE_TYPE, PACKAGE_TYPE_TT } from '@/assets/js/static.js';
     import { coverPoints } from '@/api/modules/base.js';
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData.js';
     import usePublicDataStore from '@/pinia/modules/public.js';
@@ -530,7 +530,7 @@
                 formLoading.value = false;
                 message.success('更新成功');
                 if (type === 'next') {
-                    eventBus.emit('validateStep', 3);
+                    // eventBus.emit('validateStep', 3);
                 }
             } else {
                 message.error(res.msg);
@@ -716,10 +716,10 @@
         });
         let data = {
             ...transformObjToString(formState.value),
-            step: 2,
+            step: 1,
             projectName: checkProjectName(formState.value.projectName),
             preferHubHeight: formState.value.preferHubHeight,
-            itemType: publicDataStore.createProjectMode,
+            itemType: PACKAGE_TYPE_TT['wind'],
             id: sessionStorage.getItem('projectID'),
             weatherStationFile:
                 formState.value.isWeatherStationData == 1
