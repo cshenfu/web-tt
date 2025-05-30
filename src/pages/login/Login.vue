@@ -222,7 +222,7 @@
                         path:
                             process.env.PACK_NAME === 'photovoltaicAI'
                                 ? '/light'
-                                : '/home',
+                                : '/platform',
                     });
                 },
                 isExistPackage: `${rew.data?.isExistPackage}`,
