@@ -8,6 +8,7 @@
                 @updateCesiumMapScale="getCesiumMapScale"
                 :roadKey="roadKey"
                 :resourceMapKey="resourceMapKey"
+                :terrainMapKey="terrainMapKey"
             >
                 <div class="weather-map-tools">
                     <div class="weather-map-search">
@@ -163,6 +164,13 @@
                             iconNameActive: '3Dxuanzhong',
                             name: '3D地形',
                         }, -->
+                        <span @click="terrainMapKey = !terrainMapKey" :class="terrainMapKey ? 'active' : ''">
+                            <iconpark-icon
+                                size="14"
+                                :name="terrainMapKey ? 'ziyuantupuxuanzhong' : 'ziyuantupumoren'"
+                            ></iconpark-icon>
+                            <i>地形图</i>
+                        </span>
                         <span @click="resourceMapKey = !resourceMapKey" :class="resourceMapKey ? 'active' : ''">
                             <iconpark-icon
                                 size="14"
@@ -221,7 +229,7 @@
     import { useRouter } from 'vue-router';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import projectPackage from '../../../components/projectPackage/projectPackage.vue';
-    import { PACKAGE_TYPE, tdKey } from '@/assets/js/static.js';
+    import { PACKAGE_TYPE, tdKeyList } from '@/assets/js/static.js';
     import Upload from '@/components/steps/components/upload/Upload.vue';
     import usePublicDataStore from '@/pinia/modules/public';
     import echartsRadar from './echartsRadar.vue';
@@ -237,6 +245,7 @@
     import { message, Modal } from 'ant-design-vue';
     const roadKey = ref(false);
     const resourceMapKey = ref(false);
+    const terrainMapKey = ref(false);
     const value1 = ref(null); // 轮毂高度变量
     let fieldFanDataStore = usefieldFanDataStore();
     const cesiumMapShow = ref(false);
@@ -325,7 +334,7 @@
         axios
             .get(
                 `http://api.tianditu.gov.cn/geocoder?postStr={'lon':${lng},'lat':${lat},'ver':1}&type=geocod&tk=` +
-                    tdKey,
+                    tdKeyList[Math.floor(Math.random() * tdKeyList.length)],
             )
             .then((res) => {
                 console.log(res);
@@ -572,12 +581,12 @@
             } else {
                 axios
                     .get(
-                        `http://api.tianditu.gov.cn/v2/search?postStr={"keyWord":"${mapSearchValue.value}","level":12,"mapBound":"-180,-90,180,90","queryType":7,"start":0,"count":10}&type=query&tk=` +
+                        `http://api.tianditu.gov.cn/v2/search?postStr={"keyWord":"${mapSearchValue.value}","level":12,"mapBound":"-180,-90,180,90","queryType":7,"start":0,"count":15}&type=query&tk=` +
                             '73d12bf9ba3a754d082c3187012ae118',
                     )
                     .then((res) => {
                         console.log(res);
-                        addressResult.value = res.data?.pois;
+                        addressResult.value = res.data?.pois || res.data?.lineData;
                         isShowAddressResult.value = true;
                     });
             }

@@ -1,5 +1,10 @@
 <template>
     <div class="cesium-map-template">
+        <!-- <div id="aaa" style="color: white;position: absolute;top: 200px;left: 40px;z-index: 9999;background:red">
+            <span v-for="item in layerManager.layers">{{ item.name }}</span>
+        </div>  -->
+        <div id="layerControls"></div>
+        
         <div id="cesiumContainer"></div>
         <slot></slot>
     </div>
@@ -7,6 +12,7 @@
 <script setup>
     import { onMounted, ref, watch } from 'vue';
     import pointIcon from '../../assets/img/mapIcon/pointIcon.png';
+    import { tdKeyList } from '../../assets/js/static';
     const emits = defineEmits(['getWeatherData', 'getCesiumMapScale']);
     const props = defineProps({
         roadKey: {
@@ -17,18 +23,22 @@
             type: Boolean,
             default: false,
         },
+        terrainMapKey: {
+            type: Boolean,
+            default: false,
+        },
     });
     Cesium.Ion.defaultAccessToken =
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJmZGUyMWFkMC0yMjNhLTRhOGItYTkzZi1lNDczYTViZWMwNGIiLCJpZCI6MjM3Mjg3LCJpYXQiOjE3MjQ3NTEyMjh9.69ON-sVcu0zuQGUVjUAeZWKZ5zsaqCc1oBGW3Q-M08Q';
     let viewer;
     let dataSource;
-    let token = 'b04c9f3d78771f84c625eabc5b458c28';
+    let token = tdKeyList[Math.floor(Math.random() * tdKeyList.length)];
     // 服务域名
     let tdtUrl = 'https://t{s}.tianditu.gov.cn/';
     // 服务负载子域
     let subdomains = ['0', '1', '2', '3', '4', '5', '6', '7'];
     const lngLatPoint = ref();
-    let roadKey, resourceMapKey, roadProvide, resourceProvide;
+    let roadKey, resourceMapKey, roadProvide, terrainMap, resourceProvide, terrainMapKey;
 
     const tempEntities = ref([]);
     const floatingPoint = ref();
@@ -161,11 +171,14 @@
             const targetHeight = Cesium.Cartographic.fromCartesian(targetPos).height;
 
             // 动态调整飞行高度曲线
-            console.log('安全高度数据：',currentHeight,
+            console.log(
+                '安全高度数据：',
+                currentHeight,
                 targetHeight + FLY_OPTIONS.MIN_HEIGHT,
-                FLY_OPTIONS.MIN_HEIGHT,)
+                FLY_OPTIONS.MIN_HEIGHT,
+            );
             const altitude = Math.max(
-                currentHeight> 10000 ? 10000 : currentHeight,
+                currentHeight > 10000 ? 10000 : currentHeight,
                 targetHeight + FLY_OPTIONS.MIN_HEIGHT,
                 FLY_OPTIONS.MIN_HEIGHT,
             );
@@ -323,17 +336,62 @@
     };
     const addWMSImagery = () => {
         // http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=application/openlayers
-        const provide = new Cesium.WebMapServiceImageryProvider({
-            url: 'http://localhost:8080/geoserver/weather/wms',
-            layers: 'weather:weather_43S_20230101-20240101',
-            // proxy: new Cesium.DefaultProxy('/proxy/'),
-            parameters: {
-                format: 'jpeg/png',
-                transparent: true,
-                service: 'WMS',
-            },
-        });
+        // const provide = new Cesium.WebMapServiceImageryProvider({
+        //     url: 'http://localhost:8080/geoserver/weather/wms',
+        //     layers: 'weather:weather_43S_20230101-20240101',
+        //     // proxy: new Cesium.DefaultProxy('/proxy/'),
+        //     parameters: {
+        //         format: 'jpeg/png',
+        //         transparent: true,
+        //         service: 'WMS',
+        //     },
+        // });
 
+        // resourceProvide = new Cesium.WebMapServiceImageryProvider({
+        //     url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_451/wind',
+        //     layers: 'raster',
+        //     parameters: {
+        //         format: 'image/png',
+        //         transparent: true,
+        //         service: 'WMS',
+        //         srs: 'EPSG:4326',
+        //     },
+        // });
+        // roadProvide = new Cesium.WebMapServiceImageryProvider({
+        //     url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_221/layer_src_line_wms?service=WMS',
+        //     layers: 'line',
+        //     request: 'GetMap',
+        //     parameters: {
+        //         format: 'image/png',
+        //         transparent: true,
+        //         service: 'WMS',
+        //         params: '全国道路',
+        //     },
+        // });
+        // terrainMap = new Cesium.UrlTemplateImageryProvider({
+        //     url:
+        //         'http://t0.tianditu.gov.cn/ter_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ter&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' +
+        //         token,
+        //     credit: 'Tianditu2',
+        // });
+
+        // let imageURL1 =
+        //     'http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=application/openlayers#toggle';
+        // const tdtImageryProvider = new Cesium.UrlTemplateImageryProvider({
+        //     url: imageURL1,
+        //     credit: 'Tianditu',
+        // });
+
+        // resourceMapKey = viewer.imageryLayers.addImageryProvider(resourceProvide, 3);
+        // roadKey = viewer.imageryLayers.addImageryProvider(roadProvide, 7);
+        // terrainMapKey = viewer.imageryLayers.addImageryProvider(terrainMap, 11);
+        // roadKey.show = false;
+        // resourceMapKey.show = false;
+        // terrainMapKey.show = false;
+        // viewer.imageryLayers.addImageryProvider(provide);
+    };
+
+    const addImageryNew = () => {
         resourceProvide = new Cesium.WebMapServiceImageryProvider({
             url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_451/wind',
             layers: 'raster',
@@ -355,19 +413,100 @@
                 params: '全国道路',
             },
         });
-        let imageURL1 =
-            'http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=application/openlayers#toggle';
-        const tdtImageryProvider = new Cesium.UrlTemplateImageryProvider({
-            url: imageURL1,
-            credit: 'Tianditu',
+        terrainMap = new Cesium.UrlTemplateImageryProvider({
+            url:
+                'http://t7.tianditu.gov.cn/ter_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ter&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' +
+                token,
+            credit: 'Tianditu2',
         });
-
-        resourceMapKey = viewer.imageryLayers.addImageryProvider(resourceProvide, 3);
-        roadKey = viewer.imageryLayers.addImageryProvider(roadProvide, 7);
-        roadKey.show = false;
-        resourceMapKey.show = false;
-        viewer.imageryLayers.addImageryProvider(provide);
+        layerManager.addLayer(terrainMap, '地形图', 'ziyuantupuxuanzhong', 'ziyuantupumoren' );
+        layerManager.addLayer(resourceProvide, '资源图谱', 'ziyuantupuxuanzhong', 'ziyuantupumoren');
+        layerManager.addLayer(roadProvide, '路网', 'ziyuantupuxuanzhong', 'ziyuantupumoren');
     };
+    // 图层管理器
+    const layerManager = {
+        layers: [],
+        // 添加图层
+        addLayer: function (provider, name, iconName, iconNameActive) {
+            const layer = viewer.imageryLayers.addImageryProvider(provider);
+            layer.show = false;
+            this.layers.push({
+                layer: layer,
+                name: name,
+            });
+            // 创建控制UI
+            // this.createLayerControl(layer, name, iconName, iconNameActive);
+            // 监听显示状态变化
+            this.setupLayerListener(layer);
+            return layer;
+        },
+        // 手动控制图层显示隐藏
+        controlLayerShowOrHidden: function (name, value) {
+            const index = this.layers.findIndex((item) => item.name === name);
+            if (index !== -1) {
+                this.layers[index].layer.show = value;
+            }
+        },
+        // 创建图层控制UI
+        // createLayerControl: function (layer, name, iconName, iconNameActive) {
+        //     const container = document.getElementById('layerControls');
+        //     const control = document.createElement('div');
+        //     control.className = 'layer-control';
+        //     control.innerHTML = `
+        //             <label class="layer-control-label">
+        //                 <iconpark-icon
+        //                         size="14"
+        //                         name="${iconName}"
+        //                     ></iconpark-icon>
+        //                     <iconpark-icon size="14" name="${iconNameActive}"></iconpark-icon>
+        //                 <input type="checkbox" checked>
+        //                 ${name}
+        //             </label>
+        //         `;
+        //     const checkbox = control.querySelector('input');
+
+        //     // 双向绑定
+        //     checkbox.checked = layer.show;
+        //     checkbox.addEventListener('change', function () {
+        //         layer.show = this.checked;
+        //     });
+
+        //     container.appendChild(control);
+        // },
+
+        // 设置图层监听器
+        setupLayerListener: function (layer) {
+            // 使用defineProperty来监听show属性变化
+            let currentShow = layer.show;
+            Object.defineProperty(layer, 'show', {
+                get: function () {
+                    return currentShow;
+                },
+                set: function (value) {
+                    if (currentShow !== value) {
+                        currentShow = value;
+                        if (value) {
+                            // 当图层显示时，将其移动到最上层
+                            viewer.imageryLayers.raiseToTop(layer);
+                        }
+                    }
+                },
+            });
+        },
+
+        // 确保所有可见图层按最后激活顺序排列
+        raiseVisibleLayers: function () {
+            const visibleLayers = this.layers
+                .filter((item) => item.layer.show)
+                .map((item) => item.layer);
+
+            // 按激活顺序排序（后激活的在上层）
+            visibleLayers.forEach((layer) => {
+                viewer.imageryLayers.raiseToTop(layer);
+            });
+        },
+    };
+
     const addImagery = () => {
         //天地图影像
 
@@ -527,7 +666,9 @@
             { x: 0, y: 0, level: 2, boundBox: { minX: -180, minY: 45, maxX: -135, maxY: 90 } },
         ]);
 
-        addWMSImagery();
+        // addWMSImagery();
+
+        addImageryNew();
     };
     const addPolygonData = (polygonData) => {
         console.log(polygonData, 'polygonData');
@@ -1123,11 +1264,16 @@
     };
 
     watch(
-        () => [props.resourceMapKey, props.roadKey],
+        () => [props.resourceMapKey, props.roadKey, props.terrainMapKey],
         () => {
-            resourceMapKey && (resourceMapKey.show = props.resourceMapKey);
-            roadKey && (roadKey.show = props.roadKey);
-            console.log(viewer.imageryLayers, roadProvide);
+            // resourceMapKey && (resourceMapKey.show = props.resourceMapKey);
+            // roadKey && (roadKey.show = props.roadKey);
+            // terrainMapKey && (terrainMapKey.show = props.terrainMapKey);
+
+            layerManager.controlLayerShowOrHidden('地形图', props.terrainMapKey);
+            layerManager.controlLayerShowOrHidden('资源图谱', props.resourceMapKey);
+            layerManager.controlLayerShowOrHidden('路网', props.roadKey);
+            
             // if (props.roadKey) {
             //     roadKey.show = true;
             //     viewer.imageryLayers.raiseToTop(roadKey);
@@ -1184,5 +1330,31 @@
 <style>
     .cesium-widget {
         height: calc(100vh - 40px);
+    }
+    #layerControls {
+        position: absolute;
+        z-index: 999;
+        top: 100px;
+        right: 34px;
+        box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.16);
+        border-radius: 2px;
+        border: 1px solid #d9d9d9;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        pointer-events: all;
+        font-size: 12px;
+    }
+    .layer-control {
+        padding: 8px;
+    }
+    .layer-control-label{
+        display: flex;
+        align-items: center;
+    }
+    input[type="checkbox"] {
+    }
+    .layer-control-label input[type="checkbox"]:checked + * {
+        color: blue;
     }
 </style>

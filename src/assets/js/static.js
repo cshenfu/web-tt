@@ -48,6 +48,7 @@ const fileIconList = {
   }
   // 天地图Key
   const tdKey = $config_tdKey;
+  const tdKeyList = ['73d12bf9ba3a754d082c3187012ae118','145553950507d4901480f35f5ac6a065','36adcd56a8cb23122ff2520713f0f18e','5cad10a5ae112431c3d770ee2e13a05a','e186208af1ae3acf512d8e879c1b9609','54bfd8cf9e0266857d0a77795e271d2e','72f40b2d9e072090fc8e87fb391837de']
   const dogKey = 1;
   // 机密狗配置环境文件
   const configurationPath = {
@@ -92,5 +93,6 @@ export {
     PACKAGE_TYPE,
     tdKey,
     TJPlatform,
-    PACKAGE_TYPE_TT
+    PACKAGE_TYPE_TT,
+    tdKeyList
 }
