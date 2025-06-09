@@ -180,9 +180,12 @@
         if (!menu.meta?.disabled) {
             activeIndex.value = menu.meta.activeKey;
             publicDataStore.headActiveKey = menu.meta.activeKey;
+            // router.push({
+            //     path: menu.children ? menu.children[0].path : menu.path,
+            // });
             router.push({
-                path: menu.children ? menu.children[0].path : menu.path,
-            });
+                path: '/platform/home'
+            })
         }
     };
     let targetWindow = null;

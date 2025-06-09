@@ -448,7 +448,7 @@ const PROJECT_STATUS = [
 const PROJECT_ITEMTYPE = [
     {
         label:'AI测风塔分析',
-        value: PACKAGE_TYPE_TT.anemometer
+        value: PACKAGE_TYPE_TT['anemometer']
     }
 ]
 // 风电AI找风资源列表表头-我的项目

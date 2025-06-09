@@ -8,7 +8,7 @@
                     </span>
                     <span style="margin-right: auto;">
                         <!-- <iconpark-icon name="xiangmutubiao" size="20"></iconpark-icon> -->
-                        项目名称：{{ projectName }}</span
+                        项目名称：{{ projectName }}双联单控富家大室龙卷风风机思考</span
                     >
                     <div class="group-button">
                         <a-button @click="exportDataFan">
@@ -99,7 +99,7 @@
         {
             name: '盛行风向',
             dataIndex: 'deviceCapacity',
-            data: '--',
+            data: 'NNE',
         },
         {
             name: '大/小风月',
@@ -119,7 +119,7 @@
         {
             name: '115m轮毂高度处空气密度',
             dataIndex: 'totalWakePower',
-            data: '--',
+            data: '120',
         },
         {
             name: '湍流强度',

@@ -400,7 +400,7 @@
                     message.success('保存成功');
                     if (type === 'next') {
                         router.push({
-                            path: '/weatherAI/reportResult',
+                            path: '/platform/reportResult',
                             query: {
                                 projectType: 1,
                             },

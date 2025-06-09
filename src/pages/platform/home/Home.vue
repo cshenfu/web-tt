@@ -45,7 +45,7 @@
                     <div class="gutter-box-desc">
                         气象精灵平台是一款面向风电场选址与资源评估场景打造的智能化气象数据服务工具，充分融合最新的AI模型能力与行业专业算法，为新能源项目提供精准、高效的风资源支撑。主要功能包括风资源图谱，提供气象精灵数据、ERA5中尺度数据下载服务。
                     </div>
-                    <button class="gutter-box-button" @click="goJump('/weatherAI', 30)">
+                    <button class="gutter-box-button" @click="goJump('/weatherAI', PACKAGE_TYPE_TT['weather'])">
                         去使用
                     </button>
                 </div>

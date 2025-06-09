@@ -124,11 +124,12 @@
         onBeforeUnmount,
         computed,
     } from 'vue';
-    import { useRouter } from 'vue-router';
+    import { useRouter, useRoute } from 'vue-router';
     import { message } from 'ant-design-vue';
     import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/light/threeStep';
     import { selectProjectInfoById } from '@/api/modules/light/firstStep';
     const router = useRouter();
+    const route = useRoute();
     const percentage = ref(0);
     const projectStatusIsError = ref(false);
     const projectStatusIsErrorReason = ref('');
@@ -169,7 +170,10 @@
         gtag('event', 'view_project_list', {
             user_info_id: sessionStorage.getItem('userId'),
         });
-        router.push({ path: '/light/project' });
+        if (route.query.projectType == 1) {
+            // 风电类
+            router.push({ path: '/platform/windProject' });
+        }
     };
     // 手机号规则校验
     const verifyPhone = () => {

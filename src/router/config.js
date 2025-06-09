@@ -130,7 +130,7 @@ const platform_ROUTES = [
                 },
             },
             {
-                path: '/weatherAI/reportResult',
+                path: '/platform/reportResult',
                 name: 'platformReportResult',
                 component: () => import('@/pages/resultReport/ReportResultNew.vue'),
                 meta: {

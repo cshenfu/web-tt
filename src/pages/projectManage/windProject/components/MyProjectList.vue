@@ -1,122 +1,122 @@
 <template>
     <div class="my-project-list">
         <!-- <template v-if="dataList.length"> -->
-            <project-search-bar
-                ref="projectSearchBarRef"
-                @search="handleSearch"
-            ></project-search-bar>
-            <table-list
-                class="project-table"
-                id="projectTable"
-                :loading="loading"
-                :tableData="dataList"
-                :tableColumn="MY_TABLE_LIST_CLOUMN"
-                :page="page"
-                @changePage="changePage"
-            >
-                <!-- DRAFT(1, "草稿", List.of(1)),
+        <project-search-bar ref="projectSearchBarRef" @search="handleSearch"></project-search-bar>
+        <table-list
+            class="project-table"
+            id="projectTable"
+            :loading="loading"
+            :tableData="dataList"
+            :tableColumn="MY_TABLE_LIST_CLOUMN"
+            :page="page"
+            @changePage="changePage"
+        >
+            <!-- DRAFT(1, "草稿", List.of(1)),
         QUEUE(2, "排队中", List.of(2，3，8)),
         ING(3, "计算中", List.of(4, 7)),
         STOP(4, "计算终止", List.of(5, 6)),
         FINISH(5, "已完成", List.of(9)); -->
-                <template #projectStatus="record">
-                    <!-- 状态为1的草稿数据 -->
-                    <div class="status-tag default-icon" v-if="record.projectStatus == 1">草稿</div>
-                    <!-- 计算中（包含： 初始化、计算中、文件待解析、计算完成） -->
+            <template #projectStatus="record">
+                <!-- 状态为1的草稿数据 -->
+                <div class="status-tag default-icon" v-if="record.projectStatus == 1">草稿</div>
+                <!-- 计算中（包含： 初始化、计算中、文件待解析、计算完成） -->
+                <div
+                    v-if="record.projectStatus == 3"
+                    class="status-content"
+                    @click.stop="goToResult(record)"
+                >
+                    <div class="status-tag compute-icon">计算中</div>
+                    <div class="long-time">( 预计还剩 {{ record.unDoneHours }} 个小时 )</div>
+                </div>
+                <!-- 排队中 -->
+                <div
+                    v-if="record.projectStatus == 2"
+                    class="status-tag pending-icon status-content"
+                    @click.stop="goToResult(record)"
+                >
+                    排队中
+                </div>
+                <!-- 计算终止（包含：异常暂停、计算终止） -->
+                <div style="display: flex; align-items: center" v-if="record.projectStatus == 4">
                     <div
-                        v-if="record.projectStatus == 3"
-                        class="status-content"
+                        class="status-content status-tag error-icon"
                         @click.stop="goToResult(record)"
+                        style="margin-right: 8px"
                     >
-                        <div class="status-tag compute-icon">计算中</div>
-                        <div class="long-time">( 预计还剩 {{ record.unDoneHours }} 个小时 )</div>
+                        计算终止
                     </div>
-                    <!-- 排队中 -->
-                    <div
-                        v-if="record.projectStatus == 2"
-                        class="status-tag pending-icon status-content"
-                        @click.stop="goToResult(record)"
-                    >
-                        排队中
-                    </div>
-                    <!-- 计算终止（包含：异常暂停、计算终止） -->
-                    <div
-                        style="display: flex; align-items: center"
-                        v-if="record.projectStatus == 4"
-                    >
-                        <div
-                            class="status-content status-tag error-icon"
-                            @click.stop="goToResult(record)"
-                            style="margin-right: 8px"
-                        >
-                            计算终止
-                        </div>
-                        <a-popover placement="topRight" v-if="record.reason">
-                            <template #content>
-                                <p class="error-reason">{{ record.reason }}</p>
-                            </template>
-                            <iconpark-icon
-                                name="bangzhu"
-                                class="reason-icon"
-                                style="cursor: pointer"
-                            ></iconpark-icon>
-                        </a-popover>
-                    </div>
-                    <!-- 审核计算已完成 -->
-                    <div
-                        class="status-tag finish-icon status-content"
-                        v-if="record.projectStatus == 5"
-                        @click.stop="goToResult(record)"
-                        >已完成</div
-                    >
-                </template>
-                <template #projectName="record">
-                    <a-popover overlay-class-name="name-popover-self">
+                    <a-popover placement="topRight" v-if="record.reason">
                         <template #content>
-                            {{ record.projectName }}
+                            <p class="error-reason">{{ record.reason }}</p>
                         </template>
-                        <div class="ellipsis-text-name">{{ record.projectName }}</div>
+                        <iconpark-icon
+                            name="bangzhu"
+                            class="reason-icon"
+                            style="cursor: pointer"
+                        ></iconpark-icon>
                     </a-popover>
-                </template>
-                <template #areaCode="record">
-                    <template v-if="record.provinceName">{{ record.provinceName }}/</template>
-                    <template v-if="record.cityName">{{ record.cityName }}/</template>
-                    <template v-else>--</template>
-                    <template v-if="record.districtName">{{ record.districtName }}</template>
-                    <!-- <div>{{ record.areaName }}</div> -->
-                </template>
-                <template #createTime="record">
-                    <div>{{
-                        record.createTime
-                            ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss')
-                            : '--'
-                    }}</div>
-                </template>
-                <template #operation="record">
-                    <!-- 只有审核计算完成、计算终止状态才显示按钮 -->
-                    <div class="operation-btn">
-                        <span class="operation-btn-item" @click="goToProjectDetail(record)">
-                            查看
-                        </span>
-                    </div>
-                    <div
-                        class="operation-btn"
-                        v-if="record.projectStatus == 5 || record.projectStatus == 4"
+                </div>
+                <!-- 审核计算已完成 -->
+                <div
+                    class="status-tag finish-icon status-content"
+                    v-if="record.projectStatus == 5"
+                    @click.stop="goToResult(record)"
+                    >已完成</div
+                >
+            </template>
+            <template #projectName="record">
+                <a-popover overlay-class-name="name-popover-self">
+                    <template #content>
+                        {{ record.projectName }}
+                    </template>
+                    <div class="ellipsis-text-name">{{ record.projectName }}</div>
+                </a-popover>
+            </template>
+            <template #itemType="record">
+                {{ getProjectTypeLabel(record.itemType) }}
+            </template>
+            <template #areaCode="record">
+                <template v-if="record.provinceName">{{ record.provinceName }}/</template>
+                <template v-if="record.cityName">{{ record.cityName }}/</template>
+                <template v-else>--</template>
+                <template v-if="record.districtName">{{ record.districtName }}</template>
+                <!-- <div>{{ record.areaName }}</div> -->
+            </template>
+            <template #createTime="record">
+                <div>{{
+                    record.createTime
+                        ? dayjs(record.createTime).format('YYYY-MM-DD HH:mm:ss')
+                        : '--'
+                }}</div>
+            </template>
+            <template #operation="record">
+                <!-- 只有审核计算完成、计算终止状态才显示按钮 -->
+                <div class="operation-btn">
+                    <span class="operation-btn-item" @click="goToProjectDetail(record)">
+                        查看
+                    </span>
+                </div>
+                <div
+                    class="operation-btn"
+                    v-if="record.projectStatus == 5 || record.projectStatus == 4"
+                >
+                    <span class="operation-btn-item" @click="goToProjectDetail(record)">
+                        查看
+                    </span>
+                    <span
+                        class="operation-btn-item"
+                        v-softDog="{
+                            callback: handleDeleteFile,
+                            params: record,
+                            packageType: props.itemType,
+                        }"
+                        v-if="record.projectStatus !== 5"
                     >
-                        <span
-                            class="operation-btn-item"
-                            v-softDog="{
-                                callback: handleDeleteFile,
-                                params: record,
-                                packageType: props.itemType,
-                            }"
-                            v-if="record.projectStatus !== 5"
-                        >
-                            删除
-                        </span>
-                    </div>
-                </template>
-            </table-list>
+                        删除
+                    </span>
+                </div>
+            </template>
+        </table-list>
         <!-- </template> -->
         <!-- <div v-else class="empty-img-wrap">
             <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="" />
@@ -130,12 +130,6 @@
             v-if="openDeleteModal"
         >
         </delete-modal-project>
-        <!-- 一键优化 -->
-        <optimization-modal
-            ref="openTuningModalRef"
-            v-if="openTuningModal"
-            @updateList="getUpdateList"
-        ></optimization-modal>
         <projectPackage
             :TipsDialogVisible="TipsDialogVisible"
             :messageType="messageType"
@@ -148,9 +142,7 @@
     import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed, h } from 'vue';
     import ProjectSearchBar from './ProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
-    import DropDownList from '@/components/tableList/components/DropDownList.vue';
     import DeleteModalProject from '../../components/DeleteModalProject.vue';
-    import OptimizationModal from '../../components/OptimizationModal.vue';
     import { MY_TABLE_LIST_CLOUMN, applyConditionalStatus } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
@@ -163,6 +155,7 @@
     import { postLog } from '@/api/modules/userLog.js';
     import { getProjectListIsCheck } from '@/api/modules/home.js';
     import usePublicDataStore from '@/pinia/modules/public';
+    import { PROJECT_ITEMTYPE } from '../project';
     const publicDataStore = usePublicDataStore();
     const obsUpload = useObsUpload();
     const props = defineProps({
@@ -181,6 +174,15 @@
     const messageType = ref(4);
     // 一键优化参数变量
     const tuningTips = ref(null);
+    // 获取项目类型
+    const getProjectTypeLabel = (type) => {
+        const index = PROJECT_ITEMTYPE.findIndex((item) => item.value === type);
+        if (index !== -1) {
+            return PROJECT_ITEMTYPE[index].label;
+        } else {
+            return '--';
+        }
+    };
     let validateCheckAdjusting = async (_rule, value) => {
         if (!value && value !== 0) {
             return Promise.reject('请输入项目收益');
@@ -248,7 +250,6 @@
             'fundingRatio',
             'internalRateReturnAfterTax',
             'internalRateReturnBeforeTax',
-            'itemType',
         ];
         await initDataList(searchCont.value, page, props.itemType).then((res) => {
             dataList.value = res.dataLists.value.map((item) => {
@@ -262,6 +263,9 @@
     const goToProjectDetail = (record) => {
         router.push({
             path: '/anemometer/project/result',
+            query: {
+                id: record.id,
+            },
         });
     };
 
@@ -282,7 +286,6 @@
     // 弹窗操作之后更新列表
     const getUpdateList = (val) => {
         openDeleteModal.value = false;
-        openTuningModal.value = false;
         if (val) {
             initData();
         }
@@ -299,20 +302,15 @@
     const goToResult = (record) => {
         sessionStorage.setItem('projectID', record.id);
         router.push({
-            path:
-                publicDataStore.headActiveKey == 'light'
-                    ? '/light/reportResult'
-                    : '/weatherAI/reportResult',
+            path: '/platform/reportResult',
             query: {
                 projectType: 1,
             },
         });
     };
 
-    onBeforeMount(() => {
-    });
+    onBeforeMount(() => {});
     onMounted(async () => {
-        // handleSearch({});
     });
 </script>
 <style scoped lang="scss">
