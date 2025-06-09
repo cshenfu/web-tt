@@ -182,6 +182,7 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
                         latitude: res.data.latitude,
                         longitude: res.data.longitude,
                         alt: res.data.elevation,
+                        regionCode: 1  // 用于AI测风塔分析固定值
                     });
                     processSelf.value = Math.floor(obsUpload.processSize);
                     formState.value.anemometerTowerFile.forEach((item, index) => {

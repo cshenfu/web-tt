@@ -318,7 +318,7 @@
 
         // 地图比例尺绘制事件
         viewer.camera.changed.addEventListener((event) => {
-            console.log('变化', event);
+            // console.log('变化', event);
             const result = calculateScale() ? calculateScale() : '--km';
             if (result < 1000) {
                 emits('updateCesiumMapScale', calculateScale().toFixed(2) + 'm');
@@ -328,7 +328,7 @@
                     calculateScale() ? (calculateScale() / 1000).toFixed(2) + 'km' : '--km',
                 );
             }
-            console.log(result, lngLatPoint.value);
+            // console.log(result, lngLatPoint.value);
             if (result && result < 20000 && lngLatPoint.value) {
                 roadGeoJsonLoad(getCurrentExtent());
             }

@@ -7,7 +7,7 @@
             <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
                 <a-select
                     @dropdownVisibleChange="(e) => openDropDown(e, 'second')"
-                    v-model:value="searchKey.projectStatus"
+                    v-model:value="searchKey.itemType"
                     style="width: 140px; margin-right: 10px"
                     placeholder="项目类型"
                     allowClear
@@ -21,7 +21,7 @@
                         ></iconpark-icon>
                     </template>
                     <a-select-option
-                        v-for="(item, index) in PROJECT_STATUS"
+                        v-for="(item, index) in PROJECT_ITEMTYPE"
                         :value="item.value"
                         :key="item.value"
                         >{{ item.label }}</a-select-option
@@ -72,40 +72,6 @@
                     >
                 </a-select>
                 <div class="search-item">
-                    <span class="search-label-self">本期容量</span>
-                    <div
-                        class="range-number-cont"
-                        :class="isError ? 'error' : isActive ? 'active' : 'unActive'"
-                    >
-                        <div class="range-number-input">
-                            <a-input-number
-                                style="width: 100%; height: 34px"
-                                @mouseover="mouseover"
-                                @mouseout="mouseout"
-                                @focus="(isActive = true), (isFocus = true)"
-                                @blur="blur"
-                                :controls="false"
-                                placeholder="最小值"
-                                :min="0"
-                                v-model:value="searchKey.minCurrentProjectCapacity"
-                            ></a-input-number>
-                        </div>
-                        <span class="custom-icon">~</span>
-                        <div class="range-number-input">
-                            <a-input-number
-                                style="width: 100%; height: 34px"
-                                @mouseover="mouseover"
-                                @mouseout="mouseout"
-                                @focus="(isActive = true), (isFocus = true)"
-                                @blur="blur"
-                                :controls="false"
-                                placeholder="最大值"
-                                v-model:value="searchKey.maxCurrentProjectCapacity"
-                            ></a-input-number>
-                        </div>
-                    </div>
-                </div>
-                <div class="search-item">
                     <span class="search-label-self">创建时间</span>
                     <a-range-picker
                         inputReadOnly
@@ -141,7 +107,7 @@
 import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
 import SearchBar from '@/components/searchBar/SearchBar.vue';
 import useAreaDataStore from '@/pinia/modules/areaData';
-import { PROJECT_STATUS} from '../project';
+import { PROJECT_STATUS,PROJECT_ITEMTYPE} from '../project';
 const emits = defineEmits(['search']);
 const dateFormat = 'YYYY-MM-DD HH:mm:ss';
 const isSelectOpen = ref({
@@ -171,10 +137,9 @@ const areaCodeOptions = computed(() => {
 const searchKey = ref({
     areaCode: [],
     projectStatus: null,
-    minCurrentProjectCapacity: '',
-    maxCurrentProjectCapacity: '',
     dataTime: [],
     projectName: '',
+    itemType: null,
 });
 // 搜索
 const handleSearch = () => {

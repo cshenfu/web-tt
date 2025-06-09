@@ -42,7 +42,7 @@ const fileIconList = {
     'lightDefault': 10,
   }
   const PACKAGE_TYPE_TT = {
-    'wind': 101,
+    'anemometer': 101,
     'light': 102,
     'weather': 103,
   }

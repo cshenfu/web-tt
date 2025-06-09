@@ -96,7 +96,7 @@ const platform_ROUTES = [
             {
                 path: '/platform/lightProject',
                 name: 'platformLightProject',
-                component: () => import('@/pages/projectManage/windProject/Project.vue'),
+                component: () => import('@/pages/projectManage/lightProject/Project.vue'),
                 meta: {
                     title: '光伏',
                     leftMenu: true,
@@ -108,7 +108,7 @@ const platform_ROUTES = [
             {
                 path: '/platform/weatherDownload',
                 name: 'platformDownload',
-                component: () => import('@/pages/projectManage/lightProject/Project.vue'),
+                component: () => import('@/pages/projectManage/weatherProject/Project.vue'),
                 meta: {
                     title: '气象',
                     leftMenu: true,
