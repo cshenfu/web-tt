@@ -78,6 +78,11 @@ const MEMO_LIST= {
             ]
         }
     ],
+    'anemometer':[
+        {
+            content:' 1、创建新项目记为消耗1次'
+        }
+    ],
 }
 export  {
     OPENGING_RECORD_TABLE_LIST_CLOUMN,

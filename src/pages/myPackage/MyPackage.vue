@@ -7,7 +7,7 @@
       <div class="package-content">
         <div class="package-content-left">
           <div class="package-content-title">
-            <img :src="publicDataStore.headActiveKey == 'light' ? lightVertical : windVertical" alt="">
+            <img :src="windVertical" alt="">
             <h4>服务信息</h4>
           </div>
           <ul class="package-content-left-ul" v-if="packageInfo">
@@ -31,7 +31,7 @@
         </div>
         <div class="package-content-right">
           <div class="package-content-title">
-            <img :src="publicDataStore.headActiveKey == 'light' ? lightVertical : windVertical" alt="">
+            <img :src="windVertical" alt="">
             <h4>使用说明</h4>
           </div>
           <ul class="package-content-right-ul">
@@ -70,7 +70,7 @@ import { getDictionary } from '@/api/modules/base.js';
 import usePublicDataStore from '@/pinia/modules/public';
 import windVertical from '@/assets/img/vertical.png';
 import lightVertical from '@/assets/img/light-vertical.png';
-import { PACKAGE_TYPE } from '@/assets/js/static.js'
+import { PACKAGE_TYPE, PACKAGE_TYPE_TT } from '@/assets/js/static.js'
 const publicDataStore = usePublicDataStore()
 /**
 * 路由对象
@@ -94,7 +94,8 @@ const valueToDataMap = new Map([
   [PACKAGE_TYPE.distributedDefault, MEMO_LIST.default],
   [PACKAGE_TYPE.auto, MEMO_LIST.default],
   [PACKAGE_TYPE.proposal, MEMO_LIST.proposal],
-  [PACKAGE_TYPE.lightDefault, MEMO_LIST.lightDefault]
+  [PACKAGE_TYPE.lightDefault, MEMO_LIST.lightDefault],
+  [PACKAGE_TYPE_TT.anemometer, MEMO_LIST.anemometer],
 ])
 const allPackageData = ref([])
 const tabLists = ref([])
@@ -146,7 +147,7 @@ const getPackageDetailInfoEvent = () => {
 const getAllPackageData = async ()=> {
   try {
       let params = {
-          dictType: publicDataStore.headActiveKey == 'light' ? 'pv_item_type' : 'item_type',
+          dictType: 'tt_cft_type',
       }
       let res = await getDictionary(params);
       console.log(res);

@@ -3,7 +3,7 @@
         <ul class="flex-column" v-if="props.masterData.length">
             <li v-for="(item, index) in props.masterData">
                 <span v-html="item.name"></span>
-                <span v-if="item.isDownLoad" style="cursor: pointer;display: flex;align-items: center;">
+                <span v-if="item.isDownLoad" style="cursor: pointer;display: flex;align-items: center;" @click="handleDownload(item)">
                     <iconpark-icon name="xiazai" style="color: #ffffff;margin-right: 8px"></iconpark-icon>点击下载</span>
                 <span v-else>{{ item.data }}</span>
             </li>
@@ -18,6 +18,10 @@ const props = defineProps({
         default: () => []
     }
 });
+// 下载报告
+const handleDownload = (item) => {
+
+}
 </script>
 <style scoped lang="scss">
 $primary-color: var(--theme);

@@ -8,7 +8,7 @@
                     </span>
                     <span style="margin-right: auto;">
                         <!-- <iconpark-icon name="xiangmutubiao" size="20"></iconpark-icon> -->
-                        项目名称：{{ projectName }}双联单控富家大室龙卷风风机思考</span
+                        项目名称：{{ projectName }}</span
                     >
                     <div class="group-button">
                         <a-button @click="exportDataFan">
@@ -56,22 +56,6 @@
                     <iconpark-icon size="13" name="cefengta"></iconpark-icon>
                     测风塔
                 </span>
-                <!-- <a-divider type="vertical" />
-                <span
-                    @click="checkShowHidden('fan')"
-                    :class="pointShowKey['fan'] ? '' : 'disabledSpan'"
-                >
-                    <iconpark-icon size="14" name="fengji" style="color: #ffd72b"></iconpark-icon>
-                    推荐风机
-                </span>
-                <a-divider type="vertical" />
-                <span
-                    @click="checkShowHidden('fan1')"
-                    :class="pointShowKey['fan1'] ? '' : 'disabledSpan'"
-                >
-                    <iconpark-icon size="14" name="fengji" style="color: #7df9ff"></iconpark-icon>
-                    备选风机
-                </span> -->
             </div>
         </tdMapNew>
     </div>
@@ -83,6 +67,7 @@
     import { ref, nextTick, onBeforeMount } from 'vue';
     import eventBus from '@/utils/eventBus.js';
     import { getDeviceData, getPowerList, getDevicePoint } from '@/api/modules/wind/autoResult.js';
+    import {getProjectDetail} from '@/api/modules/wind/anemometer/project.js';
     import { exportExcel } from '@/utils/exportExcel';
     import { useRouter } from 'vue-router';
     const router = useRouter();
@@ -93,37 +78,37 @@
     const masterData = ref([
         {
             name: '风功率密度等级',
-            dataIndex: 'deviceNum',
-            data: '5067#测风塔115m主风向为NE，盛行风能方向为NE，风能同风向一致',
+            dataIndex: 'wpLevel',
+            data: '--',
         },
         {
             name: '盛行风向',
-            dataIndex: 'deviceCapacity',
-            data: 'NNE',
+            dataIndex: 'prevailWindDir',
+            data: '--',
         },
         {
             name: '大/小风月',
-            dataIndex: 'installedCapacity',
+            dataIndex: 'windMonth',
             data: '--',
         },
         {
             name: '综合风切变',
-            dataIndex: 'fullLoadHours',
+            dataIndex: 'combinedWindShear',
             data: '--',
         },
         {
             name: '115m轮毂高度处平均风速',
-            dataIndex: 'yearPower',
+            dataIndex: 'hubHeightAvgWindSpeed',
             data: '--',
         },
         {
             name: '115m轮毂高度处空气密度',
-            dataIndex: 'totalWakePower',
-            data: '120',
+            dataIndex: 'hubHeightAirDensity',
+            data: '--',
         },
         {
             name: '湍流强度',
-            dataIndex: 'correctionCoefficient',
+            dataIndex: 'turbulenceIntensity',
             data: '--',
         },
         {
@@ -134,14 +119,14 @@
         },
         {
             name: '测风塔插补订正后数据',
-            dataIndex: 'hubHeightWindSpeed',
+            dataIndex: 'revisedObjectKey',
             data: '--',
             isDownLoad: true
         },
         {
             name: '测风塔推算轮毂高度数据',
-            dataIndex: 'mainWindDir/secondWindDir',
-            data: '--/--',
+            dataIndex: 'hubObjectKey',
+            data: '--',
             isDownLoad: true
         },
     ]);
@@ -154,26 +139,38 @@
     const fanExcelData = ref([]);
     // 请求主要数据
     const getDeviceDataEvent = () => {
-        getDeviceData(projectId.value).then((res) => {
+        console.log(9999)
+        getProjectDetail(projectId.value).then((res) => {
             if (res.code === 200) {
+                console.log(res);
                 if (res.data) {
                     masterData.value.map((ele) => {
-                        if (ele.dataIndex == 'mainWindDir/secondWindDir') {
-                            ele['data'] = `${
-                                res.data['mainWindDir'] ? res.data['mainWindDir'] : '--'
-                            }/${res.data['secondWindDir'] ? res.data['secondWindDir'] : '--'}`;
-                        } else if (ele.dataIndex == 'correctionCoefficient') {
-                            ele['data'] =
-                                res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
-                                    ? `${res.data[ele.dataIndex] * 100}%`
-                                    : '--';
-                        } else {
-                            ele['data'] =
-                                res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
-                                    ? res.data[ele.dataIndex]
-                                    : '--';
+                        if (ele.dataIndex == 'hubHeightAvgWindSpeed') {
+                            ele.name = res.data['hubHeight'] + 'm轮毂高度处平均风速'
+                        } else if (ele.dataIndex == 'hubHeightAirDensity') {
+                            ele.name = res.data['hubHeight'] + 'm轮毂高度处空气密度'
                         }
-                    });
+                        ele.data = res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
+                                    ? res.data[ele.dataIndex]
+                                    : '--'
+                    })
+                    // masterData.value.map((ele) => {
+                    //     if (ele.dataIndex == 'mainWindDir/secondWindDir') {
+                    //         ele['data'] = `${
+                    //             res.data['mainWindDir'] ? res.data['mainWindDir'] : '--'
+                    //         }/${res.data['secondWindDir'] ? res.data['secondWindDir'] : '--'}`;
+                    //     } else if (ele.dataIndex == 'correctionCoefficient') {
+                    //         ele['data'] =
+                    //             res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
+                    //                 ? `${res.data[ele.dataIndex] * 100}%`
+                    //                 : '--';
+                    //     } else {
+                    //         ele['data'] =
+                    //             res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
+                    //                 ? res.data[ele.dataIndex]
+                    //                 : '--';
+                    //     }
+                    // });
                 }
             }
         });
@@ -222,36 +219,6 @@
             });
             eventBus.emit('uploadFan1', fanResult);
         }
-        // 场区、测风塔、推荐风机、备选风机
-        // [
-        //     [
-        //         [
-        //             "25.593016",
-        //             "108.445378"
-        //         ],
-        //         [
-        //             "25.600457",
-        //             "108.494999"
-        //         ],
-        //         [
-        //             "25.573169",
-        //             "108.510950"
-        //         ],
-        //         [
-        //             "25.533492",
-        //             "108.443068"
-        //         ],
-        //         [
-        //             "25.565868",
-        //             "108.416308"
-        //         ]
-        //     ]
-        // ]
-
-        // [{
-        //     longitude: '118.2233',
-        //     latitude: '24.4533',
-        // }]
     };
     // 请求设备点位数据
     const getDevicePointEvent = () => {
@@ -337,15 +304,15 @@
         );
     };
     onBeforeMount(() => {
-        projectId.value = sessionStorage.getItem('projectID');
+        projectId.value = sessionStorage.getItem('projectId');
         projectName.value = sessionStorage.getItem('projectName');
         if (projectId.value) {
             // 请求主要数据
             getDeviceDataEvent();
             // 请求发电量数据
-            getPowerListEvent();
+            // getPowerListEvent();
             // 请求设备点位数据
-            getDevicePointEvent();
+            // getDevicePointEvent();
         }
     });
     // 控制地图点位显示隐藏

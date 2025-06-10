@@ -261,6 +261,8 @@
     };
     // 查看项目
     const goToProjectDetail = (record) => {
+        sessionStorage.setItem('projectId', record.id);
+        sessionStorage.setItem('projectName', record.projectName);
         router.push({
             path: '/anemometer/project/result',
             query: {
