@@ -10,7 +10,7 @@
     "prod": "cross-env NODE_ENV=production vite --mode production",
     "jest": "jest --config jestconfig.json",
     "build:development": "cross-env NODE_ENV=development vite build --config vite.config.build.js --mode development",
-    "build:test": "cross-env NODE_ENV=development vite build --config vite.config.build.js --mode development",
+    "build:test": "cross-env NODE_ENV=test vite build --config vite.config.build.js --mode test",
     "build": "cross-env NODE_ENV=production vite build --config vite.config.build.js",
     "build:WA": "cross-env NODE_ENV=production PACK_NAME=weatherAI vite build --config vite.config.build.js",
     "build:PA": "cross-env NODE_ENV=production PACK_NAME=photovoltaicAI vite build --config vite.config.build.js",
