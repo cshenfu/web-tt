@@ -29,7 +29,6 @@
                                         >
                                                 <div
                                                     class="light-head platform-head"
-                                                    v-if="isDevelopment"
                                                 >
                                                     <img src="@/assets/img/head/light.png" alt="" />
                                                 </div>
