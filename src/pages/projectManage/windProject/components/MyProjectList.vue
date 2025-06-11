@@ -261,6 +261,7 @@
     };
     // 查看项目
     const goToProjectDetail = (record) => {
+        console.log(record, '查看项目');
         sessionStorage.setItem('projectId', record.id);
         sessionStorage.setItem('projectName', record.projectName);
         router.push({

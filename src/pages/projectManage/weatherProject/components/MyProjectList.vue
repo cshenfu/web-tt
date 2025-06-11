@@ -224,7 +224,7 @@
     // 初始化数据
     const initData = async () => {
         dataList.value = [];
-        searchCont.value.itemType = PACKAGE_TYPE_TT.anemometer;
+        searchCont.value.itemType = PACKAGE_TYPE_TT['weather'];
         searchCont.value.userId = sessionStorage.getItem('userId');
         let { initDataList } = await useProjectHandle();
         const fieldsToCheck = [
