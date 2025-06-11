@@ -151,12 +151,12 @@
     const fanExcelData = ref([]);
     // 请求主要数据
     const getDeviceDataEvent = () => {
-        console.log(9999);
         getProjectDetail(projectId.value).then((res) => {
             if (res.code === 200) {
-                console.log(res);
                 if (res.data) {
+                    // 处理主要数据
                     if (res.data.cftList?.length) {
+                        let hubHeightData = '--';
                         const keys = Object.keys(res.data.cftList[0]);
                         const arrayToObjectKeys = (keys, defaultValue = '') => {
                             return keys.reduce((acc, key) => {
@@ -170,15 +170,18 @@
                                 newKeys[key] =
                                     newKeys[key] +
                                     ele[key] +
-                                    (eleIndex == res.data.cftList.length - 1 ? '' : '<br/>');
+                                    (eleIndex == res.data.cftList.length - 1 ? '' : '<br/><br/>');
+                                if (key == 'hubHeight') {
+                                    hubHeightData = ele[key]
+                                }
                             });
                         });
                         console.log(newKeys, '最后整理出来的结果');
                         masterData.value.map((ele) => {
                             if (ele.dataIndex == 'hubHeightAvgWindSpeed') {
-                                ele.name = newKeys['hubHeight'] + 'm轮毂高度处平均风速';
+                                ele.name = hubHeightData + 'm轮毂高度处平均风速';
                             } else if (ele.dataIndex == 'hubHeightAirDensity') {
-                                ele.name = newKeys['hubHeight'] + 'm轮毂高度处空气密度';
+                                ele.name = hubHeightData + 'm轮毂高度处空气密度';
                             }
                             ele.data =
                                 newKeys[ele.dataIndex] || newKeys[ele.dataIndex] === 0
@@ -196,116 +199,21 @@
                             }
                         }
                     }
-
-                    // const pointResult = {};
-                    // pointData.map((ele) => {
-                    //     if (!pointResult[ele.regionCode]) {
-                    //         pointResult[ele.regionCode] = [];
-                    //     }
-                    //     pointResult[ele.regionCode].push([ele.latitude * 1, ele.longitude * 1]);
-                    // });
-                    // eventBus.emit('uploadPoint', Object.values(pointResult));
-
-                    // masterData.value.map((ele) => {
-                    //     if (ele.dataIndex == 'mainWindDir/secondWindDir') {
-                    //         ele['data'] = `${
-                    //             res.data['mainWindDir'] ? res.data['mainWindDir'] : '--'
-                    //         }/${res.data['secondWindDir'] ? res.data['secondWindDir'] : '--'}`;
-                    //     } else if (ele.dataIndex == 'correctionCoefficient') {
-                    //         ele['data'] =
-                    //             res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
-                    //                 ? `${res.data[ele.dataIndex] * 100}%`
-                    //                 : '--';
-                    //     } else {
-                    //         ele['data'] =
-                    //             res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
-                    //                 ? res.data[ele.dataIndex]
-                    //                 : '--';
-                    //     }
-                    // });
+                    // 回显测风塔坐标
+                    if (res.data.cftPointList) {
+                        const cftData = JSON.parse(res.data.cftPointList);
+                        formatDevicePoint(cftData)
+                    }
                 }
             }
         });
     };
-    // 请求发电量数据
-    const getPowerListEvent = () => {
-        getPowerList(projectId.value).then((res) => {
-            if (res.code === 200) {
-                powerData.value = res.data || [];
-            }
-        });
-    };
-    const formatDevicePoint = (pointData, cftData, fanData, fan1Data) => {
-        if (pointData && pointData.length > 0) {
-            const pointResult = {};
-            pointData.map((ele) => {
-                if (!pointResult[ele.regionCode]) {
-                    pointResult[ele.regionCode] = [];
-                }
-                pointResult[ele.regionCode].push([ele.latitude * 1, ele.longitude * 1]);
-            });
-            eventBus.emit('uploadPoint', Object.values(pointResult));
-        }
+    const formatDevicePoint = (cftData) => {
         if (cftData && cftData.length > 0) {
             eventBus.emit('uploadTower', cftData);
         }
-        if (fanData && fanData.length > 0) {
-            const fanResult = [];
-            fanData.map((ele) => {
-                fanResult.push({
-                    longitude: ele.lng,
-                    latitude: ele.lat,
-                    info: ele.label,
-                });
-            });
-            eventBus.emit('uploadFan', fanResult);
-        }
-        if (fan1Data && fan1Data.length > 0) {
-            const fanResult = [];
-            fan1Data.map((ele) => {
-                fanResult.push({
-                    longitude: ele.lng,
-                    latitude: ele.lat,
-                    info: ele.label,
-                });
-            });
-            eventBus.emit('uploadFan1', fanResult);
-        }
     };
-    // 请求设备点位数据
-    const getDevicePointEvent = () => {
-        getDevicePoint(projectId.value).then((res) => {
-            if (res.code === 200) {
-                if (res.data) {
-                    const pointData = res.data.coordinateList;
-                    const cftData = res.data.cftList;
-                    let fanData = [];
-                    let fan1Data = [];
-                    if (res.data.windTurbineList) {
-                        fanData = res.data.windTurbineList.filter((ele) => ele.type == 1);
-                        fan1Data = res.data.windTurbineList.filter((ele) => ele.type == 2);
-                        if (res.data.windTurbineList.length) {
-                            const windTurbineList = JSON.parse(
-                                JSON.stringify(res.data.windTurbineList),
-                            );
-                            windTurbineList.map((ele) => {
-                                if (ele.type == 1) {
-                                    ele.label = `${ele.label}（推荐风机）`;
-                                } else {
-                                    ele.label = `${ele.label}（备选风机）`;
-                                }
-                                fanExcelData.value.push(ele);
-                            });
-                        }
-                    }
-                    nextTick(() => {
-                        formatDevicePoint(pointData, cftData, fanData, fan1Data);
-                    });
-                }
-            }
-        });
-    };
-    // 导出风机点位Excel
+    // 报告在线预览pdf
     const pdfPreview = () => {
         const index = masterData.value.findIndex((ele) => ele.dataIndex == 'pdfReportPath');
         if (index > -1 && masterData.value[index].data) {

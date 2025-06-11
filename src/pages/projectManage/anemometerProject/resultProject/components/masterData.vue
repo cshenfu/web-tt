@@ -2,7 +2,7 @@
     <div class="master-data-template">
         <ul class="flex-column" v-if="props.masterData.length">
             <li v-for="(item, index) in props.masterData">
-                <span v-html="item.name"></span>
+                <span v-html="item.name" style="display: flex;align-items: center"></span>
                 <span
                     v-if="item.isDownLoad"
                     style="cursor: pointer; display: flex; align-items: center"
@@ -14,7 +14,7 @@
                     ></iconpark-icon
                     >点击下载</span
                 >
-                <span v-else>{{ item.data }}</span>
+                <span v-else v-html="item.data"></span>
             </li>
         </ul>
     </div>
