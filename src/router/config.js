@@ -164,5 +164,13 @@ export const routes = [{
         path: '/guide',
         name: 'guide',
         component: () => import('@/pages/guide/Guide.vue'),
-    }
+    },
+    {
+        path: '/pdfPreview',
+        name: 'pdfPreview',
+        component: () => import('@/pages/pdfPreview/pdfPreview.vue'),
+        meta: {
+            title: '项目预览',
+        },
+    },
 ];

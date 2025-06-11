@@ -3,15 +3,19 @@
         <tdMapNew :showWinInfo="true" ref="tdMapNewRef" class="tdmap-result-map">
             <div class="result-content-header">
                 <header>
-                    <span @click="goBack" style="cursor: pointer;">
-                        <iconpark-icon :size="24" name="fanhui" style="color: #0389EA;"></iconpark-icon>
+                    <span @click="goBack" style="cursor: pointer">
+                        <iconpark-icon
+                            :size="24"
+                            name="fanhui"
+                            style="color: #0389ea"
+                        ></iconpark-icon>
                     </span>
-                    <span style="margin-right: auto;">
+                    <span style="margin-right: auto">
                         <!-- <iconpark-icon name="xiangmutubiao" size="20"></iconpark-icon> -->
                         项目名称：{{ projectName }}</span
                     >
                     <div class="group-button">
-                        <a-button @click="exportDataFan">
+                        <a-button @click="pdfPreview">
                             <!-- <iconpark-icon name="daochu"></iconpark-icon> -->
                             报告预览</a-button
                         >
@@ -33,7 +37,8 @@
                     </div>
                 </header>
                 <div class="result-content-body">
-                    本项目地形为山地地形，测风塔共X个，海拔分布在733m，1座测风塔测风时长已满一年，时间代表性相对较好。 测风塔主要分析信息如下：
+                    本项目地形为{{ projectSummary.terrainTypeStr }}地形，测风塔共{{projectSummary.towerNum}}个，海拔分布在{{projectSummary.elevationRange}}m，{{projectSummary.windTowerTimeRepresentativeAnalysis}}
+                    测风塔主要分析信息如下：
                 </div>
                 <!-- <a-tabs v-model:activeKey="activeKey">
                     <a-tab-pane key="1" tab="主要数据">
@@ -67,14 +72,21 @@
     import { ref, nextTick, onBeforeMount } from 'vue';
     import eventBus from '@/utils/eventBus.js';
     import { getDeviceData, getPowerList, getDevicePoint } from '@/api/modules/wind/autoResult.js';
-    import {getProjectDetail} from '@/api/modules/wind/anemometer/project.js';
+    import { getProjectDetail } from '@/api/modules/wind/anemometer/project.js';
     import { exportExcel } from '@/utils/exportExcel';
     import { useRouter } from 'vue-router';
+    import { message } from 'ant-design-vue';
     const router = useRouter();
     const activeKey = ref('1');
     const tdMapNewRef = ref(null);
     const projectId = ref(null);
     const projectName = ref('--');
+    const projectSummary = ref({
+        terrainTypeStr: '--',
+        towerNum: '--',
+        elevationRange: '--',
+        windTowerTimeRepresentativeAnalysis: '--'
+    })
     const masterData = ref([
         {
             name: '风功率密度等级',
@@ -113,21 +125,21 @@
         },
         {
             name: '测风塔详细分析报告',
-            dataIndex: 'deviceHubHeight',
-            data: '--',
-            isDownLoad: true
+            dataIndex: 'pdfReportPath',
+            data: '',
+            isDownLoad: true,
         },
         {
             name: '测风塔插补订正后数据',
             dataIndex: 'revisedObjectKey',
-            data: '--',
-            isDownLoad: true
+            data: '',
+            isDownLoad: true,
         },
         {
             name: '测风塔推算轮毂高度数据',
             dataIndex: 'hubObjectKey',
-            data: '--',
-            isDownLoad: true
+            data: '',
+            isDownLoad: true,
         },
     ]);
     const pointShowKey = ref({
@@ -139,21 +151,61 @@
     const fanExcelData = ref([]);
     // 请求主要数据
     const getDeviceDataEvent = () => {
-        console.log(9999)
+        console.log(9999);
         getProjectDetail(projectId.value).then((res) => {
             if (res.code === 200) {
                 console.log(res);
                 if (res.data) {
-                    masterData.value.map((ele) => {
-                        if (ele.dataIndex == 'hubHeightAvgWindSpeed') {
-                            ele.name = res.data['hubHeight'] + 'm轮毂高度处平均风速'
-                        } else if (ele.dataIndex == 'hubHeightAirDensity') {
-                            ele.name = res.data['hubHeight'] + 'm轮毂高度处空气密度'
+                    if (res.data.cftList?.length) {
+                        const keys = Object.keys(res.data.cftList[0]);
+                        const arrayToObjectKeys = (keys, defaultValue = '') => {
+                            return keys.reduce((acc, key) => {
+                                acc[key] = defaultValue;
+                                return acc;
+                            }, {});
+                        };
+                        const newKeys = arrayToObjectKeys(keys);
+                        res.data.cftList.map((ele, eleIndex) => {
+                            keys.map((key) => {
+                                newKeys[key] =
+                                    newKeys[key] +
+                                    ele[key] +
+                                    (eleIndex == res.data.cftList.length - 1 ? '' : '<br/>');
+                            });
+                        });
+                        console.log(newKeys, '最后整理出来的结果');
+                        masterData.value.map((ele) => {
+                            if (ele.dataIndex == 'hubHeightAvgWindSpeed') {
+                                ele.name = newKeys['hubHeight'] + 'm轮毂高度处平均风速';
+                            } else if (ele.dataIndex == 'hubHeightAirDensity') {
+                                ele.name = newKeys['hubHeight'] + 'm轮毂高度处空气密度';
+                            }
+                            ele.data =
+                                newKeys[ele.dataIndex] || newKeys[ele.dataIndex] === 0
+                                    ? newKeys[ele.dataIndex]
+                                    : '--';
+                            const specialFields = ['wpLevel', 'turbulenceIntensity', 'pdfReportPath', 'hubObjectKey', 'repairObjectKey', 'revisedObjectKey', 'wordReportPath'];
+                            if (specialFields.includes(ele.dataIndex)) {
+                                ele.data = res.data[ele.dataIndex] || 'template/wind_pdf/Z04.pdf';
+                            }
+                        });
+                        for (const key in projectSummary.value) {
+                            if (Object.hasOwnProperty.call(projectSummary.value, key)) {
+                                console.log(res.data[key])
+                                projectSummary.value[key] = res.data[key] || '--';
+                            }
                         }
-                        ele.data = res.data[ele.dataIndex] || res.data[ele.dataIndex] === 0
-                                    ? res.data[ele.dataIndex]
-                                    : '--'
-                    })
+                    }
+
+                    // const pointResult = {};
+                    // pointData.map((ele) => {
+                    //     if (!pointResult[ele.regionCode]) {
+                    //         pointResult[ele.regionCode] = [];
+                    //     }
+                    //     pointResult[ele.regionCode].push([ele.latitude * 1, ele.longitude * 1]);
+                    // });
+                    // eventBus.emit('uploadPoint', Object.values(pointResult));
+
                     // masterData.value.map((ele) => {
                     //     if (ele.dataIndex == 'mainWindDir/secondWindDir') {
                     //         ele['data'] = `${
@@ -254,16 +306,23 @@
         });
     };
     // 导出风机点位Excel
-    const exportDataFan = () => {
-        const fields = ['label', 'lng', 'lat'];
-        const headers = ['标签', 'X', 'Y'];
-        exportExcel(
-            fanExcelData.value,
-            fields,
-            headers,
-            `${projectName.value}风机点位.xlsx`,
-            '风机点位',
-        );
+    const pdfPreview = () => {
+        const index = masterData.value.findIndex((ele) => ele.dataIndex == 'pdfReportPath');
+        if (index > -1 && masterData.value[index].data) {
+            sessionStorage.setItem('pdfReportObjectKey', masterData.value[index].data || '');
+            window.open(location.origin + '/pdfPreview');
+        } else {
+            message.error('暂无PDF报告可预览！');
+        }
+        // const fields = ['label', 'lng', 'lat'];
+        // const headers = ['标签', 'X', 'Y'];
+        // exportExcel(
+        //     fanExcelData.value,
+        //     fields,
+        //     headers,
+        //     `${projectName.value}风机点位.xlsx`,
+        //     '风机点位',
+        // );
     };
     // 导出发电量Excel
     const exportDataPower = () => {
@@ -324,11 +383,11 @@
         });
     };
     const goBack = () => {
-        router.go(-1)
-    }
+        router.go(-1);
+    };
 </script>
 <style scoped lang="scss">
-$primary-color: var(--theme);
+    $primary-color: var(--theme);
     .pdf-header {
         position: fixed;
         left: 0;
@@ -505,7 +564,7 @@ $primary-color: var(--theme);
                 display: inline-block;
             }
         }
-        .result-content-body{
+        .result-content-body {
             width: 584px;
             margin-bottom: 24px;
             line-height: 1.5;
