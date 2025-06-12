@@ -88,8 +88,8 @@ const platform_ROUTES = [
                 meta: {
                     title: '风电',
                     leftMenu: true,
-                    iconActive: 'wodexiangmuxuanzhong',
-                    icon: 'wodexiangmumoren',
+                    iconActive: 'fengdian',
+                    icon: 'fengdian',
                     parentActiveKey: 'platform',
                 },
             },
@@ -100,8 +100,8 @@ const platform_ROUTES = [
                 meta: {
                     title: '光伏',
                     leftMenu: true,
-                    iconActive: 'xiazaixuanzhong',
-                    icon: 'xiazaiweixuan',
+                    iconActive: 'guangfu',
+                    icon: 'guangfu',
                     parentActiveKey: 'platform',
                 },
             },
