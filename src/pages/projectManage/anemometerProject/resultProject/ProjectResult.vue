@@ -10,19 +10,9 @@
                             style="color: #0389ea"
                         ></iconpark-icon>
                     </span>
-                    <span style="margin-right: auto">
-                        <!-- <iconpark-icon name="xiangmutubiao" size="20"></iconpark-icon> -->
-                        项目名称：{{ projectName }}</span
-                    >
+                    <span style="margin-right: auto"> 项目名称：{{ projectName }}</span>
                     <div class="group-button">
-                        <a-button @click="pdfPreview">
-                            <!-- <iconpark-icon name="daochu"></iconpark-icon> -->
-                            报告预览</a-button
-                        >
-                        <!-- <a-button @click="exportDataPower">
-                            <iconpark-icon name="daochu"></iconpark-icon>
-                            导出发电量表</a-button
-                        > -->
+                        <a-button @click="pdfPreview"> 报告预览</a-button>
                     </div>
                     <div class="tdmap-control">
                         <span @click="tdMapNewRef.zoomMap(1)">
@@ -37,20 +27,13 @@
                     </div>
                 </header>
                 <div class="result-content-body">
-                    本项目地形为{{ projectSummary.terrainTypeStr }}地形，测风塔共{{projectSummary.towerNum}}个，海拔分布在{{projectSummary.elevationRange}}m，{{projectSummary.windTowerTimeRepresentativeAnalysis}}
+                    本项目地形为{{ projectSummary.terrainTypeStr }}地形，测风塔共{{
+                        projectSummary.towerNum
+                    }}个，海拔分布在{{ projectSummary.elevationRange }}m，{{
+                        projectSummary.windTowerTimeRepresentativeAnalysis
+                    }}
                     测风塔主要分析信息如下：
                 </div>
-                <!-- <a-tabs v-model:activeKey="activeKey">
-                    <a-tab-pane key="1" tab="主要数据">
-                        <masterDataEle :masterData="masterData"></masterDataEle>
-                    </a-tab-pane>
-                    <a-tab-pane key="2" tab="发电量表" force-render>
-                        <generatorMeter
-                            :powerData="powerData"
-                            class="generator-meter"
-                        ></generatorMeter>
-                    </a-tab-pane>
-                </a-tabs> -->
                 <masterDataEle :masterData="masterData"></masterDataEle>
             </div>
             <div class="result-content-footer">
@@ -77,7 +60,6 @@
     import { useRouter } from 'vue-router';
     import { message } from 'ant-design-vue';
     const router = useRouter();
-    const activeKey = ref('1');
     const tdMapNewRef = ref(null);
     const projectId = ref(null);
     const projectName = ref('--');
@@ -85,8 +67,8 @@
         terrainTypeStr: '--',
         towerNum: '--',
         elevationRange: '--',
-        windTowerTimeRepresentativeAnalysis: '--'
-    })
+        windTowerTimeRepresentativeAnalysis: '--',
+    });
     const masterData = ref([
         {
             name: '风功率密度等级',
@@ -148,7 +130,6 @@
         tower: true,
     });
     const powerData = ref([]);
-    const fanExcelData = ref([]);
     // 请求主要数据
     const getDeviceDataEvent = () => {
         getProjectDetail(projectId.value).then((res) => {
@@ -172,7 +153,7 @@
                                     ele[key] +
                                     (eleIndex == res.data.cftList.length - 1 ? '' : '<br/><br/>');
                                 if (key == 'hubHeight') {
-                                    hubHeightData = ele[key]
+                                    hubHeightData = ele[key];
                                 }
                             });
                         });
@@ -187,14 +168,21 @@
                                 newKeys[ele.dataIndex] || newKeys[ele.dataIndex] === 0
                                     ? newKeys[ele.dataIndex]
                                     : '--';
-                            const specialFields = ['wpLevel', 'turbulenceIntensity', 'pdfReportPath', 'hubObjectKey', 'repairObjectKey', 'revisedObjectKey', 'wordReportPath'];
+                            const specialFields = [
+                                'wpLevel',
+                                'turbulenceIntensity',
+                                'pdfReportPath',
+                                'hubObjectKey',
+                                'repairObjectKey',
+                                'revisedObjectKey',
+                                'wordReportPath',
+                            ];
                             if (specialFields.includes(ele.dataIndex)) {
-                                ele.data = res.data[ele.dataIndex] || 'template/wind_pdf/Z04.pdf';
+                                ele.data = res.data[ele.dataIndex] || '';
                             }
                         });
                         for (const key in projectSummary.value) {
                             if (Object.hasOwnProperty.call(projectSummary.value, key)) {
-                                console.log(res.data[key])
                                 projectSummary.value[key] = res.data[key] || '--';
                             }
                         }
@@ -202,7 +190,7 @@
                     // 回显测风塔坐标
                     if (res.data.cftPointList) {
                         const cftData = JSON.parse(res.data.cftPointList);
-                        formatDevicePoint(cftData)
+                        formatDevicePoint(cftData);
                     }
                 }
             }
