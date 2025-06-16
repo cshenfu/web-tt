@@ -45,6 +45,8 @@ const fileIconList = {
     'anemometer': 101,
     'light': 102,
     'weather': 103,
+    'ERA5Download': 120,
+    'weatherDownload': 121,
   }
   // 天地图Key
   const tdKey = $config_tdKey;

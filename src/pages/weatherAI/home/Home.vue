@@ -111,8 +111,12 @@
                         </div>
                         <div class="result-box-download">
                             <span>数据下载</span>
-                            <i>ERA5数据</i>
-                            <i>气象精灵数据</i>
+                            <i @click="downloadFileData(PACKAGE_TYPE_TT['ERA5Download'])"
+                                >ERA5数据</i
+                            >
+                            <i @click="downloadFileData(PACKAGE_TYPE_TT['weatherDownload'])"
+                                >气象精灵数据</i
+                            >
                         </div>
                         <div class="result-box-detail">
                             <ul>
@@ -164,14 +168,20 @@
                             iconNameActive: '3Dxuanzhong',
                             name: '3D地形',
                         }, -->
-                        <span @click="terrainMapKey = !terrainMapKey" :class="terrainMapKey ? 'active' : ''">
+                        <span
+                            @click="terrainMapKey = !terrainMapKey"
+                            :class="terrainMapKey ? 'active' : ''"
+                        >
                             <iconpark-icon
                                 size="14"
                                 :name="terrainMapKey ? 'ziyuantupuxuanzhong' : 'ziyuantupumoren'"
                             ></iconpark-icon>
                             <i>地形图</i>
                         </span>
-                        <span @click="resourceMapKey = !resourceMapKey" :class="resourceMapKey ? 'active' : ''">
+                        <span
+                            @click="resourceMapKey = !resourceMapKey"
+                            :class="resourceMapKey ? 'active' : ''"
+                        >
                             <iconpark-icon
                                 size="14"
                                 :name="resourceMapKey ? 'ziyuantupuxuanzhong' : 'ziyuantupumoren'"
@@ -228,8 +238,7 @@
     import { onMounted, ref, h } from 'vue';
     import { useRouter } from 'vue-router';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
-    import projectPackage from '../../../components/projectPackage/projectPackage.vue';
-    import { PACKAGE_TYPE, tdKeyList } from '@/assets/js/static.js';
+    import { tdKeyList, PACKAGE_TYPE_TT } from '@/assets/js/static.js';
     import Upload from '@/components/steps/components/upload/Upload.vue';
     import usePublicDataStore from '@/pinia/modules/public';
     import echartsRadar from './echartsRadar.vue';
@@ -243,6 +252,7 @@
     import { isPolygonSelfIntersecting } from '@/utils/isPolygonSelfIntersecting'; // 验证封闭区域是否存在自相交
     import { useObsUpload } from '@/components/obsClient/obsUpload';
     import { message, Modal } from 'ant-design-vue';
+    import projectPackage from '@/components/projectPackage/projectPackage.vue';
     const roadKey = ref(false);
     const resourceMapKey = ref(false);
     const terrainMapKey = ref(false);
@@ -531,14 +541,26 @@
         const result = await proFormatKMLFile(file);
         console.log(result);
     };
-    const selectMapMode = (index) => {
-        if (index == weatherHandleIndex.value) {
-            weatherHandleIndex.value = -1;
-            // 关闭路网和资源图谱图层
-        } else {
-            weatherHandleIndex.value = index;
+
+    // 下载数据（需要验证套餐）
+    const downloadFileData = async (itemType) => {
+        // 进入前验证用户服务是否失效，失效给出相应提示
+        const params = {
+            companyId: sessionStorage.getItem('userId'),
+            itemType: itemType,
+        };
+        const data = await checkPackageEffective(params, itemType);
+        if (data && data.code == 200) {
+            sessionStorage.setItem('isInitiate', data.data.isInitiate);
+            if (data.data.isInitiate) {
+                // 下载数据
+            } else {
+                if (data.data.notInitiateType) {
+                    messageType.value = data.data.notInitiateType;
+                    TipsDialogVisible.value = true;
+                }
+            }
         }
-        cesiumMapRef.value.changeMapMode(weatherHandleIndex.value);
     };
     function isLonLat(str) {
         const lonReg = /^-?((180(\.0{1,6})?)|((1[0-7]\d|[\d]{1,2})(\.\d{1,6})?))$/;
@@ -577,7 +599,7 @@
                 getDataFromClick({
                     lng: lon,
                     lat: lat,
-                })
+                });
             } else {
                 axios
                     .get(
@@ -633,15 +655,12 @@
         cesiumMapScale.value = value;
     };
 
-// 视图定位到指定位置
-    const flyToPosition = (position) => {
-
-    }
-
+    // 视图定位到指定位置
+    const flyToPosition = (position) => {};
 
     const drawLine = () => {
         cesiumMapRef.value.drawLineMeasureGraphics('Polyline');
-    }
+    };
     onMounted(() => {
         // cesiumMapShow.value = true;
         if (sessionStorage.getItem('customerInfo')) {
