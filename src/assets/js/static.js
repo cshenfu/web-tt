@@ -73,13 +73,13 @@ const fileIconList = {
   // 天机平台地址配置
   const TJPlatform = {
     wind: {
-      development: 'http://localhost:3200/wh/login',
-      testCustom: 'https://testr.wh-ge.com/wh/login',
+      development: 'https://testr.wh-ge.com/wh/login',
+      test: 'https://testr.wh-ge.com/wh/login',
       production: 'https://qaiq.wh-ge.com/wh/login'
     },
     light: {
-      development: 'http://localhost:3200/wh/login',
-      testCustom: 'https://testr.wh-ge.com/wh/login',
+      development: 'https://testr.wh-ge.com/wh/login',
+      test: 'https://testr.wh-ge.com/wh/login',
       production: 'https://qaiq.wh-ge.com/wh/login'
     }
     
