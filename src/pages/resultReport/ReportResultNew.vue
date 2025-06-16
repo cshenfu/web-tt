@@ -2,6 +2,15 @@
     <div class="report-result-template">
         <div class="report-result">
         <div class="result-logo">
+
+
+
+            <!-- DRAFT(1, "草稿", List.of(1)),
+        QUEUE(2, "排队中", List.of(2，3，8)),
+        ING(3, "计算中", List.of(4, 7)),
+        STOP(4, "计算终止", List.of(5, 6)),
+        FINISH(5, "已完成", List.of(9)); -->
+
             <!-- 如果项目过程异常状态 -->
             <template v-if="projectStatus == 4">
                 <iconpark-icon :size="32" name="tingzhi"></iconpark-icon>
@@ -148,7 +157,7 @@
         return {
             width: barWidth.value + '%',
             height: '26px',
-            background: 'linear-gradient(90deg, #3FAFA8 0%, #049087 100%)',
+            background: 'linear-gradient(90deg, #0389EA 0%, #11C2E3 100%)',
         };
     });
     const errorBarStyle = {
@@ -273,6 +282,13 @@
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: sessionStorage.getItem('projectID'),
         });
+        if (route.query.projectStatus) {
+            projectStatus.value = route.query.projectStatus * 1;
+            if (projectStatus.value == 5) {
+                percentage.value = 100;
+            }
+            projectStatusIsError.value = projectStatus.value == 4;
+        }
     });
     onBeforeUnmount(() => {
         // sessionStorage.removeItem('projectID');

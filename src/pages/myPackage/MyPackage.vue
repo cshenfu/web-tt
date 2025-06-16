@@ -7,7 +7,7 @@
       <div class="package-content">
         <div class="package-content-left">
           <div class="package-content-title">
-            <img :src="windVertical" alt="">
+            <img :src="weatherVertical" alt="">
             <h4>服务信息</h4>
           </div>
           <ul class="package-content-left-ul" v-if="packageInfo">
@@ -31,7 +31,7 @@
         </div>
         <div class="package-content-right">
           <div class="package-content-title">
-            <img :src="windVertical" alt="">
+            <img :src="weatherVertical" alt="">
             <h4>使用说明</h4>
           </div>
           <ul class="package-content-right-ul">
@@ -68,7 +68,7 @@ import {checkPackageEffective,getPackageDetailInfo,getAllPackage} from '@/api/mo
 import {MEMO_LIST} from './myPackage'
 import { getDictionary } from '@/api/modules/base.js';
 import usePublicDataStore from '@/pinia/modules/public';
-import windVertical from '@/assets/img/vertical.png';
+import weatherVertical from '@/assets/img/weather-vertical.png';
 import lightVertical from '@/assets/img/light-vertical.png';
 import { PACKAGE_TYPE, PACKAGE_TYPE_TT } from '@/assets/js/static.js'
 const publicDataStore = usePublicDataStore()

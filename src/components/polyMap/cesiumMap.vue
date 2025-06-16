@@ -248,49 +248,6 @@
                 lng: longitude,
                 lat: latitude,
             });
-            return false;
-
-            var scene = viewer.scene;
-            var pickRay = scene.camera.getPickRay(event.position); // event.position 是鼠标点击的屏幕位置
-            var pickedPosition = scene.globe.pick(pickRay, scene);
-            // 高程修正（可选）
-
-            const adjustHeight = async (cartesian3) => {
-                const cartographic = Cesium.Cartographic.fromCartesian(cartesian3);
-
-                // 获取精确地形高度（异步）
-                const [height] = await Cesium.sampleTerrainMostDetailed(viewer.terrainProvider, [
-                    cartographic,
-                ]);
-
-                // 重新生成带地形高度的坐标
-                return Cesium.Cartesian3.fromRadians(
-                    cartographic.longitude,
-                    cartographic.latitude,
-                    height.height + 500, // 加1米防止贴合地面
-                );
-            };
-
-            const adjustedPosition = await adjustHeight(pickedPosition);
-
-            if (Cesium.defined(adjustedPosition)) {
-                var cartographic = Cesium.Cartographic.fromCartesian(adjustedPosition);
-                var longitude = Cesium.Math.toDegrees(cartographic.longitude);
-                var latitude = Cesium.Math.toDegrees(cartographic.latitude);
-                var height = cartographic.height;
-                console.log(
-                    'Longitude: ' + longitude + ', Latitude: ' + latitude + ', Height: ' + height,
-                );
-                flyToCenter({
-                    x: longitude,
-                    y: latitude,
-                    z: height,
-                });
-                emits('toPostLngLat', {
-                    lng: longitude,
-                    lat: latitude,
-                });
-            }
         }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
         // 获取地图缩放比例
@@ -882,7 +839,7 @@
 
         // 获取高度
         extent.height = Math.ceil(viewer.camera.positionCartographic.height);
-        console.log(extent);
+        // console.log(extent);
         // return extent;
         return extent.ymin + ',' + extent.xmin + ',' + extent.ymax + ',' + extent.xmax;
     };

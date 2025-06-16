@@ -9,7 +9,7 @@
                     @dropdownVisibleChange="(e) => openDropDown(e, 'second')"
                     v-model:value="searchKey.itemType"
                     style="width: 140px; margin-right: 10px"
-                    placeholder="项目类型"
+                    placeholder="数据类型"
                     allowClear
                 >
                     <template #suffixIcon>
@@ -27,7 +27,7 @@
                         >{{ item.label }}</a-select-option
                     >
                 </a-select>
-                <a-cascader
+                <!-- <a-cascader
                     @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
                     v-model:value="searchKey.areaCode"
                     style="width: 140px; margin-right: 10px; margin-bottom: 12px"
@@ -70,9 +70,9 @@
                         :key="item.value"
                         >{{ item.label }}</a-select-option
                     >
-                </a-select>
+                </a-select> -->
                 <div class="search-item">
-                    <span class="search-label-self">创建时间</span>
+                    <span class="search-label-self">数据发起下载时间</span>
                     <a-range-picker
                         inputReadOnly
                         class="custom-time-picker"
@@ -87,7 +87,7 @@
                         </template>
                     </a-range-picker>
                 </div>
-                <div class="search-item">
+                <!-- <div class="search-item">
                     <a-input
                         v-model:value="searchKey.projectName"
                         placeholder="项目名称"
@@ -98,7 +98,7 @@
                             <iconpark-icon name="sousuo" size="12"></iconpark-icon>
                         </template>
                     </a-input>
-                </div>
+                </div> -->
             </a-flex>
         </SearchBar>
 </template>

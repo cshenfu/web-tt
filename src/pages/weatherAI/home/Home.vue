@@ -148,36 +148,6 @@
                             <i>{{ item.name }}</i>
                         </span> -->
 
-                        <!-- {
-                            iconName: 'ziyuantupumoren',
-                            iconNameActive: 'ziyuantupuxuanzhong',
-                            name: '资源图谱',
-                        },
-                        {
-                            iconName: 'weixingmoren',
-                            iconNameActive: 'weixingxuanzhong',
-                            name: '卫星',
-                        },
-                        {
-                            iconName: 'luwangmoren',
-                            iconNameActive: 'luwangxuanzhong',
-                            name: '路网',
-                        },
-                        {
-                            iconName: '3Dmoren',
-                            iconNameActive: '3Dxuanzhong',
-                            name: '3D地形',
-                        }, -->
-                        <span
-                            @click="terrainMapKey = !terrainMapKey"
-                            :class="terrainMapKey ? 'active' : ''"
-                        >
-                            <iconpark-icon
-                                size="14"
-                                :name="terrainMapKey ? 'ziyuantupuxuanzhong' : 'ziyuantupumoren'"
-                            ></iconpark-icon>
-                            <i>地形图</i>
-                        </span>
                         <span
                             @click="resourceMapKey = !resourceMapKey"
                             :class="resourceMapKey ? 'active' : ''"
@@ -195,6 +165,16 @@
                             ></iconpark-icon>
                             <i>路网</i>
                         </span>
+                        <span
+                            @click="terrainMapKey = !terrainMapKey"
+                            :class="terrainMapKey ? 'active' : ''"
+                        >
+                            <iconpark-icon
+                                size="14"
+                                :name="terrainMapKey ? '3Dxuanzhong' : '3Dmoren'"
+                            ></iconpark-icon>
+                            <i>3D地形</i>
+                        </span>
                         <!-- <button @click="drawLine">绘制路线测量距离</button> -->
                     </div>
                     <div class="weather-address-search" v-if="isShowAddressResult">
@@ -204,6 +184,7 @@
                                 :key="address.poiType"
                                 @click.stop="flyTo(address)"
                             >
+                                <img src="@/assets/img/address.png" alt="">
                                 <span>{{ address.name }}--{{ address.address }}</span>
                             </li>
                         </ul>

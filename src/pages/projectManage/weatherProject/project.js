@@ -3,39 +3,39 @@ import {PACKAGE_TYPE_TT} from '@/assets/js/static'
 // 风电——AI测风塔分析表头
 const MY_TABLE_LIST_CLOUMN = [
     {
-        title: '项目编号',
+        title: '数据发起下载时间',
         dataIndex: 'projectCode',
-        width: 150,
+        width: 200,
     },
     {
-        title: '项目类型',
+        title: '数据类型',
         scopedSlots: 'itemType',
         width: 150,
     },
     {
-        title: '项目名称',
-        width: 250,
+        title: '经纬度',
+        width: 150,
         scopedSlots: 'projectName',
     },
     {
-        title: '项目区域',
-        width: 200,
+        title: '所属位置',
+        width: 250,
         scopedSlots: 'areaCode',
     },
     {
-        title: '状态',
-        width: 160,
+        title: '数据处理进度',
+        width: 250,
         scopedSlots: 'projectStatus',
     },
     {
-        title: '创建时间',
+        title: '数据名称',
         width: 170,
         scopedSlots: 'createTime',
     },
     {
         title: '操作',
         scopedSlots: 'operation',
-        width: 116,
+        width: 86,
         fixed: 'right',
     },
 ];

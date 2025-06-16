@@ -262,7 +262,7 @@
         router.push({
             path: '/anemometer/project/result',
             query: {
-                id: record.id,
+                id: record.id
             },
         });
     };
@@ -303,6 +303,7 @@
             path: '/platform/reportResult',
             query: {
                 projectType: 1,
+                projectStatus: record.projectStatus
             },
         });
     };
