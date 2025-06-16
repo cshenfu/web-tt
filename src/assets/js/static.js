@@ -74,12 +74,12 @@ const fileIconList = {
   const TJPlatform = {
     wind: {
       development: 'http://localhost:3200/wh/login',
-      test: 'https://testr.wh-ge.com/wh/login',
+      testCustom: 'https://testr.wh-ge.com/wh/login',
       production: 'https://qaiq.wh-ge.com/wh/login'
     },
     light: {
       development: 'http://localhost:3200/wh/login',
-      test: 'https://testr.wh-ge.com/wh/login',
+      testCustom: 'https://testr.wh-ge.com/wh/login',
       production: 'https://qaiq.wh-ge.com/wh/login'
     }
     
