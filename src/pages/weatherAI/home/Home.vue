@@ -237,7 +237,7 @@
     const roadKey = ref(false);
     const resourceMapKey = ref(false);
     const terrainMapKey = ref(false);
-    const value1 = ref(null); // 轮毂高度变量
+    const value1 = ref(100); // 轮毂高度变量
     let fieldFanDataStore = usefieldFanDataStore();
     const cesiumMapShow = ref(false);
     const activeIndex = ref(0);

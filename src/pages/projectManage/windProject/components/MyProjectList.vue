@@ -9,6 +9,7 @@
             :tableData="dataList"
             :tableColumn="MY_TABLE_LIST_CLOUMN"
             :page="page"
+            :height="windowHeight - 300"
             @changePage="changePage"
         >
             <!-- DRAFT(1, "草稿", List.of(1)),
@@ -151,6 +152,7 @@
     import { getProjectListIsCheck } from '@/api/modules/home.js';
     import usePublicDataStore from '@/pinia/modules/public';
     import { PROJECT_ITEMTYPE } from '../project';
+    const windowHeight = ref(window.innerHeight);
     const publicDataStore = usePublicDataStore();
     const obsUpload = useObsUpload();
     const props = defineProps({
