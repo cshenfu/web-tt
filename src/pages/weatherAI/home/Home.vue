@@ -237,7 +237,7 @@
     const roadKey = ref(false);
     const resourceMapKey = ref(false);
     const terrainMapKey = ref(false);
-    const value1 = ref(100); // 轮毂高度变量
+    const value1 = ref(140); // 轮毂高度变量
     let fieldFanDataStore = usefieldFanDataStore();
     const cesiumMapShow = ref(false);
     const activeIndex = ref(0);
@@ -252,7 +252,7 @@
     const isShowAddressResult = ref(false);
     const addressResult = ref([]);
     const cesiumMapRef = ref(null);
-    const mapSearchValue = ref('');
+    const mapSearchValue = ref('99.747292,39.783265');
     const weatherResultKey = ref(false);
     // 文件上传常量start
     const weatherFileRef = ref(null);
@@ -290,32 +290,32 @@
         {
             name: '海拔高度（m）',
             code: 'value1',
-            value: 1757,
+            value: 1520,
         },
         {
             name: '平均风速（m/s）',
             code: 'value2',
-            value: '6.95±0.75',
+            value: '6.08',
         },
         {
             name: '空气密度（kg/m³）',
             code: 'value3',
-            value: 1.01,
+            value: 1.004,
         },
         {
             name: '平均风功率密度（W/m²）',
             code: 'value4',
-            value: 200.9,
+            value: 244,
         },
         {
             name: 'Weibull A（m/s）',
             code: 'value5',
-            value: 7.54,
+            value: 6.91,
         },
         {
             name: 'Weibull K',
             code: 'value6',
-            value: 2.345,
+            value: 1.833,
         },
     ]);
     const cesiumMapScale = ref('--km');

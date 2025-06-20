@@ -54,22 +54,22 @@
                     show: false
                 },
                 indicator: [
-                    { name: 'N', max: 100 },
-                    { name: 'NNW', max: 100 },
-                    { name: 'NW', max: 100 },
-                    { name: 'WNW', max: 100 },
-                    { name: 'W', max: 100 },
-                    { name: 'WSW', max: 100 },
-                    { name: 'SW', max: 100 },
-                    { name: 'SSW', max: 100 },
-                    { name: 'S', max: 100 },
-                    { name: 'SSE', max: 100 },
-                    { name: 'SE', max: 100 },
-                    { name: 'ESE', max: 100 },
-                    { name: 'E', max: 100 },
-                    { name: 'ENE', max: 100 },
-                    { name: 'NE', max: 100 },
-                    { name: 'NNE', max: 100 },
+                    { name: 'N', max: 20 },
+                    { name: 'NNW', max: 20 },
+                    { name: 'NW', max: 20 },
+                    { name: 'WNW', max: 20 },
+                    { name: 'W', max: 20 },
+                    { name: 'WSW', max: 20 },
+                    { name: 'SW', max: 20 },
+                    { name: 'SSW', max: 20 },
+                    { name: 'S', max: 20 },
+                    { name: 'SSE', max: 20 },
+                    { name: 'SE', max: 20 },
+                    { name: 'ESE', max: 20 },
+                    { name: 'E', max: 20 },
+                    { name: 'ENE', max: 20 },
+                    { name: 'NE', max: 20 },
+                    { name: 'NNE', max: 20 },
                 ],
             },
             angleAxis: {
@@ -78,7 +78,7 @@
             },
             radiusAxis: {
                 min: 0,
-                max: 100,
+                max: 20,
                 axisLabel: {
                     show: false,
                 },
@@ -99,7 +99,7 @@
             series: [
                 {
                     type: 'bar',
-                    data: [100, 98, 32, 21, 12, 55, 100, 98, 32, 21, 12, 55, 100, 98, 32, 21],
+                    data: [2.91, 4.1, 7.73, 11.43, 6.29, 5.16, 5.64, 4.76, 4.1, 2.84, 3.51, 12.91, 17.6, 4.96, 2.76, 3.3],
                     coordinateSystem: 'polar',
                     itemStyle: {
                         color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
