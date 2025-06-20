@@ -324,7 +324,7 @@
         console.log('经纬度', lng, lat);
         axios
             .get(
-                `http://api.tianditu.gov.cn/geocoder?postStr={'lon':${lng},'lat':${lat},'ver':1}&type=geocod&tk=` +
+                `https://api.tianditu.gov.cn/geocoder?postStr={'lon':${lng},'lat':${lat},'ver':1}&type=geocod&tk=` +
                     tdKeyList[Math.floor(Math.random() * tdKeyList.length)],
             )
             .then((res) => {
@@ -584,7 +584,7 @@
             } else {
                 axios
                     .get(
-                        `http://api.tianditu.gov.cn/v2/search?postStr={"keyWord":"${mapSearchValue.value}","level":12,"mapBound":"-180,-90,180,90","queryType":7,"start":0,"count":15}&type=query&tk=` +
+                        `https://api.tianditu.gov.cn/v2/search?postStr={"keyWord":"${mapSearchValue.value}","level":12,"mapBound":"-180,-90,180,90","queryType":7,"start":0,"count":15}&type=query&tk=` +
                             '73d12bf9ba3a754d082c3187012ae118',
                     )
                     .then((res) => {
