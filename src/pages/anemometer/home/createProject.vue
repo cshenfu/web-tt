@@ -43,7 +43,7 @@
                     <iconpark-icon size="13" name="cefengta"></iconpark-icon>
                     测风塔
                 </span>
-                <a-divider type="vertical" />
+                <!-- <a-divider type="vertical" />
                 <span>
                     <iconpark-icon size="14" name="fengji" style="color: #ffd72b"></iconpark-icon>
                     风机
@@ -57,7 +57,7 @@
                 <span>
                     <iconpark-icon name="jieruzhan"></iconpark-icon>
                     接入站
-                </span>
+                </span> -->
             </div>
             <div class="tdmap-control-header">
                 <span @click="tdMapNewRef.zoomMap(1)">
@@ -122,7 +122,7 @@
         position: fixed;
         top: 50px;
         bottom: 0;
-        left: 0;
+        left: 60px;
         right: 0;
         background-color: #fff;
         overflow-y: auto;
@@ -141,7 +141,7 @@
         transition: all ease 0.2s;
         .return-back-icon {
             position: fixed;
-            left: 26px;
+            left: 86px;
             cursor: pointer;
             z-index: 999;
             color: $primary-color;

@@ -23,7 +23,7 @@
                                 ? item.meta.iconActive
                                 : item.meta.icon
                         "
-                        class="left-icon" :style="{ 'color' : item.meta.iconIsLight ? '#ff8411' : '#109B8F'}"
+                        class="left-icon" :style="{ 'color' : item.path === leftMenuActiveIndex ? '#0389EA':'#666'}"
                     ></iconpark-icon>
                 </template>
                 <span>{{ item.meta.title }}</span>
@@ -62,15 +62,20 @@
         let activeKeyRoutes = [];
         let leftMenuData = [];
         if (publicDataStore.headActiveKey && publicDataStore.headActiveKey !== -1) {
+            // activeKeyRoutes = findActiveKeyRoutes(
+            //     routes[0]['children'],
+            //     publicDataStore.headActiveKey,
+            // );
+            // 天同平台菜单固定
             activeKeyRoutes = findActiveKeyRoutes(
                 routes[0]['children'],
-                publicDataStore.headActiveKey,
+                'platform',
             );
             if (activeKeyRoutes) {
                 leftMenuData = activeKeyRoutes.filter((route) => route.meta?.leftMenu);
             }
         }
-        console.log(leftMenuData, '计算结果', publicDataStore.headActiveKey);
+        // console.log(leftMenuData, '计算结果', publicDataStore.headActiveKey);
         return leftMenuData;
     });
     const findActiveKeyRoutes = (routes, activeKey) => {

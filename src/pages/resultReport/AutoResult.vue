@@ -79,7 +79,7 @@
                 ></a-input>
                 <template v-if="telDisabled">
                     <span
-                    style="color: #036b64; font-weight: bold; margin-left: 8px; cursor: pointer"
+                    style="color: #0389EA; font-weight: bold; margin-left: 8px; cursor: pointer"
                     type="text"
                     @click="telDisabled = false"
                     >调整</span
@@ -87,10 +87,10 @@
                 </template>
                 <template v-else>
                     <iconpark-icon size="15" style="cursor: pointer;color: #999" name="guanbi" @click="telDisabled = true, tel = originTel"></iconpark-icon>
-                    <iconpark-icon size="14" style="cursor: pointer;color: #036b64;margin: 1px 0 0 8px;" name="wancheng" @click="saveTel"></iconpark-icon>
+                    <iconpark-icon size="14" style="cursor: pointer;color: #0389EA;margin: 1px 0 0 8px;" name="wancheng" @click="saveTel"></iconpark-icon>
                 </template>
                 <!-- <span
-                    style="color: #036b64; font-weight: bold; margin-left: 8px; cursor: pointer"
+                    style="color: #0389EA; font-weight: bold; margin-left: 8px; cursor: pointer"
                     type="text"
                     @click="saveTel"
                     >提交</span
@@ -381,7 +381,7 @@
             }
             .report-content-item {
                 font-weight: bold;
-                color: #036b64;
+                color: #0389EA;
                 cursor: pointer;
             }
         }

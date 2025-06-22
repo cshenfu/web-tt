@@ -75,6 +75,7 @@
         onBeforeUnmount,
         watchEffect,
         computed,
+        h,
     } from 'vue';
     import { login } from '@/api/modules/login';
     import { getObsToken } from '@/api/modules/base';
@@ -82,7 +83,7 @@
     import { useRoute, useRouter } from 'vue-router';
     import { verifyPhone, verifyPwd } from '@/utils/verify';
     import CopyRight from '../../components/copyRight/CopyRight.vue';
-    import { message } from 'ant-design-vue';
+    import { message, Modal } from 'ant-design-vue';
     import { getCertificate, getCustomer } from '@/api/modules/base.js';
     import { obsClientInfo, dogKey } from '@/assets/js/static.js';
     import softDog from '../../directive/softDog';
@@ -222,13 +223,17 @@
                         path:
                             process.env.PACK_NAME === 'photovoltaicAI'
                                 ? '/light'
-                                : '/home',
+                                : '/platform',
                     });
                 },
                 isExistPackage: `${rew.data?.isExistPackage}`,
             },
         });
     };
+    const errMsg = {
+        1002000001: '您的账户被禁用',
+        1002000002: '您的服务已停用'
+    }
     const customLogin = useDebounceFn(() => {
         let data = {
             isUserSide: true,
@@ -249,54 +254,43 @@
                         formLoading.value = false;
                         if (res.code === 200) {
                             loginSuccessEvent(res);
-                            // gtag('event', 'user_login', {
-                            //     user_info_id: res.data?.userId,
-                            // });
-                            // // 获取用户OBS的临时token
-                            // getCertificate().then((res) => {
-                            //     if (res && res.data) {
-                            //         const infos = {
-                            //             ak: res.data.access,
-                            //             sk: res.data.secret,
-                            //             securityToken: res.data.securityToken,
-                            //             endPoint: obsClientInfo.endPoint,
-                            //             expiresAt: res.data.expiresAt,
-                            //         };
-                            //         sessionStorage.setItem('obsInfo', JSON.stringify(infos));
-                            //     }
-                            // });
-                            // // 获取用户专属客服
-                            // getCustomer().then((res) => {
-                            //     if (res && res.code == 200) {
-                            //         const customerInfo = {
-                            //             name: res.data.customerManagerName,
-                            //             phone: res.data.customerManagerPhone,
-                            //             companyProfile: res.data.companyProfile,
-                            //         };
-                            //         sessionStorage.setItem(
-                            //             'customerInfo',
-                            //             JSON.stringify(customerInfo),
-                            //         );
-                            //     }
-                            // });
-                            // console.log('登录成功', res);
-                            // // 加密狗业务逻辑验证
-                            // softDog.beforeMount(null, {
-                            //     value: {
-                            //         callback: () => {
-                            //             router.push({
-                            //                 path:
-                            //                     process.env.PACK_NAME === 'photovoltaicAI'
-                            //                         ? '/light'
-                            //                         : '/weatherAI',
-                            //             });
-                            //         },
-                            //         isExistPackage: `${res.data?.isExistPackage}`,
-                            //     },
-                            // });
                         } else {
                             formLoading.value = false;
                             btnDisabled.value = false;
+                            const regex = /^1002/;
+                            if (regex.test(res.code) && res.code !== 1002000000) {
+                                Modal.error({
+                                    title: '温馨提示',
+                                    content: h(
+                                        'div',
+                                        {
+                                            class: 'softdog-modal-content',
+                                        },
+                                        [
+                                            h('p', `${errMsg[res.code]}`),
+                                            h(
+                                                'p',
+                                                {
+                                                    class: 'softdog-modal-description',
+                                                },
+                                                [
+                                                    '',
+                                                    h('div', [
+                                                        '如有问题可联系平台客服：',
+                                                        h(
+                                                            'span',
+                                                            {
+                                                                class: 'self-bar',
+                                                            },
+                                                            '155-6259-8617',
+                                                        ),
+                                                    ]),
+                                                ],
+                                            ),
+                                        ],
+                                    ),
+                                });
+                            }
                         }
                     })
                     .catch((err) => {

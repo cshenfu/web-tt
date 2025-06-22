@@ -41,8 +41,16 @@ const fileIconList = {
     'proposal': 3,
     'lightDefault': 10,
   }
+  const PACKAGE_TYPE_TT = {
+    'anemometer': 101,
+    'light': 102,
+    'weather': 103,
+    'ERA5Download': 120,
+    'weatherDownload': 121,
+  }
   // 天地图Key
   const tdKey = $config_tdKey;
+  const tdKeyList = ['73d12bf9ba3a754d082c3187012ae118','145553950507d4901480f35f5ac6a065','36adcd56a8cb23122ff2520713f0f18e','5cad10a5ae112431c3d770ee2e13a05a','e186208af1ae3acf512d8e879c1b9609','54bfd8cf9e0266857d0a77795e271d2e','72f40b2d9e072090fc8e87fb391837de']
   const dogKey = 1;
   // 机密狗配置环境文件
   const configurationPath = {
@@ -62,6 +70,20 @@ const fileIconList = {
   const guideReportPath = 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/configuration/%E4%B8%80%E9%94%AE%E9%A3%8E%E7%94%B5%E5%8F%AF%E7%A0%94%E4%BA%A7%E5%93%81%E6%93%8D%E4%BD%9C%E8%AF%B4%E6%98%8E%E6%89%8B%E5%86%8C.pdf';
   // pdfview插件配置文件
   const pdfViewConfigurationPath = 'https://whln-prod-public.obs.cn-north-4.myhuaweicloud.com/configuration/viewer.properties';
+  // 天机平台地址配置
+  const TJPlatform = {
+    wind: {
+      development: 'https://testr.wh-ge.com/wh/login',
+      test: 'https://testr.wh-ge.com/wh/login',
+      production: 'https://qaiq.wh-ge.com/wh/login'
+    },
+    light: {
+      development: 'https://testr.wh-ge.com/wh/login',
+      test: 'https://testr.wh-ge.com/wh/login',
+      production: 'https://qaiq.wh-ge.com/wh/login'
+    }
+    
+  }
 export {
     fileIconList,
     obsClientInfo,
@@ -71,5 +93,8 @@ export {
     guideReportPath,
     pdfViewConfigurationPath,
     PACKAGE_TYPE,
-    tdKey
+    tdKey,
+    TJPlatform,
+    PACKAGE_TYPE_TT,
+    tdKeyList
 }

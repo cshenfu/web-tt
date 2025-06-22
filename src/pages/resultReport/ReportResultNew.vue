@@ -2,6 +2,15 @@
     <div class="report-result-template">
         <div class="report-result">
         <div class="result-logo">
+
+
+
+            <!-- DRAFT(1, "草稿", List.of(1)),
+        QUEUE(2, "排队中", List.of(2，3，8)),
+        ING(3, "计算中", List.of(4, 7)),
+        STOP(4, "计算终止", List.of(5, 6)),
+        FINISH(5, "已完成", List.of(9)); -->
+
             <!-- 如果项目过程异常状态 -->
             <template v-if="projectStatus == 4">
                 <iconpark-icon :size="32" name="tingzhi"></iconpark-icon>
@@ -56,7 +65,7 @@
             <div class="report-title" v-else>{{projectStatus == 2 ? '项目排队中': '项目计算中'}}</div>
             <div class="report-content" v-if="projectStatus !== 5">
               {{ projectStatus == 2 ? '若项目开始计算，' : ''}} 预计<span class="report-content-time">{{ dayLong }}</span
-                >个小时可完成，会以短信方式推送您项目计算结果 您也可到<span
+                >分钟可完成， 可到<span
                     class="report-content-item"
                     @click="goMyItem"
                     >【我的项目】</span
@@ -79,7 +88,7 @@
                 ></a-input>
                 <template v-if="telDisabled">
                     <span
-                    style="color: #036b64; font-weight: bold; margin-left: 8px; cursor: pointer"
+                    style="color: #0389EA; font-weight: bold; margin-left: 8px; cursor: pointer"
                     type="text"
                     @click="telDisabled = false"
                     >调整</span
@@ -87,7 +96,7 @@
                 </template>
                 <template v-else>
                     <iconpark-icon size="15" style="cursor: pointer;color: #999" name="guanbi" @click="telDisabled = true, tel = originTel"></iconpark-icon>
-                    <iconpark-icon size="14" style="cursor: pointer;color: #036b64;margin: 1px 0 0 8px;" name="wancheng" @click="saveTel"></iconpark-icon>
+                    <iconpark-icon size="14" style="cursor: pointer;color: #0389EA;margin: 1px 0 0 8px;" name="wancheng" @click="saveTel"></iconpark-icon>
                 </template>
             </div> -->
             <a-divider class="report-line" />
@@ -124,11 +133,12 @@
         onBeforeUnmount,
         computed,
     } from 'vue';
-    import { useRouter } from 'vue-router';
+    import { useRouter, useRoute } from 'vue-router';
     import { message } from 'ant-design-vue';
     import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/light/threeStep';
     import { selectProjectInfoById } from '@/api/modules/light/firstStep';
     const router = useRouter();
+    const route = useRoute();
     const percentage = ref(0);
     const projectStatusIsError = ref(false);
     const projectStatusIsErrorReason = ref('');
@@ -147,7 +157,7 @@
         return {
             width: barWidth.value + '%',
             height: '26px',
-            background: 'linear-gradient(90deg, #3FAFA8 0%, #049087 100%)',
+            background: 'linear-gradient(90deg, #0389EA 0%, #11C2E3 100%)',
         };
     });
     const errorBarStyle = {
@@ -169,7 +179,10 @@
         gtag('event', 'view_project_list', {
             user_info_id: sessionStorage.getItem('userId'),
         });
-        router.push({ path: '/light/project' });
+        if (route.query.projectType == 1) {
+            // 风电类
+            router.push({ path: '/platform/windProject' });
+        }
     };
     // 手机号规则校验
     const verifyPhone = () => {
@@ -269,6 +282,13 @@
             user_info_id: sessionStorage.getItem('userId'),
             project_info_id: sessionStorage.getItem('projectID'),
         });
+        if (route.query.projectStatus) {
+            projectStatus.value = route.query.projectStatus * 1;
+            if (projectStatus.value == 5) {
+                percentage.value = 100;
+            }
+            projectStatusIsError.value = projectStatus.value == 4;
+        }
     });
     onBeforeUnmount(() => {
         // sessionStorage.removeItem('projectID');
@@ -280,6 +300,7 @@ $primary-color: var(--theme);
     overflow: auto;
     background-color: #fff;
     height: calc(100vh - 50px);
+    margin-left: 12px;
 }
     .report-result {
         width: 429px;

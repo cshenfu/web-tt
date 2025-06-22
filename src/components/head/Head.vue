@@ -9,7 +9,7 @@
             />
             <div>
                 <div class="platform-template">
-                    <a-popover v-model:visible="isShowPlatform" trigger="click" placement="bottomLeft">
+                    <a-popover v-model:open="isShowPlatform" trigger="click" placement="bottomLeft">
                         <template #content>
                             <div class="platform-template-content" @click.stop="null">
                                 <ul>
@@ -29,7 +29,6 @@
                                         >
                                                 <div
                                                     class="light-head platform-head"
-                                                    v-if="isDevelopment"
                                                 >
                                                     <img src="@/assets/img/head/light.png" alt="" />
                                                 </div>
@@ -49,11 +48,11 @@
                             </div>
                         </template>
                         <img class="platform-template-image" :src="weatherPlatformIcon" alt="" />
-                        <iconpark-icon
+                        <!-- <iconpark-icon
                             :class="isShowPlatform ? 'platform-template-iconpark-active' : ''"
                             name="xiasanjiao"
                             :size="8"
-                        ></iconpark-icon>
+                        ></iconpark-icon> -->
                     </a-popover>
                 </div>
             </div>
@@ -154,7 +153,9 @@
     import { logout } from '@/api/modules/login';
     import windPlatformIcon from '@/assets/img/head/wind.png';
     import lightPlatformIcon from '@/assets/img/head/light.png';
-    import weatherPlatformIcon from '@/assets/img/head/weather.png'
+    // import weatherPlatformIcon from '@/assets/img/head/weather.png'
+    import weatherPlatformIcon from '@/assets/img/head/tiantong.png'
+    import { TJPlatform } from '@/assets/js/static';
     const publicDataStore = usePublicDataStore();
     const router = useRouter();
     const activeIndex = ref(-1);
@@ -165,8 +166,8 @@
     const isDevelopment = ref(true);
     const currentPlatformIcon = ref(null);
     const platFormPath = {
-        wind: 'http://172.16.13.55:3200' + '/wh/login?origin=weather',
-        light:  'http://172.16.13.55:3200' + '/wh/login?origin=weather',
+        wind: TJPlatform['wind'][process.env.NODE_ENV] + '?origin=weather&to=wind',
+        light: TJPlatform['light'][process.env.NODE_ENV] + '?origin=weather&to=light',
     }
     const goJump = (menu, index) => {
         // if (menu['route'] == '/project') {
@@ -178,9 +179,12 @@
         if (!menu.meta?.disabled) {
             activeIndex.value = menu.meta.activeKey;
             publicDataStore.headActiveKey = menu.meta.activeKey;
+            // router.push({
+            //     path: menu.children ? menu.children[0].path : menu.path,
+            // });
             router.push({
-                path: menu.children ? menu.children[0].path : menu.path,
-            });
+                path: '/platform/home'
+            })
         }
     };
     let targetWindow = null;

@@ -54,7 +54,7 @@
                         <template #content>
                             <p class="error-reason">{{ record.reason }}</p>
                         </template>
-                        <iconpark-icon name="bangzhu" style="color: #036b64;"></iconpark-icon>
+                        <iconpark-icon name="bangzhu" style="color: #0389EA;"></iconpark-icon>
                     </a-popover>
                 </div>
                 <!-- 审核计算已完成 -->

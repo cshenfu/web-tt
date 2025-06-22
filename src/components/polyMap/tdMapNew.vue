@@ -344,8 +344,10 @@
                     setWinInfo(target, marker);
                 }
             });
-
+            console.log('没进来')
             map.addOverLay(marker);
+            zoom.value = 10.5;
+            map.centerAndZoom(new T.LngLat(fanData[i].longitude, fanData[i].latitude), zoom.value);
         }
     };
 

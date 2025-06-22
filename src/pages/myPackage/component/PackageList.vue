@@ -5,7 +5,7 @@
         :tableData="dataList"
         :tableColumn="tableColumn"
         :page="page"
-        :height="windowHeight - 570"
+        :height="windowHeight - 590"
         @changePage="changePage"
     >
         <template #payWay="record">
@@ -16,7 +16,7 @@
         </template>
         <template #payNum="record">
             {{ record.payNum }} 
-            <a-tag color="#87d068" style="margin-left: 8px;" v-if="record.isPresent == 1">赠送</a-tag>
+            <a-tag color="#0389EA" style="margin-left: 8px;" v-if="record.isPresent == 1">赠送</a-tag>
         </template>
         <template #remark="record">
             <a-popover overlay-class-name="name-popover-self">

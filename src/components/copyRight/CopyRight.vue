@@ -35,7 +35,7 @@
             &.special {
                 cursor: pointer;
                 &:hover {
-                    color: #036b64;
+                    color: #0389EA;
                     font-weight: bold;
                 }
             }

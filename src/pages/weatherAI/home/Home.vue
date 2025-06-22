@@ -8,6 +8,7 @@
                 @updateCesiumMapScale="getCesiumMapScale"
                 :roadKey="roadKey"
                 :resourceMapKey="resourceMapKey"
+                :terrainMapKey="terrainMapKey"
             >
                 <div class="weather-map-tools">
                     <div class="weather-map-search">
@@ -56,7 +57,7 @@
                             </span>
                         </span>
                         <span class="search-handle" @click="searchFlyTo">
-                            <iconpark-icon size="18" name="feiji"></iconpark-icon>
+                            <iconpark-icon size="18" color="#a8adbe" name="feiji"></iconpark-icon>
                         </span>
                     </div>
                     <!-- 文件操作模块 -->
@@ -110,8 +111,12 @@
                         </div>
                         <div class="result-box-download">
                             <span>数据下载</span>
-                            <i>ERA5数据</i>
-                            <i>气象精灵数据</i>
+                            <i @click="downloadFileData(PACKAGE_TYPE_TT['ERA5Download'])"
+                                >ERA5数据</i
+                            >
+                            <i @click="downloadFileData(PACKAGE_TYPE_TT['weatherDownload'])"
+                                >气象精灵数据</i
+                            >
                         </div>
                         <div class="result-box-detail">
                             <ul>
@@ -143,27 +148,10 @@
                             <i>{{ item.name }}</i>
                         </span> -->
 
-                        <!-- {
-                            iconName: 'ziyuantupumoren',
-                            iconNameActive: 'ziyuantupuxuanzhong',
-                            name: '资源图谱',
-                        },
-                        {
-                            iconName: 'weixingmoren',
-                            iconNameActive: 'weixingxuanzhong',
-                            name: '卫星',
-                        },
-                        {
-                            iconName: 'luwangmoren',
-                            iconNameActive: 'luwangxuanzhong',
-                            name: '路网',
-                        },
-                        {
-                            iconName: '3Dmoren',
-                            iconNameActive: '3Dxuanzhong',
-                            name: '3D地形',
-                        }, -->
-                        <span @click="resourceMapKey = !resourceMapKey" :class="resourceMapKey ? 'active' : ''">
+                        <span
+                            @click="resourceMapKey = !resourceMapKey"
+                            :class="resourceMapKey ? 'active' : ''"
+                        >
                             <iconpark-icon
                                 size="14"
                                 :name="resourceMapKey ? 'ziyuantupuxuanzhong' : 'ziyuantupumoren'"
@@ -177,6 +165,16 @@
                             ></iconpark-icon>
                             <i>路网</i>
                         </span>
+                        <span
+                            @click="terrainMapKey = !terrainMapKey"
+                            :class="terrainMapKey ? 'active' : ''"
+                        >
+                            <iconpark-icon
+                                size="14"
+                                :name="terrainMapKey ? '3Dxuanzhong' : '3Dmoren'"
+                            ></iconpark-icon>
+                            <i>3D地形</i>
+                        </span>
                         <!-- <button @click="drawLine">绘制路线测量距离</button> -->
                     </div>
                     <div class="weather-address-search" v-if="isShowAddressResult">
@@ -186,6 +184,7 @@
                                 :key="address.poiType"
                                 @click.stop="flyTo(address)"
                             >
+                                <img src="@/assets/img/address.png" alt="">
                                 <span>{{ address.name }}--{{ address.address }}</span>
                             </li>
                         </ul>
@@ -220,8 +219,7 @@
     import { onMounted, ref, h } from 'vue';
     import { useRouter } from 'vue-router';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
-    import projectPackage from '../../../components/projectPackage/projectPackage.vue';
-    import { PACKAGE_TYPE, tdKey } from '@/assets/js/static.js';
+    import { tdKeyList, PACKAGE_TYPE_TT } from '@/assets/js/static.js';
     import Upload from '@/components/steps/components/upload/Upload.vue';
     import usePublicDataStore from '@/pinia/modules/public';
     import echartsRadar from './echartsRadar.vue';
@@ -235,9 +233,11 @@
     import { isPolygonSelfIntersecting } from '@/utils/isPolygonSelfIntersecting'; // 验证封闭区域是否存在自相交
     import { useObsUpload } from '@/components/obsClient/obsUpload';
     import { message, Modal } from 'ant-design-vue';
+    import projectPackage from '@/components/projectPackage/projectPackage.vue';
     const roadKey = ref(false);
     const resourceMapKey = ref(false);
-    const value1 = ref(null); // 轮毂高度变量
+    const terrainMapKey = ref(false);
+    const value1 = ref(115); // 轮毂高度变量
     let fieldFanDataStore = usefieldFanDataStore();
     const cesiumMapShow = ref(false);
     const activeIndex = ref(0);
@@ -252,7 +252,7 @@
     const isShowAddressResult = ref(false);
     const addressResult = ref([]);
     const cesiumMapRef = ref(null);
-    const mapSearchValue = ref('');
+    const mapSearchValue = ref('112.15212,39.272034');
     const weatherResultKey = ref(false);
     // 文件上传常量start
     const weatherFileRef = ref(null);
@@ -290,32 +290,32 @@
         {
             name: '海拔高度（m）',
             code: 'value1',
-            value: 1757,
+            value: 1878,
         },
         {
             name: '平均风速（m/s）',
             code: 'value2',
-            value: '6.95±0.75',
+            value: '7.63',
         },
         {
             name: '空气密度（kg/m³）',
             code: 'value3',
-            value: 1.01,
+            value: 1.054,
         },
         {
             name: '平均风功率密度（W/m²）',
             code: 'value4',
-            value: 200.9,
+            value: 493,
         },
         {
             name: 'Weibull A（m/s）',
             code: 'value5',
-            value: 7.54,
+            value: 8.596,
         },
         {
             name: 'Weibull K',
             code: 'value6',
-            value: 2.345,
+            value: 1.883,
         },
     ]);
     const cesiumMapScale = ref('--km');
@@ -324,8 +324,8 @@
         console.log('经纬度', lng, lat);
         axios
             .get(
-                `http://api.tianditu.gov.cn/geocoder?postStr={'lon':${lng},'lat':${lat},'ver':1}&type=geocod&tk=` +
-                    tdKey,
+                `https://api.tianditu.gov.cn/geocoder?postStr={'lon':${lng},'lat':${lat},'ver':1}&type=geocod&tk=` +
+                    tdKeyList[Math.floor(Math.random() * tdKeyList.length)],
             )
             .then((res) => {
                 console.log(res);
@@ -522,14 +522,26 @@
         const result = await proFormatKMLFile(file);
         console.log(result);
     };
-    const selectMapMode = (index) => {
-        if (index == weatherHandleIndex.value) {
-            weatherHandleIndex.value = -1;
-            // 关闭路网和资源图谱图层
-        } else {
-            weatherHandleIndex.value = index;
+
+    // 下载数据（需要验证套餐）
+    const downloadFileData = async (itemType) => {
+        // 进入前验证用户服务是否失效，失效给出相应提示
+        const params = {
+            companyId: sessionStorage.getItem('userId'),
+            itemType: itemType,
+        };
+        const data = await checkPackageEffective(params, itemType);
+        if (data && data.code == 200) {
+            sessionStorage.setItem('isInitiate', data.data.isInitiate);
+            if (data.data.isInitiate) {
+                // 下载数据
+            } else {
+                if (data.data.notInitiateType) {
+                    messageType.value = data.data.notInitiateType;
+                    TipsDialogVisible.value = true;
+                }
+            }
         }
-        cesiumMapRef.value.changeMapMode(weatherHandleIndex.value);
     };
     function isLonLat(str) {
         const lonReg = /^-?((180(\.0{1,6})?)|((1[0-7]\d|[\d]{1,2})(\.\d{1,6})?))$/;
@@ -565,15 +577,19 @@
                     lng: lon,
                     lat: lat,
                 });
+                getDataFromClick({
+                    lng: lon,
+                    lat: lat,
+                });
             } else {
                 axios
                     .get(
-                        `http://api.tianditu.gov.cn/v2/search?postStr={"keyWord":"${mapSearchValue.value}","level":12,"mapBound":"-180,-90,180,90","queryType":7,"start":0,"count":10}&type=query&tk=` +
-                            '50fad109f108ebbbe0bb85893a272e6f',
+                        `https://api.tianditu.gov.cn/v2/search?postStr={"keyWord":"${mapSearchValue.value}","level":12,"mapBound":"-180,-90,180,90","queryType":7,"start":0,"count":15}&type=query&tk=` +
+                            '73d12bf9ba3a754d082c3187012ae118',
                     )
                     .then((res) => {
                         console.log(res);
-                        addressResult.value = res.data?.pois;
+                        addressResult.value = res.data?.pois || res.data?.lineData;
                         isShowAddressResult.value = true;
                     });
             }
@@ -620,10 +636,12 @@
         cesiumMapScale.value = value;
     };
 
+    // 视图定位到指定位置
+    const flyToPosition = (position) => {};
 
     const drawLine = () => {
         cesiumMapRef.value.drawLineMeasureGraphics('Polyline');
-    }
+    };
     onMounted(() => {
         // cesiumMapShow.value = true;
         if (sessionStorage.getItem('customerInfo')) {

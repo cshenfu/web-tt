@@ -239,7 +239,7 @@
     );
 </script>
 <style scoped lang="scss">
-    $primary-color: #036b64;
+    $primary-color: #0389EA;
     $font-color: #363b4d;
     $font-light-color: #7c8294;
     .customerService {
@@ -400,11 +400,11 @@
         }
         &:hover {
             img {
-                border-color: #036b64;
+                border-color: #0389EA;
                 box-sizing: border-box;
             }
             p {
-                color: #036b64;
+                color: #0389EA;
                 font-weight: 500;
             }
         }

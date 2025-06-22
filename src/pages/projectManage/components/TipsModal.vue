@@ -108,7 +108,7 @@ const  getContainer = ()=> {
             margin-left: 8px;
         }
         .success {
-            color: #036B64;
+            color: #0389EA;
         }
         .danger{
             color: #FC5F55;
@@ -144,7 +144,7 @@ const  getContainer = ()=> {
         cursor: pointer;
     }
     .footer-btn-success {
-        background: #036B64;
+        background: #0389EA;
         color: #fff;
     }
     .footer-btn-danger {

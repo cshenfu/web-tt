@@ -1,18 +1,26 @@
 <template>
     <div class="platform-banner">
-        <img src="@/assets/img/home/wind-bg.png" alt="" />
+        <img src="@/assets/img/home/weather-bg.png" alt="" />
+        <div class="platform-banner-content">
+            <img src="@/assets/img/head/tiantong.png" alt="" />
+            <p
+                >天同平台利用自研AI技术能力，为新能源工程前期及设计各个业务场景提供专业的工具，具有智能、简单、便捷、专业的特点，<br />主要包括风电设计工具套件、光伏设计工具套件、气象精灵平台。</p
+            >
+        </div>
     </div>
     <div class="platform-grid">
         <a-row justify="space-between" :gutter="24">
             <a-col :span="8">
                 <div class="gutter-box">
-                    <div class="gutter-box-header"> 风电设计工具套件 </div>
+                    <div class="gutter-box-header">
+                        <img src="@/assets/img/index/wind-tool-icon.png" alt="">
+                        风电设计工具套件 </div>
                     <a-row justify="space-between" :gutter="16">
                         <a-col :span="12" v-for="item in windTool">
                             <div
                                 class="gutter-box-item"
                                 :class="item.disabled ? 'gutter-box-item-disabled' : ''"
-                                @click="goJump(item.path)"
+                                @click="item.disabled ? null : goJump(item.path, item.itemType)"
                                 >{{ item.name }}</div
                             >
                         </a-col>
@@ -21,7 +29,7 @@
             </a-col>
             <a-col :span="8"
                 ><div class="gutter-box">
-                    <div class="gutter-box-header"> 光伏设计工具套件 </div>
+                    <div class="gutter-box-header"> <img src="@/assets/img/index/light-tool-icon.png" alt="">光伏设计工具套件 </div>
                     <a-row justify="space-between" :gutter="16">
                         <a-col :span="12" v-for="item in lightTool">
                             <div
@@ -35,25 +43,38 @@
             </a-col>
             <a-col :span="8">
                 <div class="gutter-box gutter-box-flex-column">
-                    <div class="gutter-box-header"> 气象精灵平台 </div>
+                    <div class="gutter-box-header"> <img src="@/assets/img/index/weather-tool-icon.png" alt="">气象精灵平台 </div>
                     <div class="gutter-box-desc">
                         气象精灵平台是一款面向风电场选址与资源评估场景打造的智能化气象数据服务工具，充分融合最新的AI模型能力与行业专业算法，为新能源项目提供精准、高效的风资源支撑。主要功能包括风资源图谱，提供气象精灵数据、ERA5中尺度数据下载服务。
                     </div>
-                    <button class="gutter-box-button" @click="goJump('/weatherAI')"> 去使用 </button>
+                    <button class="gutter-box-button" @click="goJump('/weatherAI')">
+                        去使用
+                    </button>
                 </div>
             </a-col>
         </a-row>
     </div>
+    <projectPackage
+        :TipsDialogVisible="TipsDialogVisible"
+        :messageType="messageType"
+        @changeShowKey="TipsDialogVisible = false"
+    ></projectPackage>
 </template>
 <script setup>
     import { ref, computed, watch, onMounted } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
+    import { PACKAGE_TYPE_TT } from '@/assets/js/static';
+    import { checkPackageEffective } from '@/api/modules/reportIndex.js';
+    import projectPackage from '@/components/projectPackage/projectPackage.vue';
     const route = useRoute();
     const router = useRouter();
+    const TipsDialogVisible = ref(false);
+    const messageType = ref(4);
     const windTool = ref([
         {
             name: 'AI测风塔分析',
             path: '/anemometer/home',
+            itemType: PACKAGE_TYPE_TT['anemometer'],
         },
         {
             name: 'AI发电量计算',
@@ -102,30 +123,86 @@
             disabled: true,
         },
     ]);
-    const goJump = (path) => {
-        path &&
-            router.push({
-                path: path,
-            });
+    const goJump = async (path, type) => {
+        // 用户行为日志--创建项目
+        gtag('event', 'create_project', {
+            user_info_id: sessionStorage.getItem('userId'),
+        });
+        if (type) {
+            // 进入前验证用户服务是否失效，失效给出相应提示
+            const params = {
+                companyId: sessionStorage.getItem('userId'),
+                itemType: type, // 字符串类型 1风电可研 2AI找风资源
+            };
+            const data = await checkPackageEffective(params, type);
+            if (data && data.code == 200) {
+                sessionStorage.setItem('isInitiate', data.data.isInitiate);
+                if (data.data.isInitiate) {
+                    path && router.push({ path: path });
+                } else {
+                    if (data.data.notInitiateType) {
+                        messageType.value = data.data.notInitiateType;
+                        TipsDialogVisible.value = true;
+                    }
+                }
+            }
+        } else {
+            path && router.push({ path: path });
+        }
+        
     };
 </script>
 <style scoped lang="scss">
     .platform-banner {
+        position: relative;
+        margin-left: 12px;
+        margin-top: 24px;
         img {
             width: 100%;
         }
+        .platform-banner-content {
+            position: absolute;
+            left: 64px;
+            right: 0;
+            bottom: 0;
+            top: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            color: #ffffff;
+            img {
+                height: 26px;
+                width: 114px;
+                margin-bottom: 16px;
+            }
+            p {
+                line-height: 26px;
+                font-size: 14px;
+            }
+        }
+    }
+    .platform-grid {
+        margin-left: 12px;
     }
     .gutter-box {
         background: linear-gradient(180deg, #d1ecff 0%, #f0f9ff 11%, #fefeff 100%);
         box-shadow: 0px 0px 6px 6px rgba(235, 235, 235, 0.1);
+        border-image: linear-gradient(180deg, rgba(203, 234, 255, 1), rgba(255, 255, 255, 1)) 1 1;
         border-radius: 4px;
         padding: 24px 28px 32px 28px;
-        height: 400px;
+        height: 420px;
         margin-top: 24px;
         .gutter-box-header {
             margin-bottom: 12px;
             font-size: 18px;
             font-weight: 600;
+            color: #363b4d;
+            display: flex;
+            align-items: center;
+            img{
+                height: 44px;
+                margin-right: 14px;
+            }
         }
         .gutter-box-item {
             background: #e7f2fa;
@@ -137,6 +214,7 @@
             margin-top: 22px;
             transition: all 0.1s;
             cursor: pointer;
+            font-weight: 500;
             &:hover {
                 background: linear-gradient(90deg, #2883ff 0%, #2bb7ff 100%);
                 color: #ffffff;
@@ -168,6 +246,7 @@
             margin-right: auto;
             cursor: pointer;
             color: #363b4d;
+            font-weight: 500;
             &:hover {
                 background: linear-gradient(90deg, #2883ff 0%, #2bb7ff 100%);
                 color: #ffffff;

@@ -1,5 +1,10 @@
 <template>
     <div class="cesium-map-template">
+        <!-- <div id="aaa" style="color: white;position: absolute;top: 200px;left: 40px;z-index: 9999;background:red">
+            <span v-for="item in layerManager.layers">{{ item.name }}</span>
+        </div>  -->
+        <div id="layerControls"></div>
+        
         <div id="cesiumContainer"></div>
         <slot></slot>
     </div>
@@ -7,6 +12,7 @@
 <script setup>
     import { onMounted, ref, watch } from 'vue';
     import pointIcon from '../../assets/img/mapIcon/pointIcon.png';
+    import { tdKeyList } from '../../assets/js/static';
     const emits = defineEmits(['getWeatherData', 'getCesiumMapScale']);
     const props = defineProps({
         roadKey: {
@@ -17,18 +23,22 @@
             type: Boolean,
             default: false,
         },
+        terrainMapKey: {
+            type: Boolean,
+            default: false,
+        },
     });
     Cesium.Ion.defaultAccessToken =
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJmZGUyMWFkMC0yMjNhLTRhOGItYTkzZi1lNDczYTViZWMwNGIiLCJpZCI6MjM3Mjg3LCJpYXQiOjE3MjQ3NTEyMjh9.69ON-sVcu0zuQGUVjUAeZWKZ5zsaqCc1oBGW3Q-M08Q';
     let viewer;
     let dataSource;
-    let token = '73d12bf9ba3a754d082c3187012ae118';
+    let token = tdKeyList[Math.floor(Math.random() * tdKeyList.length)];
     // 服务域名
     let tdtUrl = 'https://t{s}.tianditu.gov.cn/';
     // 服务负载子域
     let subdomains = ['0', '1', '2', '3', '4', '5', '6', '7'];
     const lngLatPoint = ref();
-    let roadKey, resourceMapKey, roadProvide, resourceProvide;
+    let roadKey, resourceMapKey, roadProvide, terrainMap, resourceProvide, terrainMapKey;
 
     const tempEntities = ref([]);
     const floatingPoint = ref();
@@ -53,6 +63,8 @@
             navigationInstructionsInitiallyVisible: false,
             showRenderLoopErrors: false,
             shadows: false,
+            maximumZoomDistance: 10000,
+            minimumZoomDistance: 5000,
         });
 
         // 抗锯齿
@@ -64,8 +76,6 @@
         viewer.scene.screenSpaceCameraController.constrainedPitch = Cesium.Math.toRadians(-20);
         viewer.scene.screenSpaceCameraController.autoResetHeadingPitch = false;
         viewer.scene.screenSpaceCameraController.inertiaZoom = 0.5;
-        viewer.scene.screenSpaceCameraController.minimumZoomDistance = 100;
-        viewer.scene.screenSpaceCameraController.maximumZoomDistance = 20000000;
         viewer.scene.screenSpaceCameraController.zoomEventTypes = [
             Cesium.CameraEventType.RIGHT_DRAG,
             Cesium.CameraEventType.WHEEL,
@@ -96,33 +106,148 @@
 
         new Cesium.Credit(false);
 
+        // start
+        const points = ref([]);
+        // 安全飞行参数配置
+        const FLY_OPTIONS = {
+            MIN_HEIGHT: 500, // 最低观察高度（米）
+            PITCH_ANGLE: -90, // 俯视角（度）
+            DURATION: 2.5, // 飞行时间（秒）
+        };
+        // 获取安全坐标（核心）
+        const getSafePosition = async (screenPos) => {
+            try {
+                // 步骤1：获取精确地形坐标
+                const terrainPos = await getTerrainPosition(screenPos);
+                if (!terrainPos) return null;
+
+                // 步骤2：转换为笛卡尔坐标
+                const cartesian = Cesium.Cartesian3.fromRadians(
+                    terrainPos.longitude,
+                    terrainPos.latitude,
+                    terrainPos.height,
+                );
+
+                // 步骤3：计算安全高度
+                const surfaceNormal = viewer.scene.globe.ellipsoid.geodeticSurfaceNormal(cartesian);
+                const elevatedPos = Cesium.Cartesian3.add(
+                    cartesian,
+                    Cesium.Cartesian3.multiplyByScalar(
+                        surfaceNormal,
+                        // FLY_OPTIONS.MIN_HEIGHT,
+                        terrainPos.height,
+                        new Cesium.Cartesian3(),
+                    ),
+                    new Cesium.Cartesian3(),
+                );
+
+                return elevatedPos;
+            } catch (error) {
+                console.error('坐标获取失败:', error);
+                return null;
+            }
+        };
+
+        // 地形坐标获取
+        const getTerrainPosition = async (screenPos) => {
+            const ray = viewer.camera.getPickRay(screenPos);
+            const position = viewer.scene.globe.pick(ray, viewer.scene);
+            if (!position) return null;
+
+            const cartographic = Cesium.Cartographic.fromCartesian(position);
+            const [sample] = await Cesium.sampleTerrainMostDetailed(viewer.terrainProvider, [
+                cartographic,
+            ]);
+            return {
+                longitude: sample.longitude,
+                latitude: sample.latitude,
+                height: sample.height + 1, // 防止z-fighting
+            };
+        };
+
+        // 安全飞行控制
+        const flyToSafe = async (targetPos) => {
+            const currentHeight = viewer.camera.positionCartographic.height;
+            const targetHeight = Cesium.Cartographic.fromCartesian(targetPos).height;
+
+            // 动态调整飞行高度曲线
+            console.log(
+                '安全高度数据：',
+                currentHeight,
+                targetHeight + FLY_OPTIONS.MIN_HEIGHT,
+                FLY_OPTIONS.MIN_HEIGHT,
+            );
+            const altitude = Math.max(
+                currentHeight > 10000 ? 10000 : currentHeight,
+                targetHeight + FLY_OPTIONS.MIN_HEIGHT,
+                FLY_OPTIONS.MIN_HEIGHT,
+            );
+
+            viewer.camera.flyTo({
+                destination: Cesium.Cartesian3.fromRadians(
+                    Cesium.Cartographic.fromCartesian(targetPos).longitude,
+                    Cesium.Cartographic.fromCartesian(targetPos).latitude,
+                    altitude,
+                ),
+                orientation: {
+                    heading: viewer.camera.heading,
+                    // pitch: Cesium.Math.toRadians(FLY_OPTIONS.PITCH_ANGLE),
+                    roll: 0,
+                },
+                easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
+                flyOverLongitudeWeight: 0.5, // 路径曲率控制
+                maximumHeight: altitude * 1.5, // 防止穿山
+                duration: FLY_OPTIONS.DURATION,
+            });
+        };
+        // 添加地面点
+        const addSurfacePoint = (position) => {
+            var cartographic = Cesium.Cartographic.fromCartesian(position);
+            var longitude = Cesium.Math.toDegrees(cartographic.longitude);
+            var latitude = Cesium.Math.toDegrees(cartographic.latitude);
+            var height = cartographic.height;
+            viewer.entities.values.forEach((entity) => {
+                if (entity.billboard) {
+                    viewer.entities.remove(entity);
+                }
+            });
+            viewer.entities.add({
+                name: 'centerPointData',
+                position: Cesium.Cartesian3.fromDegrees(longitude, latitude, height),
+                billboard: {
+                    image: pointIcon,
+                    scale: 0.5,
+                    heightReference: Cesium.HeightReference.CLAMP_TO_GROUND,
+                    horizontalOrigin: Cesium.HorizontalOrigin.CENTER,
+                    verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+                    disableDepthTestDistance: Number.POSITIVE_INFINITY,
+                    // scaleByDistance: new Cesium.NearFarScalar(1.5e2, 2.0, 1.5e7, 0.5)
+                },
+                // distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 2000),
+            });
+        };
+
+        // end
+
         // 地图点击事件
         let handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
-        handler.setInputAction(function (event) {
+        handler.setInputAction(async function (event) {
             if (isDraw.value) {
                 return false;
             }
-            var scene = viewer.scene;
-            var pickRay = scene.camera.getPickRay(event.position); // event.position 是鼠标点击的屏幕位置
-            var pickedPosition = scene.globe.pick(pickRay, scene);
-            if (Cesium.defined(pickedPosition)) {
-                var cartographic = Cesium.Cartographic.fromCartesian(pickedPosition);
-                var longitude = Cesium.Math.toDegrees(cartographic.longitude);
-                var latitude = Cesium.Math.toDegrees(cartographic.latitude);
-                var height = cartographic.height;
-                console.log(
-                    'Longitude: ' + longitude + ', Latitude: ' + latitude + ', Height: ' + height,
-                );
-                flyToCenter({
-                    x: longitude,
-                    y: latitude,
-                    z: height,
-                });
-                emits('toPostLngLat', {
-                    lng: longitude,
-                    lat: latitude,
-                });
+
+            const position = await getSafePosition(event.position);
+            if (position) {
+                await flyToSafe(position);
+                addSurfacePoint(position);
             }
+            var cartographic = Cesium.Cartographic.fromCartesian(position);
+            var longitude = Cesium.Math.toDegrees(cartographic.longitude);
+            var latitude = Cesium.Math.toDegrees(cartographic.latitude);
+            emits('toPostLngLat', {
+                lng: longitude,
+                lat: latitude,
+            });
         }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 
         // 获取地图缩放比例
@@ -150,7 +275,7 @@
 
         // 地图比例尺绘制事件
         viewer.camera.changed.addEventListener((event) => {
-            console.log('变化', event);
+            // console.log('变化', event);
             const result = calculateScale() ? calculateScale() : '--km';
             if (result < 1000) {
                 emits('updateCesiumMapScale', calculateScale().toFixed(2) + 'm');
@@ -160,7 +285,7 @@
                     calculateScale() ? (calculateScale() / 1000).toFixed(2) + 'km' : '--km',
                 );
             }
-            console.log(result, lngLatPoint.value);
+            // console.log(result, lngLatPoint.value);
             if (result && result < 20000 && lngLatPoint.value) {
                 roadGeoJsonLoad(getCurrentExtent());
             }
@@ -168,17 +293,62 @@
     };
     const addWMSImagery = () => {
         // http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=application/openlayers
-        const provide = new Cesium.WebMapServiceImageryProvider({
-            url: 'http://localhost:8080/geoserver/weather/wms',
-            layers: 'weather:weather_43S_20230101-20240101',
-            // proxy: new Cesium.DefaultProxy('/proxy/'),
-            parameters: {
-                format: 'jpeg/png',
-                transparent: true,
-                service: 'WMS',
-            },
-        });
+        // const provide = new Cesium.WebMapServiceImageryProvider({
+        //     url: 'http://localhost:8080/geoserver/weather/wms',
+        //     layers: 'weather:weather_43S_20230101-20240101',
+        //     // proxy: new Cesium.DefaultProxy('/proxy/'),
+        //     parameters: {
+        //         format: 'jpeg/png',
+        //         transparent: true,
+        //         service: 'WMS',
+        //     },
+        // });
 
+        // resourceProvide = new Cesium.WebMapServiceImageryProvider({
+        //     url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_451/wind',
+        //     layers: 'raster',
+        //     parameters: {
+        //         format: 'image/png',
+        //         transparent: true,
+        //         service: 'WMS',
+        //         srs: 'EPSG:4326',
+        //     },
+        // });
+        // roadProvide = new Cesium.WebMapServiceImageryProvider({
+        //     url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_221/layer_src_line_wms?service=WMS',
+        //     layers: 'line',
+        //     request: 'GetMap',
+        //     parameters: {
+        //         format: 'image/png',
+        //         transparent: true,
+        //         service: 'WMS',
+        //         params: '全国道路',
+        //     },
+        // });
+        // terrainMap = new Cesium.UrlTemplateImageryProvider({
+        //     url:
+        //         'http://t0.tianditu.gov.cn/ter_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ter&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' +
+        //         token,
+        //     credit: 'Tianditu2',
+        // });
+
+        // let imageURL1 =
+        //     'http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=application/openlayers#toggle';
+        // const tdtImageryProvider = new Cesium.UrlTemplateImageryProvider({
+        //     url: imageURL1,
+        //     credit: 'Tianditu',
+        // });
+
+        // resourceMapKey = viewer.imageryLayers.addImageryProvider(resourceProvide, 3);
+        // roadKey = viewer.imageryLayers.addImageryProvider(roadProvide, 7);
+        // terrainMapKey = viewer.imageryLayers.addImageryProvider(terrainMap, 11);
+        // roadKey.show = false;
+        // resourceMapKey.show = false;
+        // terrainMapKey.show = false;
+        // viewer.imageryLayers.addImageryProvider(provide);
+    };
+
+    const addImageryNew = () => {
         resourceProvide = new Cesium.WebMapServiceImageryProvider({
             url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_451/wind',
             layers: 'raster',
@@ -200,19 +370,100 @@
                 params: '全国道路',
             },
         });
-        let imageURL1 =
-            'http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=application/openlayers#toggle'
-            const tdtImageryProvider = new Cesium.UrlTemplateImageryProvider({
-                url: imageURL1,
-                credit: 'Tianditu',
-            });
-
-        resourceMapKey = viewer.imageryLayers.addImageryProvider(resourceProvide, 3);
-        roadKey = viewer.imageryLayers.addImageryProvider(roadProvide, 7);
-        roadKey.show = false;
-        resourceMapKey.show = false;
-        viewer.imageryLayers.addImageryProvider(provide);
+        terrainMap = new Cesium.UrlTemplateImageryProvider({
+            url:
+                'http://t7.tianditu.gov.cn/ter_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ter&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' +
+                token,
+            credit: 'Tianditu2',
+        });
+        layerManager.addLayer(terrainMap, '地形图', 'ziyuantupuxuanzhong', 'ziyuantupumoren' );
+        layerManager.addLayer(resourceProvide, '资源图谱', 'ziyuantupuxuanzhong', 'ziyuantupumoren');
+        layerManager.addLayer(roadProvide, '路网', 'ziyuantupuxuanzhong', 'ziyuantupumoren');
     };
+    // 图层管理器
+    const layerManager = {
+        layers: [],
+        // 添加图层
+        addLayer: function (provider, name, iconName, iconNameActive) {
+            const layer = viewer.imageryLayers.addImageryProvider(provider);
+            layer.show = false;
+            this.layers.push({
+                layer: layer,
+                name: name,
+            });
+            // 创建控制UI
+            // this.createLayerControl(layer, name, iconName, iconNameActive);
+            // 监听显示状态变化
+            this.setupLayerListener(layer);
+            return layer;
+        },
+        // 手动控制图层显示隐藏
+        controlLayerShowOrHidden: function (name, value) {
+            const index = this.layers.findIndex((item) => item.name === name);
+            if (index !== -1) {
+                this.layers[index].layer.show = value;
+            }
+        },
+        // 创建图层控制UI
+        // createLayerControl: function (layer, name, iconName, iconNameActive) {
+        //     const container = document.getElementById('layerControls');
+        //     const control = document.createElement('div');
+        //     control.className = 'layer-control';
+        //     control.innerHTML = `
+        //             <label class="layer-control-label">
+        //                 <iconpark-icon
+        //                         size="14"
+        //                         name="${iconName}"
+        //                     ></iconpark-icon>
+        //                     <iconpark-icon size="14" name="${iconNameActive}"></iconpark-icon>
+        //                 <input type="checkbox" checked>
+        //                 ${name}
+        //             </label>
+        //         `;
+        //     const checkbox = control.querySelector('input');
+
+        //     // 双向绑定
+        //     checkbox.checked = layer.show;
+        //     checkbox.addEventListener('change', function () {
+        //         layer.show = this.checked;
+        //     });
+
+        //     container.appendChild(control);
+        // },
+
+        // 设置图层监听器
+        setupLayerListener: function (layer) {
+            // 使用defineProperty来监听show属性变化
+            let currentShow = layer.show;
+            Object.defineProperty(layer, 'show', {
+                get: function () {
+                    return currentShow;
+                },
+                set: function (value) {
+                    if (currentShow !== value) {
+                        currentShow = value;
+                        if (value) {
+                            // 当图层显示时，将其移动到最上层
+                            viewer.imageryLayers.raiseToTop(layer);
+                        }
+                    }
+                },
+            });
+        },
+
+        // 确保所有可见图层按最后激活顺序排列
+        raiseVisibleLayers: function () {
+            const visibleLayers = this.layers
+                .filter((item) => item.layer.show)
+                .map((item) => item.layer);
+
+            // 按激活顺序排序（后激活的在上层）
+            visibleLayers.forEach((layer) => {
+                viewer.imageryLayers.raiseToTop(layer);
+            });
+        },
+    };
+
     const addImagery = () => {
         //天地图影像
 
@@ -267,17 +518,25 @@
         viewer.terrainProvider = provider;
 
         // 将三维球定位到中国
-        viewer.camera.flyTo({
-            destination: Cesium.Cartesian3.fromDegrees(103.84, 31.15, 17850000),
-            orientation: {
-                heading: Cesium.Math.toRadians(348.4202942851978),
-                pitch: Cesium.Math.toRadians(-89.74026687972041),
-                roll: Cesium.Math.toRadians(0),
-            },
-            complete: function callback() {
-                // 定位完成之后的回调函数
-            },
-        });
+        // viewer.camera.flyTo({
+        //     destination: Cesium.Cartesian3.fromDegrees(103.84, 31.15, 17850000),
+        //     orientation: {
+        //         heading: Cesium.Math.toRadians(348.4202942851978),
+        //         pitch: Cesium.Math.toRadians(-89.74026687972041),
+        //         roll: Cesium.Math.toRadians(-90),
+        //     },
+        //     complete: function callback() {
+        //         // 定位完成之后的回调函数
+        //     },
+        // });
+        // viewer.camera.setView({
+        //     destination: new Cesium.Cartesian3.fromDegrees(103.84, 31.15, 17850000),
+        //     orientation: {
+        //         heading: Cesium.Math.toRadians(0),
+        //         pitch: Cesium.Math.toRadians(-90),
+        //         roll: 0,
+        //     },
+        // });
 
         // 叠加三维地名服务
         var wtfs = new Cesium.GeoWTFS({
@@ -364,7 +623,9 @@
             { x: 0, y: 0, level: 2, boundBox: { minX: -180, minY: 45, maxX: -135, maxY: 90 } },
         ]);
 
-        addWMSImagery();
+        // addWMSImagery();
+
+        addImageryNew();
     };
     const addPolygonData = (polygonData) => {
         console.log(polygonData, 'polygonData');
@@ -464,7 +725,8 @@
                     viewer.entities.remove(entity);
                 }
             });
-            // console.log(centerPoint);
+            console.log(centerPoint);
+            console.log(point);
             viewer.entities.add({
                 name: 'centerPointData',
                 position: Cesium.Cartesian3.fromDegrees(point.x, point.y, point.z),
@@ -479,10 +741,25 @@
                 },
                 // distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 2000),
             });
+            // （临时调整）
+            const heading = viewer.camera.heading;
+            const pitch = viewer.camera.pitch;
+            console.log(heading, 'heading的值');
+            viewer.camera.flyTo({
+                easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
+                duration: 1.5,
+                destination: new Cesium.Cartesian3(centerPoint.x, centerPoint.y, centerPoint.z),
+                orientation: {
+                    heading: heading,
+                    pitch: pitch,
+                    roll: 0,
+                },
+                minimumHeight: 5000,
+            });
             // viewer.camera.setView({
-            //     destination: new Cesium.Cartesian3.fromDegrees(point.x, point.y, 20000),
+            //     destination: new Cesium.Cartesian3.fromDegrees(point.x, point.y, point.z + 10000),
             //     orientation: {
-            //         heading: Cesium.Math.toRadians(0),
+            //         heading: heading,
             //         pitch: Cesium.Math.toRadians(-90),
             //         roll: 0,
             //     },
@@ -504,7 +781,7 @@
         // viewer.camera.flyTo({
         //     easingFunction: Cesium.EasingFunction.QUADRATIC_IN_OUT,
         //     duration: 1,
-        //     destination: new Cesium.Cartesian3(centerPoint.x, centerPoint.y, 1000),
+        //     destination: new Cesium.Cartesian3(centerPoint.x, centerPoint.y, centerPoint.z + 1500),
         //     orientation: {
         //         heading: Cesium.Math.toRadians(0),
         //         pitch: Cesium.Math.toRadians(-90),
@@ -562,7 +839,7 @@
 
         // 获取高度
         extent.height = Math.ceil(viewer.camera.positionCartographic.height);
-        console.log(extent);
+        // console.log(extent);
         // return extent;
         return extent.ymin + ',' + extent.xmin + ',' + extent.ymax + ',' + extent.xmax;
     };
@@ -734,7 +1011,7 @@
         });
     };
     const drawPolyline = (positions) => {
-        clearAllDrawn()
+        clearAllDrawn();
         if (positions.length < 1) return;
         return viewer.entities.add({
             name: '线几何对象',
@@ -944,11 +1221,16 @@
     };
 
     watch(
-        () => [props.resourceMapKey, props.roadKey],
+        () => [props.resourceMapKey, props.roadKey, props.terrainMapKey],
         () => {
-            resourceMapKey && (resourceMapKey.show = props.resourceMapKey);
-            roadKey && (roadKey.show = props.roadKey);
-            console.log(viewer.imageryLayers, roadProvide);
+            // resourceMapKey && (resourceMapKey.show = props.resourceMapKey);
+            // roadKey && (roadKey.show = props.roadKey);
+            // terrainMapKey && (terrainMapKey.show = props.terrainMapKey);
+
+            layerManager.controlLayerShowOrHidden('地形图', props.terrainMapKey);
+            layerManager.controlLayerShowOrHidden('资源图谱', props.resourceMapKey);
+            layerManager.controlLayerShowOrHidden('路网', props.roadKey);
+            
             // if (props.roadKey) {
             //     roadKey.show = true;
             //     viewer.imageryLayers.raiseToTop(roadKey);
@@ -1005,5 +1287,31 @@
 <style>
     .cesium-widget {
         height: calc(100vh - 40px);
+    }
+    #layerControls {
+        position: absolute;
+        z-index: 999;
+        top: 100px;
+        right: 34px;
+        box-shadow: 0px 0px 6px 0px rgba(0, 0, 0, 0.16);
+        border-radius: 2px;
+        border: 1px solid #d9d9d9;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        pointer-events: all;
+        font-size: 12px;
+    }
+    .layer-control {
+        padding: 8px;
+    }
+    .layer-control-label{
+        display: flex;
+        align-items: center;
+    }
+    input[type="checkbox"] {
+    }
+    .layer-control-label input[type="checkbox"]:checked + * {
+        color: blue;
     }
 </style>

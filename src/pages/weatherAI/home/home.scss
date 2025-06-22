@@ -1,3 +1,4 @@
+$primary-color: var(--theme);
 .weather-map-template{
     height: calc(100vh - 66px);
     margin: 16px 0 0 16px;
@@ -245,12 +246,22 @@
         border-radius: 8px;
         border: 1px solid #D1D5E0;
         margin-top: 8px;
-        padding: 24px;
+        padding: 14px 16px;
         pointer-events: all;
         li{
             padding: 8px;
             margin: 4px 0;
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            img {
+                height: 14px;
+                margin-right: 8px;
+                margin-top: -2px;
+            }
+            &:hover{
+                color: $primary-color;
+            }
         }
     }
     .weather-map-info{
