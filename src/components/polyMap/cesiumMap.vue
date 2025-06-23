@@ -4,7 +4,7 @@
             <span v-for="item in layerManager.layers">{{ item.name }}</span>
         </div>  -->
         <div id="layerControls"></div>
-        
+
         <div id="cesiumContainer"></div>
         <slot></slot>
     </div>
@@ -66,6 +66,7 @@
             maximumZoomDistance: 10000,
             minimumZoomDistance: 5000,
         });
+        // viewer.scene.mode = Cesium.SceneMode.SCENE2D;
 
         // 抗锯齿
         viewer.scene.fxaa = true;
@@ -303,7 +304,6 @@
         //         service: 'WMS',
         //     },
         // });
-
         // resourceProvide = new Cesium.WebMapServiceImageryProvider({
         //     url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_451/wind',
         //     layers: 'raster',
@@ -331,14 +331,12 @@
         //         token,
         //     credit: 'Tianditu2',
         // });
-
         // let imageURL1 =
         //     'http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=application/openlayers#toggle';
         // const tdtImageryProvider = new Cesium.UrlTemplateImageryProvider({
         //     url: imageURL1,
         //     credit: 'Tianditu',
         // });
-
         // resourceMapKey = viewer.imageryLayers.addImageryProvider(resourceProvide, 3);
         // roadKey = viewer.imageryLayers.addImageryProvider(roadProvide, 7);
         // terrainMapKey = viewer.imageryLayers.addImageryProvider(terrainMap, 11);
@@ -359,12 +357,23 @@
                 srs: 'EPSG:4326',
             },
         });
+        // 加载矢量切片数据
+        // const geoserverRasterProvider = new Cesium.WebMapTileServiceImageryProvider({
+        //     url: 'http://124.70.98.207:8080/geoserver/gis/gwc/service/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=gis:geo_center_points&STYLE=&TILEMATRIXSET=EPSG:4326&FORMAT=image/png&TILEMATRIX=EPSG:4326:{TileMatrix}&TILEROW={TileRow}&TILECOL={TileCol}',
+        //     layer: 'gis:geo_center_points',
+        //     style: '',
+        //     format: 'image/png',
+        //     tileMatrixSetID: 'EPSG:4326',
+        //     tilingScheme: new Cesium.GeographicTilingScheme(), // 4326必须用GeographicTilingScheme
+        //     maximumLevel: 18,
+        // });
+
         roadProvide = new Cesium.WebMapServiceImageryProvider({
             url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_221/layer_src_line_wms?service=WMS',
             layers: 'line',
             request: 'GetMap',
             parameters: {
-                format: 'image/png',
+                format: 'image/jpeg',
                 transparent: true,
                 service: 'WMS',
                 params: '全国道路',
@@ -376,8 +385,14 @@
                 token,
             credit: 'Tianditu2',
         });
-        layerManager.addLayer(terrainMap, '地形图', 'ziyuantupuxuanzhong', 'ziyuantupumoren' );
-        layerManager.addLayer(resourceProvide, '资源图谱', 'ziyuantupuxuanzhong', 'ziyuantupumoren');
+        // viewer.imageryLayers.addImageryProvider(geoserverRasterProvider, 11);
+        layerManager.addLayer(terrainMap, '地形图', 'ziyuantupuxuanzhong', 'ziyuantupumoren');
+        layerManager.addLayer(
+            resourceProvide,
+            '资源图谱',
+            'ziyuantupuxuanzhong',
+            'ziyuantupumoren',
+        );
         layerManager.addLayer(roadProvide, '路网', 'ziyuantupuxuanzhong', 'ziyuantupumoren');
     };
     // 图层管理器
@@ -1230,7 +1245,8 @@
             layerManager.controlLayerShowOrHidden('地形图', props.terrainMapKey);
             layerManager.controlLayerShowOrHidden('资源图谱', props.resourceMapKey);
             layerManager.controlLayerShowOrHidden('路网', props.roadKey);
-            
+            layerManager.controlLayerShowOrHidden('aaa', true);
+
             // if (props.roadKey) {
             //     roadKey.show = true;
             //     viewer.imageryLayers.raiseToTop(roadKey);
@@ -1305,13 +1321,13 @@
     .layer-control {
         padding: 8px;
     }
-    .layer-control-label{
+    .layer-control-label {
         display: flex;
         align-items: center;
     }
-    input[type="checkbox"] {
+    input[type='checkbox'] {
     }
-    .layer-control-label input[type="checkbox"]:checked + * {
+    .layer-control-label input[type='checkbox']:checked + * {
         color: blue;
     }
 </style>
