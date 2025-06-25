@@ -55,7 +55,7 @@
     $primary-light-color: var(--themeLight);
     .master-data-template {
         width: 584px;
-        max-height: 680px;
+        max-height: calc(100vh - 240px);
         overflow: auto;
         background: rgba(0, 0, 0, 0.4);
         box-shadow: 0px 0px 14px 0px rgba(255, 255, 255, 0.16);
