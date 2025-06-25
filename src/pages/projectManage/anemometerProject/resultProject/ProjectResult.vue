@@ -146,12 +146,8 @@
                             }, {});
                         };
                         const newKeys = arrayToObjectKeys(keys);
-                        const formatValueEvent = (value, windTower) => {
-                            return value ? windTower + ':' + value : '--';
-                        }
                         const dataIndexSpecialFields = ['combinedWindShear', 'hubHeightAvgWindSpeed', 'hubHeightAirDensity'];
                         res.data.cftList.map((ele, eleIndex) => {
-                            console.log(keys);
                             keys.map((key) => {
                                 newKeys[key] =
                                     newKeys[key] + (dataIndexSpecialFields.includes(key) ? ele['windTowerSeq'] + '：' : '') + 
@@ -165,7 +161,6 @@
                         console.log(newKeys, '最后整理出来的结果');
                         
                         masterData.value.map((ele) => {
-                            console.log(ele)
                             if (ele.dataIndex == 'hubHeightAvgWindSpeed') {
                                 ele.name = hubHeightData + 'm轮毂高度处平均风速';
                             } else if (ele.dataIndex == 'hubHeightAirDensity') {

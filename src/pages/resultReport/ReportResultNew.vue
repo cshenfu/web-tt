@@ -173,7 +173,7 @@
         return { left: barIconWidth.value + '%' };
     });
 
-    const dayLong = ref(18);
+    const dayLong = ref(46);
     const goMyItem = () => {
         // 用户行为日志--项目列表查看
         gtag('event', 'view_project_list', {
