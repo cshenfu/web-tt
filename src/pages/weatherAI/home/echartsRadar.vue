@@ -8,74 +8,59 @@
         var chartDom = document.getElementById('echartsRadar');
         var myChart = echarts.init(chartDom);
         var option;
-        const datas = [2.12, 2.63, 4.93, 12.39, 17.32, 14.17, 8.04, 5.33, 5.43, 6.95, 6.31, 3.37, 3.62, 2.98, 2.2, 2.21];
+        const datas = [
+            2.12, // N
+            2.21, // NNE
+            2.2, // NE
+            2.98, // ENE
+            3.62, // E
+            3.37, // ESE
+            6.31, // SE
+            6.95, // SSE
+            5.43, // S
+            5.33, // SSW
+            8.04, // SW
+            14.17, // WSW
+            17.32, // W
+            12.39, // WNW
+            4.93, // NW
+            2.63, // NNW
+        ];
         // const datas = [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20];
         const formatData = (data) => {
             const nameArr = [
-                { name: 'N' },
-                { name: 'NNW' },
-                { name: 'NW' },
-                { name: 'WNW' },
-                { name: 'W' },
-                { name: 'WSW' },
-                { name: 'SW' },
-                { name: 'SSW' },
-                { name: 'S' },
-                { name: 'SSE' },
-                { name: 'SE' },
-                { name: 'ESE' },
-                { name: 'E' },
-                { name: 'ENE' },
-                { name: 'NE' },
-                { name: 'NNE' },
+                { name: 'N' }, // 0°
+                { name: 'NNE' }, // 22.5°
+                { name: 'NE' }, // 45°
+                { name: 'ENE' }, // 67.5°
+                { name: 'E' }, // 90°
+                { name: 'ESE' }, // 112.5°
+                { name: 'SE' }, // 135°
+                { name: 'SSE' }, // 157.5°
+                { name: 'S' }, // 180°
+                { name: 'SSW' }, // 202.5°
+                { name: 'SW' }, // 225°
+                { name: 'WSW' }, // 247.5°
+                { name: 'W' }, // 270°
+                { name: 'WNW' }, // 292.5°
+                { name: 'NW' }, // 315°
+                { name: 'NNW' }, // 337.5°
             ];
             for (let i = 0; i < nameArr.length; i++) {
                 nameArr[i]['value'] = data[i];
-                // if (i < 4 || i > 11) {
                 nameArr[i]['itemStyle'] = {
-                    // color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                    //     {
-                    //         offset: 0,
-                    //         color: 'rgba(255, 255, 255, 1)',
-                    //     },
-                    //     {
-                    //         offset: 1,
-                    //         color: 'rgba(3, 137, 234, 1)',
-                    //     },
-                    // ]),
                     color: {
-                        type: 'radial',
+                        colorStops: [
+                            { offset: 0, color: 'rgba(181, 220, 241, 1)' },
+                            { offset: 1, color: 'rgba(255, 255, 255, 1)' },
+                        ],
                         x: 0.5,
                         y: 0.5,
-                        r: 3,
-                        colorStops: [
-                            { offset: 0, color: 'rgba(255, 255, 255, 1)' },
-                            { offset: 1, color: 'rgba(181, 220, 241, 1)' },
-                        ],
+                        r: 2,
+                        type: 'radial',
+                        global: false,
                     },
                 };
-                // } else {
-                //     nameArr[i]['itemStyle'] = {
-                //         color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-                //             {
-                //                 offset: 1,
-                //                 color: 'rgba(255, 255, 255, 1)',
-                //             },
-                //             {
-                //                 offset: 0,
-                //                 color: 'rgba(181, 220, 241, 1)',
-                //             },
-                //         ]),
-                //         // color: {
-                //         //     type: 'radial',
-                //         //     x: 0, y: 1, r: 1,
-                //         //     colorStops: [
-                //         //     { offset: 0, color: '#36D1DC' },
-                //         //     { offset: 1, color: '#5B86E5' }
-                //         //     ]
-                //         // }
-                //     };
-                // }
             }
             return nameArr;
         };
@@ -127,6 +112,7 @@
             angleAxis: {
                 show: false,
                 type: 'category',
+                startAngle: 90 + 11.25,
             },
             radiusAxis: {
                 min: 0,
@@ -148,29 +134,17 @@
                 radius: '75%', // 半径
                 center: ['50%', '50%'], // 中心位置
             },
+            tooltip: {
+                show: true,
+                valueFormatter: function (value) {
+                    return value + 'm/s';
+                },
+            },
             series: [
                 {
                     type: 'bar',
                     // data: formatData(datas),
-                    data: datas.map((value, index) => {
-                        const angle = (((index * 360) / 32) * Math.PI) / 180; // 计算角度（弧度）
-                        return {
-                            value,
-                            itemStyle: {
-                                color: {
-                                    type: 'linear',
-                                    x: 0.5 + 0.5 * Math.cos(angle), // 渐变终点 x
-                                    y: 0.5 + 0.5 * Math.sin(angle), // 渐变终点 y
-                                    x2: 0.5,
-                                    y2: 0.5, // 起点固定在中心
-                                    colorStops: [
-                                        { offset: 1, color: 'rgba(181, 220, 241, 1)' }, // 中心金色
-                                        { offset: 0, color: 'rgba(255, 255, 255, 1)' }, // 边缘橙红
-                                    ],
-                                },
-                            },
-                        };
-                    }),
+                    data: formatData(datas),
                     coordinateSystem: 'polar',
                 },
             ],
