@@ -135,6 +135,7 @@
         getProjectDetail(projectId.value).then((res) => {
             if (res.code === 200) {
                 if (res.data) {
+                    const cftInfos = [];
                     // 处理主要数据
                     if (res.data.cftList?.length) {
                         let hubHeightData = '--';
@@ -148,6 +149,7 @@
                         const newKeys = arrayToObjectKeys(keys);
                         const dataIndexSpecialFields = ['combinedWindShear', 'hubHeightAvgWindSpeed', 'hubHeightAirDensity'];
                         res.data.cftList.map((ele, eleIndex) => {
+                            cftInfos.push(ele['windTowerSeq']);
                             keys.map((key) => {
                                 newKeys[key] =
                                     newKeys[key] + (dataIndexSpecialFields.includes(key) ? ele['windTowerSeq'] + '：' : '') + 
@@ -192,6 +194,11 @@
                     // 回显测风塔坐标
                     if (res.data.cftPointList) {
                         const cftData = JSON.parse(res.data.cftPointList);
+                        for (let index = 0; index < cftData.length; index++) {
+                            const element = cftData[index];
+                            element['info'] = cftInfos[index];
+                        }
+                        // console.log(cftData)
                         formatDevicePoint(cftData);
                     }
                 }

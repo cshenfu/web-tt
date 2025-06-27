@@ -243,13 +243,12 @@
         // console.log(zoom.value);
     };
     const setWinInfo = (target, marker) => {
-        // console.log(target);
         let htmls = `<p>${target.options.info}</p>
         `;
         const infoWin = new T.InfoWindow('<div class="info-win-template"></div>', {
             closeButton: false,
         });
-        infoWin.setLngLat([target.or.lng, target.or.lat]);
+        infoWin.setLngLat(new T.LngLat([target.or.lng, target.or.lat]));
         infoWin.setContent(htmls);
         marker.openInfoWindow(infoWin);
         map.centerAndZoom(new T.LngLat(target.or.lng, target.or.lat));
@@ -298,27 +297,28 @@
                 //     }
                 // }
             });
-        if (props.showWinInfo) {
-            fanData.forEach((ele, eleIndex) => {
-                const point = new T.LngLat(ele.longitude, ele.latitude);
-                marker = new T.Marker(point, {
-                    type: type,
-                    icon: icon,
-                    // zIndexOffset: 100,
-                    info: ele.info ? ele.info : '',
-                });
-                marker.on('click', function ({ type, target, lnglat, containerPoint }) {
-                    console.log(type, target, lnglat, containerPoint);
-                    console.log(target.options);
-                    if (target.options.info) {
-                        // onShowWinInfo(target);
-                        currentInfo.value = target.options.info;
-                        setWinInfo(target, marker);
-                    }
-                });
-                map.addOverLay(marker);
-            });
-        }
+        // if (props.showWinInfo) {
+        //     console.log('没进来吗', fanData)
+        //     fanData.forEach((ele, eleIndex) => {
+        //         const point = new T.LngLat(ele.longitude, ele.latitude);
+        //         marker = new T.Marker(point, {
+        //             type: type,
+        //             icon: icon,
+        //             // zIndexOffset: 100,
+        //             info: ele.info ? ele.info : '',
+        //         });
+        //         marker.on('click', function ({ type, target, lnglat, containerPoint }) {
+        //             console.log(type, target, lnglat, containerPoint);
+        //             console.log(target.options);
+        //             if (target.options.info) {
+        //                 // onShowWinInfo(target);
+        //                 currentInfo.value = target.options.info;
+        //                 setWinInfo(target, marker);
+        //             }
+        //         });
+        //         map.addOverLay(marker);
+        //     });
+        // }
 
         for (let i = 0; i < fanData.length; i++) {
             const point = new T.LngLat(fanData[i].longitude, fanData[i].latitude);
@@ -340,11 +340,11 @@
                 );
                 // console.log(target.options);
                 if (target.options.info) {
+                    // currentInfo.value = target.options.info;
                     // onShowWinInfo(target);
-                    setWinInfo(target, marker);
+                    setWinInfo(target, this);
                 }
             });
-            console.log('没进来')
             map.addOverLay(marker);
             zoom.value = 10.5;
             map.centerAndZoom(new T.LngLat(fanData[i].longitude, fanData[i].latitude), zoom.value);
