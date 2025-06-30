@@ -7,7 +7,7 @@
                 alt=""
                 @click="goJump(menu[0])"
             />
-            <div>
+            <!-- <div>
                 <div class="platform-template">
                     <a-popover v-model:open="isShowPlatform" trigger="click" placement="bottomLeft">
                         <template #content>
@@ -48,14 +48,9 @@
                             </div>
                         </template>
                         <img class="platform-template-image" :src="weatherPlatformIcon" alt="" />
-                        <!-- <iconpark-icon
-                            :class="isShowPlatform ? 'platform-template-iconpark-active' : ''"
-                            name="xiasanjiao"
-                            :size="8"
-                        ></iconpark-icon> -->
                     </a-popover>
                 </div>
-            </div>
+            </div> -->
         </div>
         <img style="height: 24px;margin-top: 4px;" src="@/assets/img/head/guoqi.png" alt="" />
         <div class="head-user">
