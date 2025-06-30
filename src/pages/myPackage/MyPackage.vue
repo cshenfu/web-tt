@@ -106,8 +106,10 @@ const getAllPackageEvent = async() => {
     if(res.data && res.data.length) {
       console.log(res.data);
       tabLists.value = allPackageData.value.filter(item => res.data.includes(item.value));
-      tabIndex.value = tabLists.value[0]['value']
-      memoList.value = valueToDataMap.get(tabIndex.value)
+      if (tabLists.value.length) {
+        tabIndex.value = tabLists.value[0]['value']
+        memoList.value = valueToDataMap.get(tabIndex.value)
+      }
     }else {
       memoList.value = []
     }
@@ -150,7 +152,7 @@ const getAllPackageData = async ()=> {
           dictType: 'tt_cft_type',
       }
       let res = await getDictionary(params);
-      console.log(res);
+      console.log(res, '字典返回的套餐');
       if((res.code === 200) && (res.data && res.data.length)){
         allPackageData.value = res.data.map(item => {
           return {
@@ -168,7 +170,7 @@ onBeforeMount(async() => {
   await getAllPackageData()
   await getAllPackageEvent()
   //console.log('2.组件挂载页面之前执行----onBeforeMount')
-  getCompanyPackageInfo();
+  tabLists.value.length && getCompanyPackageInfo();
 })
 onMounted(() => {
   //console.log('3.-组件挂载到页面之后执行-------onMounted')
