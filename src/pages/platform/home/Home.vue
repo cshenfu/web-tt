@@ -50,7 +50,7 @@
                     <button v-if="isDevelopment" class="gutter-box-button" @click="goJump('/weatherAI')">
                         去使用
                     </button>
-                    <div v-else style="width: 250px;height: 40px;line-height: 40px;margin: 0 auto;" class="gutter-box-item gutter-box-item-disabled">去使用</div>  
+                    <div v-else style="width: 250px;height: 40px;line-height: 40px;margin: auto;" class="gutter-box-item gutter-box-item-disabled">去使用</div>  
                 </div>
             </a-col>
         </a-row>
