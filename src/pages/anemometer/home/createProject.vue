@@ -126,6 +126,7 @@
         right: 0;
         background-color: #fff;
         overflow-y: auto;
+        border-radius: 16px 0 0 0;
     }
     .report-title {
         text-align: center;
