@@ -373,7 +373,7 @@
             layers: 'line',
             request: 'GetMap',
             parameters: {
-                format: 'image/jpeg',
+                format: 'image/png',
                 transparent: true,
                 service: 'WMS',
                 params: '全国道路',
