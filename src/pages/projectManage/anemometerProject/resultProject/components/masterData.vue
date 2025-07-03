@@ -23,8 +23,8 @@
     import { message } from 'ant-design-vue';
     import { useProjectHandle } from '../../../windProject/useProject.js';
     import { PACKAGE_TYPE_TT} from '@/assets/js/static.js'
-    import { useObsUpload } from '@/components/obsClient/obsUpload.js';
-    const obsUpload = useObsUpload();
+    import { useOssUpload } from '@/components/ossClient/modifytUpload.js';
+    const ossUpload = useOssUpload();
     const props = defineProps({
         masterData: {
             type: Array,
@@ -40,7 +40,7 @@
             checkPackage(PACKAGE_TYPE_TT['anemometer'], true).then((res) => {
                 if (res.isEffective) {
                     item &&
-                        obsUpload.getFileUrl(item.data).then((res) => {
+                        ossUpload.getFileUrl(item.data).then((res) => {
                             window.open(res);
                         });
                 }

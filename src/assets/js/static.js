@@ -12,26 +12,10 @@ const fileIconList = {
     'kmz': 'txt',
     'ovkml': 'txt'
   }
-  // const obsClientInfo = {
-  //   'ak': 'YGSPIDOSBOOSQOT8HKBV',
-  //   'sk': 'SjF5OLvO3SyMuuenrTCGyK7jYLLNmdnPJPR2nuQx',
-  //   'bucketname': 'henry-test1',
-  //   'endPoint': 'https://obs.cn-east-3.myhuaweicloud.com' // https://obs.cn-north-4.myhuaweicloud.com 北京四
-  // }
-  // const obsClientInfo = {
-  //   // 'ak': 'XBZBISJOUET2SPCEAU2M',
-  //   // 'sk': 'omiyFXdQaMTBwykLRxoPHP2bkJezIgPE0z0MCAK2',
-  //   // 'bucketname': 'whln',
-  //   'bucketname':  process.env.NODE_ENV == "production" ? 'whln-prod-private': 'whln',
-  //   'endPoint': 'https://obs.cn-north-4.myhuaweicloud.com', // https://obs.cn-north-4.myhuaweicloud.com 北京四
-  //   'domain': 'whln.obs.cn-north-4.myhuaweicloud.com',
-  //   'publicBucketname': process.env.NODE_ENV == "production" ? 'whln-prod-public': 'whln-public',
-  // }
-  const obsClientInfo = {
-    'bucketname': $config_obs[process.env.NODE_ENV]['bucketname'],
-    'endPoint': $config_obs[process.env.NODE_ENV]['endPoint'], // https://obs.cn-north-4.myhuaweicloud.com 北京四
-    'domain': $config_obs[process.env.NODE_ENV]['domain'],
-    'publicBucketname': $config_obs[process.env.NODE_ENV]['publicBucketname'],
+  // 阿里云--地址
+  const ossClientInfo = {
+    'region':$config_oss[process.env.NODE_ENV]['region'],
+    'bucketname': $config_oss[process.env.NODE_ENV]['bucketname'],
   }
   // 校验套餐 1.一键可研 2AI找风资源 3项目建议书
   const PACKAGE_TYPE = {
@@ -86,7 +70,6 @@ const fileIconList = {
   }
 export {
     fileIconList,
-    obsClientInfo,
     dogKey,
     configurationPath,
     templatePath,
@@ -96,5 +79,6 @@ export {
     tdKey,
     TJPlatform,
     PACKAGE_TYPE_TT,
-    tdKeyList
+    tdKeyList,
+    ossClientInfo
 }

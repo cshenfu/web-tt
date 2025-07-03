@@ -3,7 +3,7 @@
     import WaterMark from '@/components/waterMark/WaterMark.vue';
     import VuePdfApp from 'vue3-pdf-app';
     import 'vue3-pdf-app/dist/icons/main.css';
-    import { useObsUpload } from '@/components/obsClient/obsUpload.js';
+    import { useOssUpload } from '@/components/ossClient/modifytUpload.js';
     import { guideReportPath, pdfViewConfigurationPath } from '@/assets/js/static.js';
     const props = reactive({
         width: '100%',
@@ -29,11 +29,12 @@
     });
     onBeforeMount(() => {
         if (sessionStorage.getItem('pdfReportObjectKey')) {
-            const obsUpload = useObsUpload();
+            const ossUpload = useOssUpload();
             // 根据短路径换成长路经
             // const path = decodeURIComponent('template/%E5%8D%8E%E8%83%BD%E6%96%B0%E8%83%BD%E6%BA%90%E5%B1%B1%E8%A5%BF%E5%88%86%E5%85%AC%E5%8F%B8%E5%A4%A9%E9%95%87%E6%89%A9%E5%AE%B9%E9%A3%8E%E7%94%B5%E9%A1%B9%E7%9B%AE%E5%8F%AF%E7%A0%94%E6%8A%A5%E5%91%8A%EF%BC%88%E5%A4%96%E5%AE%A1%E4%BF%AE%E6%94%B9%E7%89%88%EF%BC%89.pdf')
             const path = decodeURIComponent(sessionStorage.getItem('pdfReportObjectKey'));
-            obsUpload.getFileUrl(path).then((res) => {
+            ossUpload.getFileUrl(path).then((res) => {
+                console.log('pdfUrl', res);
                 pdfUrl.value = res;
             });
         } else {

@@ -31,53 +31,13 @@
 </style>
 <script setup>
     import { ref, onMounted } from 'vue';
-    import ObsClient from 'esdk-obs-browserjs';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
-    import { obsClientInfo } from '@/assets/js/static.js';
+    import { useOssUpload } from '@/components/ossClient/modifytUpload';
     import { getCertificate } from '@/api/modules/base.js';
-    let obsClient = null;
-    const checkUpLoading = ref(false);
 
-    const getObsClient = async () => {
-        await getCertificate().then((res) => {
-            console.log(res, '+++++++++++++++');
-            if (res && res.data) {
-                const infos = {
-                    ak: res.data.access,
-                    sk: res.data.secret,
-                    securityToken: res.data.securityToken,
-                    endPoint: obsClientInfo.endPoint,
-                    expiresAt: res.data.expiresAt,
-                };
-                sessionStorage.setItem('obsInfo', JSON.stringify(infos));
-                obsClient = new ObsClient({
-                    access_key_id: res.data.access, // ak
-                    secret_access_key: res.data.secret, // sk
-                    security_token: res.data.securityToken,
-                    server: obsClientInfo.endPoint, // endPoint
-                });
-            }
-        });
-    };
-    onMounted(() => {
-        if (!sessionStorage.getItem('obsInfo')) {
-            getObsClient();
-        } else {
-            console.log(obsClientInfo);
-            const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
-            if (new Date().getTime() < infos.expiresAt) {
-                obsClient = new ObsClient({
-                    access_key_id: infos.ak, // ak
-                    secret_access_key: infos.sk, // sk
-                    security_token: infos.securityToken,
-                    server: infos.endPoint, // endPoint
-                });
-            } else {
-                getObsClient();
-            }
-        }
-    });
-    let obsUpload = useObsUpload();
+    import { extractOssPath } from '@/utils/utils';
+    const checkUpLoading = ref(false);
+    onMounted(() => {});
+    let ossUpload = useOssUpload();
     const props = defineProps({
         fileType: {
             deep: true,
@@ -100,7 +60,7 @@
     // 上传前验证
     const beforeUpload = async (file) => {
         checkUpLoading.value = true;
-        let uploadResult = await obsUpload.uploadFile(file, props.obsFilePath);
+        let uploadResult = await ossUpload.uploadFile(file, props.obsFilePath);
         fileList.value.push({
             url: uploadResult.obsPath,
             file: file,
@@ -130,9 +90,7 @@
                     ele.fileName = name;
                     ele.suffix = name.split('.')[1];
                 }
-                const path = ele.filePath
-                    .split('?')[0]
-                    .split(':443/')[1];
+                const path = extractOssPath(ele.filePath);
                 path && (ele.filePath = path);
             });
         // debugger;
@@ -140,24 +98,6 @@
     };
     // 根据项目ID回显图片信息
     const updateFileData = async (data) => {
-        if (!obsClient) {
-            if (!sessionStorage.getItem('obsInfo')) {
-               await getObsClient();
-            } else {
-                console.log(obsClientInfo);
-                const infos = JSON.parse(sessionStorage.getItem('obsInfo'));
-                if (new Date().getTime() < infos.expiresAt) {
-                    obsClient = new ObsClient({
-                        access_key_id: infos.ak, // ak
-                        secret_access_key: infos.sk, // sk
-                        security_token: infos.securityToken,
-                        server: infos.endPoint, // endPoint
-                    });
-                } else {
-                   await getObsClient();
-                }
-            }
-        }
         fileList.value = [];
         fileListInfo.value = [];
         if (data && data.length) {
@@ -167,40 +107,18 @@
                 const ele = data[index];
                 const path = ele.filePath;
                 const formatPath = decodeURIComponent(path.split('?')[0]);
-                const filePath = formatPath.split(obsClientInfo.domain + ':443/')[1];
-                obsClient.getObject(
-                    {
-                        Bucket: obsClientInfo.bucketname,
-                        Key: decodeURIComponent(filePath ? filePath : path), // 路径+文件名
-                        SaveByType: 'file',
-                    },
-                    function (err, result) {
-                        if (err) {
-                            console.error('Error-->' + err);
-                        } else {
-                            // console.log('Status-->', result.InterfaceResult);
-                            if (result.CommonMsg.Status < 300 && result.InterfaceResult) {
-                                // 获取下载对象的路径
-                                // urlPath.value = result.InterfaceResult.Content.SignedUrl;
-                                infos.value.push({
-                                    suffix: ele.suff,
-                                    fileName: ele.fileName,
-                                    filePath: result.InterfaceResult.Content.SignedUrl,
-                                });
-                                files.value.push({
-                                    file: null,
-                                    url: result.InterfaceResult.Content.SignedUrl,
-                                });
-                                if (index === data.length - 1) {
-                                    fileList.value = files.value;
-                                    fileListInfo.value = infos.value;
-                                }
-                            } else {
-                                // urlPath.value = '';
-                            }
-                        }
-                    },
-                );
+                const filePath = extractOssPath(formatPath);
+                await ossUpload.getFileUrl(decodeURIComponent(formatPath ? formatPath : path));
+                const resultPath = ossUpload.urlPath;
+                files.value.push({
+                    file: null,
+                    url: resultPath,
+                });
+
+                if (index === data.length - 1) {
+                    fileList.value = files.value;
+                    fileListInfo.value = infos.value;
+                }
             }
         }
     };
@@ -213,15 +131,16 @@
                 const ele = fileInfos[index];
                 const path = ele.filePath;
                 const formatPath = decodeURIComponent(path.split('?')[0]);
-                const filePath = formatPath.split(
-                    ':443/',
-                )[1];
-                await obsUpload.getFileUrl(decodeURIComponent(filePath ? filePath : path));
-                const resultPath = obsUpload.urlPath;
+                const filePath = extractOssPath(formatPath);
+                await ossUpload.getFileUrl(decodeURIComponent(filePath ? filePath : path));
+                const resultPath = ossUpload.urlPath;
                 fileListInfo.value[index] = {};
-                fileListInfo.value[index]['filePath'] = resultPath.value
-                    .split(':443/')[1]
-                    .split('?')[0];
+                fileListInfo.value[index]['filePath'] = extractOssPath(
+                    resultPath.value,
+                    null,
+                    true,
+                );
+
                 fileList.value[index] = {};
                 fileList.value[index]['url'] = resultPath.value;
             }

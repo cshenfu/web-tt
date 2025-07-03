@@ -81,7 +81,7 @@
 <script setup>
     import { ref, reactive, onMounted,computed } from 'vue';
     import { message} from 'ant-design-vue';
-    import { useObsUpload } from '../../obsClient/obsUpload';
+    import { useOssUpload } from '../../ossClient/modifytUpload';
     const props = defineProps({
         maxGroupNum: {
             type: Number,
@@ -264,11 +264,11 @@
     }
     // 初始化上传obs方法
     const uploadAllFile = async(file, baseName) => {
-        let obsUpload = useObsUpload();
+        let ossUpload = useOssUpload();
         return new Promise(async (resolve, reject) => {
-            updateUploadProgress(file.name, {percent:obsUpload.processSize});
+            updateUploadProgress(file.name, {percent:ossUpload.processSize});
             try {
-              let uploadResult = await obsUpload.uploadFile(file, sessionStorage.getItem('obsFilePath') || '');
+              let uploadResult = await ossUpload.uploadFile(file, sessionStorage.getItem('obsFilePath') || '');
               if (uploadResult.obsPath) {
                   updateFilePath(file.name, uploadResult.obsPath);
                   updateUploadProgress(file.name, { percent: 100, status: 'success' });
@@ -383,7 +383,7 @@
             transition: border-color linear 0.2s;
 
             &:hover {
-                border-color: #0389EA;
+                border-color: #036b64;
             }
         }
 
@@ -504,7 +504,7 @@
                         font-size: 12px;
 
                         span {
-                            color: #0389EA;
+                            color: #036b64;
                         }
                     }
                 }

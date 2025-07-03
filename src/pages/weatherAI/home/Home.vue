@@ -231,7 +231,7 @@
     import usefieldFanDataStore from '@/pinia/modules/fieldFanData';
     import { getPolygonCenterPoint } from '@/utils/getPolygonCenterPoint'; // 获取多边形中心点
     import { isPolygonSelfIntersecting } from '@/utils/isPolygonSelfIntersecting'; // 验证封闭区域是否存在自相交
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
+    import { useOssUpload } from '@/components/ossClient/modifytUpload';
     import { message, Modal } from 'ant-design-vue';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     const roadKey = ref(false);
@@ -242,7 +242,7 @@
     const cesiumMapShow = ref(false);
     const activeIndex = ref(0);
     const publicDataStore = usePublicDataStore();
-    const obsUpload = useObsUpload('fd/');
+    const ossUpload = useOssUpload('fd/');
     console.log('---数据---', publicDataStore);
     const router = useRouter();
     const messageType = ref(4);
@@ -398,7 +398,7 @@
         weatherFile.value.push(file);
         // fieldFanDataStore.weatherFile[0] = file;
         // 上传至华为云获取文件线上路径
-        let uploadResult = await obsUpload.uploadFile(file, sessionStorage.getItem('obsFilePath'));
+        let uploadResult = await ossUpload.uploadFile(file, sessionStorage.getItem('obsFilePath'));
         console.log('+++++++++++++++++');
         weatherFileInfo.value.push({
             fileName: file.name,

@@ -162,7 +162,7 @@
     import {
         saveFormData,
     } from '@/api/modules/wind/anemometer/firstStep';
-    import { useObsUpload } from '@/components/obsClient/obsUpload';
+    import { useOssUpload } from '@/components/ossClient/modifytUpload';
     import { cloneDeep } from 'lodash-es';
     import { templatePath, PACKAGE_TYPE, PACKAGE_TYPE_TT } from '@/assets/js/static.js';
     const route = useRoute();
@@ -176,7 +176,7 @@
     const weatherStationFileRef = ref(null);
     const pointList = ref([]);
     const weatherStationFileIsPass = ref(false);
-    const obsUpload = useObsUpload();
+    const ossUpload = useOssUpload();
     const formLoading = ref(false);
     const dataObj = ref({
         id: 1,
@@ -533,7 +533,7 @@
                 formState.value.anemometerTowerFile[index].children[childIndex] = path;
                 return;
             }
-            obsUpload
+            ossUpload
                 .getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '')
                 .then((res) => {
                     formState.value.anemometerTowerFile[index].children[childIndex] = res;
@@ -548,7 +548,7 @@
                 };
                 return;
             }
-            obsUpload
+            ossUpload
                 .getFileUrl(
                     decodeURIComponent(path.filePath),
                     sessionStorage.getItem('obsFilePath') || '',

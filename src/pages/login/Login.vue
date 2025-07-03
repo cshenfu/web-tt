@@ -85,12 +85,14 @@
     import CopyRight from '../../components/copyRight/CopyRight.vue';
     import { message, Modal } from 'ant-design-vue';
     import { getCertificate, getCustomer } from '@/api/modules/base.js';
-    import { obsClientInfo, dogKey } from '@/assets/js/static.js';
+    import { ossClientInfo, dogKey } from '@/assets/js/static.js';
     import softDog from '../../directive/softDog';
     import eventBus from '../../utils/eventBus';
     import useAreaDataStore from '@/pinia/modules/areaData';
     import { setThemeVariables, themes } from '@/utils/theme.js';
     import Register from './Register.vue';
+    const bucketname = ossClientInfo.bucketname; // 替换为你的OSS桶名
+    const region = ossClientInfo.region; // 替换为你的OSS区域
     let areaDataStore = useAreaDataStore();
     const btnDisabled = ref(true);
     const isLogin = ref(true);
@@ -193,14 +195,25 @@
         // 获取用户OBS的临时token
         getCertificate().then((res) => {
             if (res && res.data) {
-                const infos = {
-                    ak: res.data.access,
-                    sk: res.data.secret,
-                    securityToken: res.data.securityToken,
-                    endPoint: obsClientInfo.endPoint,
-                    expiresAt: res.data.expiresAt,
+                const credentials = {
+                    // accessKeyId: response.data.access, // 
+                    // accessKeySecret: response.data.secret,
+                    // stsToken: response.data.securityToken,
+                    // expiration: response.data.expiration,
+                    accessKeyId:'LTAI5tSJAqRhUoAPCSeQWcpM' , // 
+                    accessKeySecret:'OB4XVKwsivfe9KLFpAy7w16lqZZErp' ,
+                    bucket: bucketname,
+                    region: region,
+                    refreshSTSToken: async () => {
+                        const res = await getCertificate();
+                        return {
+                            accessKeyId: res.data.access,
+                            accessKeySecret: res.data.secret,
+                            stsToken: res.data.securityToken
+                        };
+                    }
                 };
-                sessionStorage.setItem('obsInfo', JSON.stringify(infos));
+                sessionStorage.setItem('ossCredentials', JSON.stringify(credentials));
             }
         });
         // 获取用户专属客服

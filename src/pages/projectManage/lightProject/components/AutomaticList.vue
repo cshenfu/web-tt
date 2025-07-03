@@ -209,11 +209,9 @@
     import { useProjectHandle } from '../useProject.js';
     import eventBus from '@/utils/eventBus';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
-    import { useObsUpload } from '@/components/obsClient/obsUpload.js';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { postLog } from '@/api/modules/userLog';
     import { getProjectListIsCheck } from '@/api/modules/home.js';
-    const obsUpload = useObsUpload();
     const props = defineProps({});
     const emits = defineEmits([]);
     const router = useRouter();

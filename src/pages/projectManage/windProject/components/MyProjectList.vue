@@ -147,14 +147,14 @@
     import dayjs from 'dayjs';
     import { useProjectHandle } from '../useProject.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
-    import { useObsUpload } from '@/components/obsClient/obsUpload.js';
+    import { useOssUpload } from '@/components/ossClient/modifytUpload.js';
     import { postLog } from '@/api/modules/userLog.js';
     import { getProjectListIsCheck } from '@/api/modules/home.js';
     import usePublicDataStore from '@/pinia/modules/public';
     import { PROJECT_ITEMTYPE } from '../project';
     const windowHeight = ref(window.innerHeight);
     const publicDataStore = usePublicDataStore();
-    const obsUpload = useObsUpload();
+    const ossUpload = useOssUpload();
     const props = defineProps({
         activeKey: {
             type: Number,
