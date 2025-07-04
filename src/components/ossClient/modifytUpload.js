@@ -154,12 +154,33 @@ export function useOssUpload() {
         }
     };
 
+    // 判断文件是否存在
+    const isExistObject = async (objectName) => {
+        try {
+            if (!ossClient) ossClient = await initOssClient();
+            await ossClient.head(objectName);
+            return true;
+        } catch (error) {
+            console.error('Failed to find file:', error);
+            return false;
+        }
+    }
+
     // 删除文件（暂时没有用到）
     const delFile = async (objectName) => {
         try {
             if (!ossClient) ossClient = await initOssClient();
-            await ossClient.delete(objectName);
-            return true;
+            isExistObject(objectName).then(async(res) => {
+                if (res) {
+                    await ossClient.delete(objectName);
+                    return true;
+                } else {
+                    message.error('文件不存在！');
+                    return false;
+                }
+            })
+            // await ossClient.delete(objectName);
+            // return true;
         } catch (error) {
             console.error('Failed to delete file:', error);
             return false;
