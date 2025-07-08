@@ -19,12 +19,12 @@ export function useOssUpload() {
             const response = await getCertificate();
             if (response && response.data) {
                 const credentials = {
-                    // accessKeyId: response.data.access, // 
-                    // accessKeySecret: response.data.secret,
-                    // stsToken: response.data.securityToken,
-                    // expiration: response.data.expiration,
-                    accessKeyId:'LTAI5tSJAqRhUoAPCSeQWcpM' , // 
-                    accessKeySecret:'OB4XVKwsivfe9KLFpAy7w16lqZZErp' ,
+                    accessKeyId: response.data.access, // 
+                    accessKeySecret: response.data.secret,
+                    stsToken: response.data.securityToken,
+                    expiration: response.data.expiration,
+                    // accessKeyId:'LTAI5tSJAqRhUoAPCSeQWcpM' , // 
+                    // accessKeySecret:'OB4XVKwsivfe9KLFpAy7w16lqZZErp' ,
                     bucket: bucketname,
                     region: region,
                     refreshSTSToken: async () => {
