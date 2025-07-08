@@ -107,14 +107,15 @@
                 const ele = data[index];
                 const path = ele.filePath;
                 const formatPath = decodeURIComponent(path.split('?')[0]);
-                const filePath = extractOssPath(formatPath);
-                await ossUpload.getFileUrl(decodeURIComponent(formatPath ? formatPath : path));
-                const resultPath = ossUpload.urlPath;
-                files.value.push({
+                files.value[index] = {
                     file: null,
-                    url: resultPath,
-                });
-
+                    url: await ossUpload.getFileUrl(decodeURIComponent(formatPath ? formatPath : path)),
+                };
+                infos.value[index] = {
+                    fileName: ele.fileName,
+                    filePath: ele.filePath,
+                    suffix: '.' + ele.fileName.split('.')[ele.fileName.split('.').length - 1],
+                };
                 if (index === data.length - 1) {
                     fileList.value = files.value;
                     fileListInfo.value = infos.value;
