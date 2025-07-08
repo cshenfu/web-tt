@@ -94,7 +94,6 @@ export function useOssUpload() {
 
         try {
             ossClient = await initOssClient();
-            console.log('文件上传:', file, storePath);
             // 小文件直接上传 (小于5MB)
             if (file.size < 5 * 1024 * 1024) {
                 const result = await ossClient.put(objectName, file, {
@@ -103,23 +102,14 @@ export function useOssUpload() {
                     }
                 });
                 urlPath.value = extractOssPath(result.url)
+                // urlPath.value = result.url
                 return { 
                     obsPath: urlPath.value
                 };
             } 
             // 大文件分片上传
             else {
-                console.log('大文件分片上传')
-                const result = await ossClient.put(objectName, file, {
-                    progress: (p) => {
-                        processSize.value = Math.floor(p * 100);
-                    }
-                });
-                urlPath.value = extractOssPath(result.url)
-                return { 
-                    obsPath: urlPath.value
-                };
-                // return await multipartUpload(file, objectName);
+                return await multipartUpload(file, objectName);
             }
         } catch (error) {
             handleUploadError(error);
@@ -129,28 +119,21 @@ export function useOssUpload() {
 
     // 大文件分片上传
     const multipartUpload = async (file, objectName) => {
-        console.log(file, objectName, ossClient)
         if (!ossClient) throw new Error('OSS client not initialized');
 
         try {
             const result = await ossClient.multipartUpload(objectName, file, {
                 partSize: 5 * 1024 * 1024, // 5MB分片
                 progress: (p) => {
-                    console.log('上传进度:', p);
                     processSize.value = Math.floor(p * 100);
                 },
-                meta: {
-                    'filename': file.name
-                }
             });
-            console.log('分片上传成功:', result);
-            // urlPath.value = extractOssPath(result.res.requestUrls[0])
-            urlPath.value = result.res.requestUrls[0].split('?')[0];
+            urlPath.value = extractOssPath(result.res.requestUrls[0])
+            // urlPath.value = result.res.requestUrls[0].split('?')[0];
             return {
                 obsPath: urlPath.value,
             };
         } catch (error) {
-            console.log(error)
             handleUploadError(error);
             return { msg: '分片上传失败', obsPath: '' };
         }
