@@ -1,11 +1,11 @@
 const $config_api = {
     development: {
-        // publicServiceUrl: 'https://testapi.wh-ge.com/',
-        publicServiceUrl: 'http://47.94.242.53:10000/' // 晓勇本地
+        publicServiceUrl: 'https://testapi.wh-ge.com/',
+        // publicServiceUrl: 'http://47.94.242.53:10000/' // 晓勇本地
     },
     test: {
-        // publicServiceUrl: 'https://testapi.wh-ge.com/',
-        publicServiceUrl: 'http://47.94.242.53:10000/',
+        publicServiceUrl: 'https://testapi.wh-ge.com/',
+        // publicServiceUrl: 'http://47.94.242.53:10000/',
     },
     production: {
         publicServiceUrl: 'https://api.wh-ge.com/',
