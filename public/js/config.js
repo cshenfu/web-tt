@@ -8,7 +8,8 @@ const $config_api = {
         // publicServiceUrl: 'http://47.94.242.53:10000/',
     },
     production: {
-        publicServiceUrl: 'https://api.wh-ge.com/',
+        // publicServiceUrl: 'https://api.wh-ge.com/',
+        publicServiceUrl: 'https://api-ali.wh-ge.com/',
     }
 };
 
