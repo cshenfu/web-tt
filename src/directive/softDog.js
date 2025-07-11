@@ -123,7 +123,7 @@ const checkEffectiveness = (callback, params, HashData, randomStr) => {
                 }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
                     onClick: () => window.open(configurationPath[CPU])
                 }, '下载加密驱动程序')]),
-                okText: 'dfdsfd'
+                okText: '确定'
             });
         })
     } else {

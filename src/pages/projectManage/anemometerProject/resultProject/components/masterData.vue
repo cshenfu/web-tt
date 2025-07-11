@@ -5,12 +5,12 @@
                 <span v-html="item.name" style="display: flex;align-items: center"></span>
                 <span
                     v-if="item.isDownLoad"
-                    style="cursor: pointer; display: flex; align-items: center"
+                    style="cursor: pointer; display: flex; align-items: center;color: #0389EA;"
                     @click="handleDownload(item)"
                 >
                     <iconpark-icon
                         name="xiazai"
-                        style="color: #ffffff; margin-right: 8px"
+                        style="color: #0389EA; margin-right: 8px"
                     ></iconpark-icon
                     >点击下载</span
                 >
@@ -57,7 +57,7 @@
         width: 584px;
         max-height: calc(100vh - 240px);
         overflow: auto;
-        background: rgba(0, 0, 0, 0.4);
+        background: rgba(255, 255, 255, 0.94);
         box-shadow: 0px 0px 14px 0px rgba(255, 255, 255, 0.16);
         border-radius: 0px 0px 4px 4px;
         border-top: 2px solid $primary-color;
@@ -67,19 +67,19 @@
             li {
                 display: flex;
                 align-items: stretch;
-                border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+                border-bottom: 1px solid rgba(0, 0, 0, 0.2);
                 span {
                     // color: $primary-color;
                     line-height: 16px;
                     font-size: 14px;
                     flex: 1;
                     padding: 16px;
-                    color: rgba(255, 255, 255, 0.99);
+                    color: #333;
                     font-weight: normal;
                     &:nth-child(2n + 1) {
                         flex: none;
                         width: 200px;
-                        border-right: 1px solid rgba(255, 255, 255, 0.2);
+                        border-right: 1px solid rgba(0, 0, 0, 0.2);
                     }
                 }
             }

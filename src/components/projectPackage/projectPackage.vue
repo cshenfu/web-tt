@@ -253,10 +253,10 @@
         iconpark-icon {
             margin-right: 8px;
             &.warning {
-                color: #fe830f;
+                color:  var(--theme);
             }
             &.success {
-                color: #0389EA;
+                color:  var(--theme);
             }
         }
     }
