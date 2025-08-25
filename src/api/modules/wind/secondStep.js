@@ -3,6 +3,14 @@ import { publicService } from '@/api/base';
 export async function checkWindTowerFileData(data) {
     return await publicService.post('/web/project/checkWindFileData', data,{__isModifyHeader:true});
 }
+// 校验中尺度文件数据
+export async function checkWindMesoscaleFileData(data) {
+    return await publicService.post('/web/check/checkMesoscaleFileData', data,{__isModifyHeader:true});
+}
+// 校验中尺度、测风塔与场区的关系
+export async function checkMesoscaleAndWindTowerAndRegion(data) {
+    return await publicService.post('/web/check/mesoscale-region-tower-data', data);
+}
 // 校验半径
 export async function checkRadius(data) {
     return await publicService.post('/web/project/checkRadius', data);

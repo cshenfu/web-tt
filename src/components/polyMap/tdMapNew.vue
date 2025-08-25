@@ -13,6 +13,7 @@
     import iconImg3 from '@/assets/img/mapIcon/jieruzhan.png';
     import iconImg4 from '@/assets/img/customer-icon.png';
     import iconImg5 from '@/assets/img/mapIcon/fan.png';
+    import iconImg6 from '@/assets/img/mapIcon/zhongchidu.png';
     import { tdKey } from '@/assets/js/static';
     import { useGeoJsonData } from './useGeoJsonData';
     import usePublicDataStore from '@/pinia/modules/public';
@@ -66,6 +67,10 @@
         },
         tower: {
             icon: iconImg2,
+            iconSize: new T.Point(20, 22),
+        },
+        tower1: {
+            icon: iconImg6,
             iconSize: new T.Point(20, 22),
         },
         subStation: {
@@ -469,10 +474,13 @@
                 console.log(data, '事件传过来的备选风机data');
                 data && addMarkerFan(data, 'fan1');
             });
-
             eventBus.on('uploadTower', (data) => {
                 console.log(data, '事件传过来的测风塔data');
                 data && addMarkerFan(data, 'tower');
+            });
+            eventBus.on('uploadTower1', (data) => {
+                console.log(data, '事件传过来的中尺度data');
+                data && addMarkerFan(data, 'tower1');
             });
             eventBus.on('uploadSubStation', (data) => {
                 console.log(data, '事件传过来的变电站data');
@@ -528,6 +536,7 @@
         eventBus.off('uploadFan1');
         eventBus.off('uploadBooster');
         eventBus.off('uploadTower');
+        eventBus.off('uploadTower1');
         eventBus.off('uploadSubStation');
         eventBus.off('uploadAvoid');
         eventBus.off('setFanInfo');

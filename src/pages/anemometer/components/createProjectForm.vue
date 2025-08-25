@@ -131,6 +131,44 @@
                     >
                 </a-form-item>
             </a-form-item>
+            <a-form-item name="isMesoscaleFile">
+                <template v-slot:label>
+                    <div class="custom-bable">
+                        <span>中尺度数据 </span>
+                        <a-popover trigger="hover" style="width: 400px">
+                            <template #content>
+                                <MesoscaleTip></MesoscaleTip>
+                            </template>
+                            <iconpark-icon
+                                name="bangzhu"
+                                size="14"
+                                class="tip-data"
+                            ></iconpark-icon>
+                        </a-popover>
+                    </div>
+                </template>
+
+                <a-radio-group
+                    v-model:value="formState.isMesoscaleFile"
+                    @change="changeEmptyData('mesoscalePointFile')"
+                    :class="formState.isMesoscaleFile == 1 ? 'position-margin' : ''"
+                >
+                    <a-radio :value="1">有</a-radio>
+                    <a-radio :value="0">暂无</a-radio>
+                </a-radio-group>
+
+                <div class="custom-content" v-if="formState.isMesoscaleFile == 1">
+                    <div class="custom-btn">
+                        <a href="javascript:;">点击这里先</a
+                        ><span @click="downMesoscaleTemplate">下载数据模版.txt</span>
+                    </div>
+                    <MesoscalePoint
+                        v-if="formState.isMesoscaleFile == 1"
+                        ref="mesoscalePointFileRef"
+                        @upMesoscaleFiles="getMesoscalePointFiles"
+                    ></MesoscalePoint>
+                </div>
+            </a-form-item>
             <a-form-item class="form-btn-footer" :wrapperCol="{ style: { width: '100%' } }">
                 <a-button
                     :disabled="disabled"
@@ -158,14 +196,18 @@
     import AnemometerTower from '@/components/steps/components/upload/AnemometerTower.vue';
     import ClimateTip from '@/components/steps/components/ClimateTip.vue';
     import { message, Modal } from 'ant-design-vue';
-    import { checkClimateFile } from '@/api/modules/wind/secondStep';
     import {
-        saveFormData,
-    } from '@/api/modules/wind/anemometer/firstStep';
+        checkClimateFile,
+        checkMesoscaleAndWindTowerAndRegion,
+    } from '@/api/modules/wind/secondStep';
+    import { saveFormData } from '@/api/modules/wind/anemometer/firstStep';
     import { useOssUpload } from '@/components/ossClient/modifytUpload';
     import { cloneDeep } from 'lodash-es';
     import { templatePath, PACKAGE_TYPE, PACKAGE_TYPE_TT } from '@/assets/js/static.js';
-    import { extractOssPath} from '@/utils/utils'
+    import { extractOssPath } from '@/utils/utils';
+    import MesoscalePoint from '@/components/steps/components/mesoscalePoint/mesoscalePoint.vue';
+    import MesoscaleTip from '@/components/steps/components/MesoscaleTip.vue';
+    import { generateWindProfile } from '@/utils/generateWind.js';
     const route = useRoute();
     const router = useRouter();
     const props = defineProps({
@@ -176,6 +218,7 @@
     const anemometerTowerFileRef = ref(null);
     const weatherStationFileRef = ref(null);
     const pointList = ref([]);
+    const mesoscalePoint = ref([]); // 中尺度数据点位
     const weatherStationFileIsPass = ref(false);
     const ossUpload = useOssUpload();
     const formLoading = ref(false);
@@ -195,8 +238,10 @@
         8: 'eiaReportFile',
         9: 'waterConservationReportFile',
         12: 'weatherStationImageFile',
+        16: 'mesoscalePointFile',
     };
     const formRef = ref();
+    const mesoscalePointFileRef = ref();
     const labelCol = {
         style: {
             width: '180px',
@@ -219,7 +264,21 @@
         isWeatherStationData: 0,
         weatherStationFile: [],
         weatherStationImageFile: [],
+        isMesoscaleFile: 0,
+        mesoscalePointFile: [], // 中尺度文件数据
+        eachHeightSpeed: [], // 降尺度风速数据
     });
+    // 获取中尺度数据
+    const getMesoscalePointFiles = (val) => {
+        console.log('获取中尺度数据', val);
+        formState.value.mesoscalePointFile = val.file;
+        mesoscalePoint.value = val.pointList;
+        eventBus.emit('uploadTower1', mesoscalePoint.value);
+        let isAllHasMsg = val.file.every((item) => !item.msg);
+        if (isAllHasMsg) {
+            formRef.value.validateFields(['mesoscalePointFile']);
+        }
+    };
     const waitHandle = [
         // 'anemometerTowerFile',
         'geologicalReportFile',
@@ -313,6 +372,21 @@
                 validator: checkFilePathUpload,
             },
         ],
+        isMesoscaleFile: [
+            {
+                required: true,
+                message: '请选择中尺度数据',
+                trigger: 'change',
+            },
+        ],
+        mesoscalePointFile: [
+            {
+                required: true,
+                trigger: ['blur'],
+                fieldMessage: '请上传中尺度数据文件',
+                validator: checkFilePathUpload,
+            },
+        ],
     };
     // obs上传文件路径
     const obsFilePath = ref('');
@@ -326,6 +400,49 @@
         if (isAllHasMsg) {
             formRef.value.validateFields(['anemometerTowerFile']);
         }
+    };
+    // 校验中尺度文件
+    const checkMesoscaleFileIsPass = async () => {
+        let result = true;
+        console.log('进入校验事件');
+        // try {
+        // 校验降尺度风速数据
+        const eachHeightSpeedData = mesoscalePointFileRef.value.getData();
+        console.log(eachHeightSpeedData, 'eachHeightSpeedData');
+        console.log(formState.value.mesoscalePointFile);
+        if (!eachHeightSpeedData) {
+            formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
+            mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+            message.error('请至少完整填写3个降尺度风速数据');
+            formState.value.eachHeightSpeed = [];
+            return false;
+        } else {
+            formState.value.mesoscalePointFile[0]['msg'] = '';
+            formState.value.eachHeightSpeed = eachHeightSpeedData;
+        }
+        console.log(mesoscalePoint.value, '中尺度点位数据');
+        // console.log(fieldFanDataStore.pointData, '场区点位数据');
+        console.log(pointList.value, '测风塔点位数据');
+        const mesoscaleData = JSON.parse(JSON.stringify(mesoscalePoint.value[0]));
+        delete mesoscaleData.alt;
+        mesoscaleData.latitude = parseFloat(mesoscaleData.latitude);
+        mesoscaleData.longitude = parseFloat(mesoscaleData.longitude);
+        const rew = await checkMesoscaleAndWindTowerAndRegion({
+            towerPoints: pointList.value,
+            mesoscalePoint: mesoscaleData,
+            regionPoints: [],
+        });
+        if (rew.code !== 200) {
+            formState.value.mesoscalePointFile[0]['msg'] = rew.msg;
+            message.error(rew.msg);
+            mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+            return false;
+        }
+        console.log(rew, '结果数据');
+        return true;
+        // } catch (err) {
+        //     return (result = false);
+        // }
     };
     // 单选按钮更改时，需要变更数据
     const changeEmptyData = (e) => {
@@ -375,6 +492,11 @@
                     // let result = await checkWindTowerFileIsPass();
                     // result ? (flag = true) : (flag = false);
                     flag = true;
+                }
+                if (formState.value.isMesoscaleFile == 1) {
+                    console.log('mesoscale');
+                    let result = await checkMesoscaleFileIsPass();
+                    result ? (flag = true) : (flag = false);
                 } else {
                     flag = true;
                 }
@@ -463,6 +585,9 @@
             return name + '工程';
         }
     };
+    const downMesoscaleTemplate = () => {
+        window.open(templatePath['windMesoscale']);
+    };
     // 提交
     const nextThreetStep = useDebounceFn(async (type) => {
         let isEdit = route.query.type;
@@ -502,12 +627,13 @@
             itemType: PACKAGE_TYPE_TT['anemometer'],
             obsPath: obsFilePath.value,
             cftPointList: JSON.stringify(pointList.value),
+            mesoscalePoint: JSON.stringify(mesoscalePoint.value.length ? mesoscalePoint.value[0] : []), // 中尺度数据坐标
         };
         if (formState.value.isWeatherStationData) {
             data.weatherStationFile = formatWeatherStationFileEvent(
-                          formState.value.weatherStationFile[0],
-                          checkweatherImg,
-                      )
+                formState.value.weatherStationFile[0],
+                checkweatherImg,
+            );
         } else {
             delete data.weatherStationFile;
         }
@@ -516,13 +642,35 @@
                 fileName: item.fileName,
                 filePath: item.filePath,
                 children: item?.children.map((child) => {
-                    let pathDetail = extractOssPath(child)
+                    let pathDetail = extractOssPath(child);
                     return pathDetail;
                 }),
             };
         });
         data.anemometerTowerFile = JSON.stringify(anemometerTowerFile);
+
+        let mesoscaleFile = data.mesoscalePointFile.map((item) => {
+            return {
+                fileName: item.fileName,
+                filePath: item.filePath,
+                fileSuffix: item.fileName.split('.')[item.fileName.split('.').length - 1],
+            };
+        });
+        data.mesoscaleFile = JSON.stringify(mesoscaleFile[0]); // 第一版中尺度
+        delete data.mesoscalePointFile;
+        if (formState.value.eachHeightSpeed.length) {
+            // 存在降尺度风速情况下，需要计算出风切变数据
+            const alphaObj = generateWindProfile(formState.value.eachHeightSpeed);
+            console.log(alphaObj);
+            data.eachHeightSpeed = JSON.stringify(alphaObj.profile);
+        }
+        if (!formState.value.isMesoscaleFile) {
+            data.mesoscaleFile = '';
+            data.mesoscalePoint = null;
+            data.eachHeightSpeed = '[]';
+        }
         console.log(formState.value.weatherStationFile, '提交数据', data);
+        // return false;
         // 提交数据至后台
         submitFormData(data, 'next');
     });

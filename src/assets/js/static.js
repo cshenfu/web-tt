@@ -48,7 +48,11 @@ const fileIconList = {
     // 风机点位模板
     fan: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/template/%E9%A3%8E%E6%9C%BA%E5%9D%90%E6%A0%87%E6%A8%A1%E6%9D%BF.xlsx',
     // 气象数据导入模板
-    weather: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/template/%E6%B0%94%E8%B1%A1%E6%95%B0%E6%8D%AE%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx'
+    weather: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/template/%E6%B0%94%E8%B1%A1%E6%95%B0%E6%8D%AE%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx',
+    // 中尺度数据模板
+    windMesoscale: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/template/%E4%B8%AD%E5%B0%BA%E5%BA%A6%E6%95%B0%E6%8D%AE%E6%A8%A1%E6%9D%BF.txt',
+    // 测风塔导入模板
+    anemometerTower: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/template/%E6%B5%8B%E9%A3%8E%E5%A1%94%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.xlsx',
   }
   // 用户操作指南文件
   const guideReportPath = 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/configuration/%E4%B8%80%E9%94%AE%E9%A3%8E%E7%94%B5%E5%8F%AF%E7%A0%94%E4%BA%A7%E5%93%81%E6%93%8D%E4%BD%9C%E8%AF%B4%E6%98%8E%E6%89%8B%E5%86%8C.pdf';
