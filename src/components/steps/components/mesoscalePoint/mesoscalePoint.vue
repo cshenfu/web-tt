@@ -276,8 +276,10 @@
             });
     };
     const getData = () => {
-        console.log('独守空房建设路口');
         console.log(mesoscaleListRef.value[0].getData());
+        if (!mesoscaleListRef.value) {
+            return null;
+        }
         return mesoscaleListRef.value[0].getData();
     };
     const setData = (data) => {

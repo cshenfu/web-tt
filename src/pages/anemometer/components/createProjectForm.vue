@@ -277,6 +277,7 @@
         let isAllHasMsg = val.file.every((item) => !item.msg);
         if (isAllHasMsg) {
             formRef.value.validateFields(['mesoscalePointFile']);
+            formRef.value.validateFields(['isMesoscaleFile']);
         }
     };
     const waitHandle = [
@@ -326,6 +327,19 @@
             }
         }
     };
+    const checkIsMesoscaleFile = (_rule, value, callback) => {
+        console.log(value, 'value', _rule);
+        if (value) {
+            if (formState.value.mesoscalePointFile.length) {
+                return Promise.resolve();
+            } else {
+                message.error('请上传中尺度数据');
+                return Promise.reject('请上传中尺度数据');
+            }
+        } else {
+            return Promise.resolve();
+        }
+    }
     // 表单校验规则
     const rules = {
         projectName: [
@@ -375,8 +389,9 @@
         isMesoscaleFile: [
             {
                 required: true,
-                message: '请选择中尺度数据',
+                message: '请上传中尺度数据',
                 trigger: 'change',
+                validator: checkIsMesoscaleFile
             },
         ],
         mesoscalePointFile: [
