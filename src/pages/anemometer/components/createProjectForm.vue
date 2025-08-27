@@ -131,7 +131,7 @@
                     >
                 </a-form-item>
             </a-form-item>
-            <a-form-item name="isMesoscaleFile">
+            <a-form-item name="isMesoscaleFile" class="mesocale-file-label">
                 <template v-slot:label>
                     <div class="custom-bable">
                         <span>中尺度数据 </span>
