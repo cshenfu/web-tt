@@ -41,7 +41,7 @@
                     @click="checkShowHidden('tower')"
                     :class="pointShowKey['tower'] ? '' : 'disabledSpan'"
                 >
-                    <iconpark-icon size="13" name="cefengta"></iconpark-icon>
+                    <iconpark-icon size="13" name="cefengta" style="color: #66E64A;></iconpark-icon>
                     测风塔
                 </span>
             </div>

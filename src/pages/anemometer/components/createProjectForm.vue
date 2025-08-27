@@ -673,11 +673,13 @@
         });
         data.mesoscaleFile = JSON.stringify(mesoscaleFile[0]); // 第一版中尺度
         delete data.mesoscalePointFile;
-        if (formState.value.eachHeightSpeed.length) {
+        if (formState.value.eachHeightSpeed?.length) {
             // 存在降尺度风速情况下，需要计算出风切变数据
             const alphaObj = generateWindProfile(formState.value.eachHeightSpeed);
             console.log(alphaObj);
             data.eachHeightSpeed = JSON.stringify(alphaObj.profile);
+        } else {
+            data.eachHeightSpeed = '[]';
         }
         if (!formState.value.isMesoscaleFile) {
             data.mesoscaleFile = '';
