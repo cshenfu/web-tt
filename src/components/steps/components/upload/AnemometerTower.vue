@@ -9,7 +9,7 @@
                :disabled="disabled"
                :isImmediatelyUpload="false"
                :showUploadList="false"
-               :fileTypes="'txt'"
+               :fileTypes="'txt,xlsx'"
                :fileSize="100"
                :maxCount="1"
                :fileTypeMessage="'请选择正确的文件类型'"
@@ -18,9 +18,9 @@
            >
                <template #tip>
                    <div class="tip"
-                       >可上传多个文件。目前支持NRG导出
-                       txt格式的测风塔数据。1个txt仅含1个测风塔数据，单个文件最大支持100M。
-                       如有其他格式的测风塔数据，可联系客服处理
+                       >目前支持NRG导出
+                       txt格式、平台模板xlsx格式的测风塔数据。1个文件仅包含1个测风塔数据，单个文件最大支持100M。
+                       下载 <span class="link-span" @click="downTemplate">测风塔导入模板.xlsx</span>
                    </div>
                </template>
            </Upload>
@@ -134,6 +134,7 @@ import { useOssUpload } from '@/components/ossClient/modifytUpload';
 import { fileIconList } from '@/assets/js/static.js';
 import { cloneDeep } from 'lodash-es';
 import { message, Modal } from 'ant-design-vue';
+import {templatePath} from '@/assets/js/static.js';
 
 const emit = defineEmits(['upAnemomentTowerFiles']);
 const fileType = 'jpeg,png,jpg';
@@ -303,6 +304,10 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
                formState.value.anemometerTowerFile[index].children[childIndex] = res;
            });
    };
+   // 下载模板
+   const downTemplate = () => {
+        window.open(templatePath['anemometerTower'], '_blank');
+   }
    defineExpose({
        recordData,
        recordPointList,
@@ -310,6 +315,7 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
    })
 </script>
 <style scoped lang='scss'>
+$primary-color: var(--theme);
 .tip {
    font-size: 12px;
    font-family:
@@ -448,5 +454,9 @@ const pointList = ref([]); // 校验测风塔文件之后返回的坐标
    }
    .input-margin-top {
        margin-top: 0;
+   }
+   .link-span {
+        color: $primary-color;
+        cursor: pointer;
    }
 </style>
