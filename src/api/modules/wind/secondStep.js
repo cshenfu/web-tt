@@ -3,6 +3,10 @@ import { publicService } from '@/api/base';
 export async function checkWindTowerFileData(data) {
     return await publicService.post('/web/project/checkWindFileData', data,{__isModifyHeader:true});
 }
+// 校验测风塔csv文件格式数据
+export async function checkWindTowerFileCsvData(data) {
+    return await publicService.post('/web/project/checkWindCsvFileData', data,{__isModifyHeader:true});
+}
 // 校验中尺度文件数据
 export async function checkWindMesoscaleFileData(data) {
     return await publicService.post('/web/check/checkMesoscaleFileData', data,{__isModifyHeader:true});
