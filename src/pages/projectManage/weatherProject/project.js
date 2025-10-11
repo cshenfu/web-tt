@@ -447,8 +447,11 @@ const PROJECT_STATUS = [
 // 项目类型
 const PROJECT_ITEMTYPE = [
     {
-        label:'AI测风塔分析',
-        value: PACKAGE_TYPE_TT.anemometer
+        label:'ERA5',
+        value: 1
+    }, {
+        label: '气象精灵数据',
+        value: 2
     }
 ]
 // 风电AI找风资源列表表头-我的项目
