@@ -22,7 +22,7 @@
                                                 <div
                                                     class="wind-head platform-head"
                                                 >
-                                                    <img src="@/assets/img/head/wind.png" alt="" />
+                                                    <img src="@/assets/img/head/tianji.png" alt="" />
                                                 </div>
                                         </span>
                                        <!-- <span
