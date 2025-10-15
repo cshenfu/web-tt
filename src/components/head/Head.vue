@@ -25,15 +25,6 @@
                                                     <img src="@/assets/img/head/tianji.png" alt="" />
                                                 </div>
                                         </span>
-                                       <!-- <span
-                                            @click="goPlatFrom('light')"
-                                        >
-                                                <div
-                                                    class="light-head platform-head"
-                                                >
-                                                    <img src="@/assets/img/head/light.png" alt="" />
-                                                </div>
-                                        </span> -->
                                     </li>
                                     <li>
                                         <!-- <i>天同平台</i> -->
@@ -235,6 +226,9 @@
     onBeforeMount(() => {
         menu.value = routes[0]['children'].filter((item) => !item.meta.isShowHeadMenu);
         console.log(menu.value);
+        eventBus.on('updateUserInfo', (val) => {
+            userName.value = val;
+        });
     });
     onMounted(() => {
         window.addEventListener('message', getMessageEvent);
@@ -279,5 +273,7 @@
         },
         { immediate: true, deep: true },
     );
-    onUnmounted(() => {});
+    onUnmounted(() => {
+        eventBus.off('updateUserInfo');
+    });
 </script>
