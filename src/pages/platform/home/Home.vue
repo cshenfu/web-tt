@@ -168,7 +168,6 @@
             }
         });
         if (route.query.origin) {
-            formLoading.value = true;
             console.log('五环平台过来的');
             window.opener.postMessage('weather', '*');
             setTimeout(() => {
