@@ -91,7 +91,6 @@
     import useAreaDataStore from '@/pinia/modules/areaData';
     import { setThemeVariables, themes } from '@/utils/theme.js';
     import Register from './Register.vue';
-    import localforage from 'localforage';
     const bucketname = ossClientInfo.bucketname; // 替换为你的OSS桶名
     const region = ossClientInfo.region; // 替换为你的OSS区域
     let areaDataStore = useAreaDataStore();
@@ -133,18 +132,9 @@
     const data = reactive({});
     // 获取同域名跨标签数据（获取登录信息）
     onBeforeMount(() => {
-        localforage.config({
-            driver: localforage.LOCALSTORAGE, // 指定使用的存储引擎，例如 localStorage
-            name: 'myApp', // 存储数据库的名称
-            version: 1.0, // 数据库版本号
-            storeName: 'keyvaluepairs', // 存储对象的仓库名称
-        });
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
         areaDataStore.allDataCount = {};
         setThemeVariables(themes.dark);
-        localforage.getItem('platFormMSG').then((val) => {
-            console.log('获取登录信息：' + val);
-        })
         window.addEventListener('message', (e) => {
             console.log('收到消息：' + e.data);
             if (e.data) {
