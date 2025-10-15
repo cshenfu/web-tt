@@ -180,6 +180,9 @@
             formLoading.value = true;
             console.log('五环平台过来的');
             window.opener.postMessage('weather', '*');
+            setTimeout(() => {
+                formLoading.value = false;
+            }, 1000);
         }
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });

@@ -60,6 +60,7 @@
         :messageType="messageType"
         @changeShowKey="TipsDialogVisible = false"
     ></projectPackage>
+    <img style="position: fixed; bottom: 48px;left: 50%;height: 24px;margin-left: -20px;" src="@/assets/img/head/guoqi.png" alt="" />
 </template>
 <script setup>
     import { ref, computed, watch, onMounted } from 'vue';

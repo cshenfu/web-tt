@@ -13,6 +13,8 @@
     import { onMounted, ref, watch } from 'vue';
     import pointIcon from '../../assets/img/mapIcon/pointIcon.png';
     import { tdKeyList } from '../../assets/js/static';
+    import { message } from 'ant-design-vue';
+    import isInChina from '@/utils/checkPointInChinaMainland';
     const emits = defineEmits(['getWeatherData', 'getCesiumMapScale']);
     const props = defineProps({
         roadKey: {
@@ -236,20 +238,42 @@
             if (isDraw.value) {
                 return false;
             }
-
             const position = await getSafePosition(event.position);
+            var cartographic = Cesium.Cartographic.fromCartesian(position);
+            var longitude = Cesium.Math.toDegrees(cartographic.longitude);
+            var latitude = Cesium.Math.toDegrees(cartographic.latitude);
+            console.log('底图点击事件', longitude, latitude);
+            const isInChinaMainland = isInChina(longitude, latitude);
+            if (!isInChinaMainland) {
+                message.error('目前仅支持中国陆上数据查询！');
+                return false;
+            }
             if (position) {
                 await flyToSafe(position);
                 addSurfacePoint(position);
             }
-            var cartographic = Cesium.Cartographic.fromCartesian(position);
-            var longitude = Cesium.Math.toDegrees(cartographic.longitude);
-            var latitude = Cesium.Math.toDegrees(cartographic.latitude);
             emits('toPostLngLat', {
                 lng: longitude,
                 lat: latitude,
             });
         }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+        // 鼠标移动获取地理坐标
+        handler.setInputAction(async function (movement) {
+            if (isDraw.value) {
+                return false;
+            }
+            const movePosition = viewer.scene.pickPosition(movement.endPosition);
+            if (movePosition) {
+                var cartographic = Cesium.Cartographic.fromCartesian(movePosition);
+                var longitude = Cesium.Math.toDegrees(cartographic.longitude);
+                var latitude = Cesium.Math.toDegrees(cartographic.latitude);
+                emits('toPostLngLat', {
+                    lng: longitude,
+                    lat: latitude,
+                    isMove: true,
+                });
+            }
+        }, Cesium.ScreenSpaceEventType.MOUSE_MOVE);
 
         // 获取地图缩放比例
         const calculateScale = () => {
@@ -286,24 +310,13 @@
                     calculateScale() ? (calculateScale() / 1000).toFixed(2) + 'km' : '--km',
                 );
             }
-            // console.log(result, lngLatPoint.value);
             if (result && result < 20000 && lngLatPoint.value) {
                 roadGeoJsonLoad(getCurrentExtent());
             }
         });
     };
-    const addWMSImagery = () => {
-        // http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=application/openlayers
-        // const provide = new Cesium.WebMapServiceImageryProvider({
-        //     url: 'http://localhost:8080/geoserver/weather/wms',
-        //     layers: 'weather:weather_43S_20230101-20240101',
-        //     // proxy: new Cesium.DefaultProxy('/proxy/'),
-        //     parameters: {
-        //         format: 'jpeg/png',
-        //         transparent: true,
-        //         service: 'WMS',
-        //     },
-        // });
+
+    const addImageryNew = () => {
         // resourceProvide = new Cesium.WebMapServiceImageryProvider({
         //     url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_451/wind',
         //     layers: 'raster',
@@ -314,59 +327,27 @@
         //         srs: 'EPSG:4326',
         //     },
         // });
-        // roadProvide = new Cesium.WebMapServiceImageryProvider({
-        //     url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_221/layer_src_line_wms?service=WMS',
-        //     layers: 'line',
-        //     request: 'GetMap',
+        // resourceProvide = new Cesium.WebMapServiceImageryProvider({
+        //     url: 'http://39.105.37.215:8080/geoserver/wind/gwc/service/wmts',
+        //     layers: 'wind:speed',
         //     parameters: {
         //         format: 'image/png',
         //         transparent: true,
         //         service: 'WMS',
-        //         params: '全国道路',
+        //         srs: 'EPSG:4326',
         //     },
         // });
-        // terrainMap = new Cesium.UrlTemplateImageryProvider({
-        //     url:
-        //         'http://t0.tianditu.gov.cn/ter_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ter&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' +
-        //         token,
-        //     credit: 'Tianditu2',
-        // });
-        // let imageURL1 =
-        //     'http://localhost:8080/geoserver/weather/wms?service=WMS&version=1.1.0&request=GetMap&layers=weather%3Aweather_43S_20230101-20240101&bbox=71.68045058053528%2C31.964594535201293%2C78.31954941946474%2C40.03876708123152&width=631&height=768&srs=EPSG%3A4326&format=application/openlayers#toggle';
-        // const tdtImageryProvider = new Cesium.UrlTemplateImageryProvider({
-        //     url: imageURL1,
-        //     credit: 'Tianditu',
-        // });
-        // resourceMapKey = viewer.imageryLayers.addImageryProvider(resourceProvide, 3);
-        // roadKey = viewer.imageryLayers.addImageryProvider(roadProvide, 7);
-        // terrainMapKey = viewer.imageryLayers.addImageryProvider(terrainMap, 11);
-        // roadKey.show = false;
-        // resourceMapKey.show = false;
-        // terrainMapKey.show = false;
-        // viewer.imageryLayers.addImageryProvider(provide);
-    };
-
-    const addImageryNew = () => {
-        resourceProvide = new Cesium.WebMapServiceImageryProvider({
-            url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_451/wind',
-            layers: 'raster',
-            parameters: {
-                format: 'image/png',
-                transparent: true,
-                service: 'WMS',
-                srs: 'EPSG:4326',
-            },
-        });
         // 加载矢量切片数据
-        // const geoserverRasterProvider = new Cesium.WebMapTileServiceImageryProvider({
-        //     url: 'http://124.70.98.207:8080/geoserver/gis/gwc/service/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=gis:geo_center_points&STYLE=&TILEMATRIXSET=EPSG:4326&FORMAT=image/png&TILEMATRIX=EPSG:4326:{TileMatrix}&TILEROW={TileRow}&TILECOL={TileCol}',
-        //     layer: 'gis:geo_center_points',
-        //     style: '',
-        //     format: 'image/png',
-        //     tileMatrixSetID: 'EPSG:4326',
-        //     tilingScheme: new Cesium.GeographicTilingScheme(), // 4326必须用GeographicTilingScheme
-        //     maximumLevel: 18,
-        // });
+        resourceProvide = new Cesium.WebMapTileServiceImageryProvider({
+            url: 'http://39.105.37.215:8080/geoserver/wind/gwc/service/wmts/rest/wind:speed/{style}/{TileMatrixSet}/{TileMatrixSet}:{TileMatrix}/{TileRow}/{TileCol}?format=image/png',
+            // url: 'http://39.105.37.215:8080/geoserver/wind/gwc/service/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=wind:speed&STYLE=&TILEMATRIXSET=EPSG:4326&FORMAT=image/png&TILEMATRIX=EPSG:4326:{TileMatrix}&TILEROW={TileRow}&TILECOL={TileCol}',
+            layer: 'wind:speed',
+            style: '',
+            format: 'image/png',
+            tileMatrixSetID: 'EPSG:4326',
+            tilingScheme: new Cesium.GeographicTilingScheme(), // 4326必须用GeographicTilingScheme
+            maximumLevel: 18,
+        });
 
         roadProvide = new Cesium.WebMapServiceImageryProvider({
             url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_221/layer_src_line_wms?service=WMS',
@@ -637,8 +618,6 @@
             { x: 1, y: 0, level: 2, boundBox: { minX: -135, minY: 45, maxX: -90, maxY: 90 } },
             { x: 0, y: 0, level: 2, boundBox: { minX: -180, minY: 45, maxX: -135, maxY: 90 } },
         ]);
-
-        // addWMSImagery();
 
         addImageryNew();
     };

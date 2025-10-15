@@ -330,3 +330,6 @@ $primary-color: var(--theme);
         }
     }
 }
+:deep(.ant-input-number-input) {
+    font-size: 13px;
+}
