@@ -135,25 +135,25 @@
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
         areaDataStore.allDataCount = {};
         setThemeVariables(themes.dark);
-        window.addEventListener('message', (e) => {
-            console.log('收到消息：' + e.data);
-            if (e.data) {
-                const sessionStorageData = JSON.parse(e.data);
-                for (const key in sessionStorageData) {
-                    if (Object.hasOwnProperty.call(sessionStorageData, key)) {
-                        const element = sessionStorageData[key];
-                        sessionStorage.setItem(key, element);
-                    }
-                }
-                formLoading.value = false;
-                loginSuccessEvent({
-                    data: {
-                        userId: sessionStorage.userId,
-                        isExistPackage: false,
-                    },
-                });
-            }
-        });
+        // window.addEventListener('message', (e) => {
+        //     console.log('收到消息：' + e.data);
+        //     if (e.data) {
+        //         const sessionStorageData = JSON.parse(e.data);
+        //         for (const key in sessionStorageData) {
+        //             if (Object.hasOwnProperty.call(sessionStorageData, key)) {
+        //                 const element = sessionStorageData[key];
+        //                 sessionStorage.setItem(key, element);
+        //             }
+        //         }
+        //         formLoading.value = false;
+        //         loginSuccessEvent({
+        //             data: {
+        //                 userId: sessionStorage.userId,
+        //                 isExistPackage: false,
+        //             },
+        //         });
+        //     }
+        // });
     });
 
     const loginBgLeft = ref(0);
@@ -176,14 +176,14 @@
         eventBus.on('loginResult', updateLoginResult);
         history.pushState(null, document.title, location.href);
         window.addEventListener('popstate', stopBackEvent);
-        if (route.query.origin) {
-            formLoading.value = true;
-            console.log('五环平台过来的');
-            window.opener.postMessage('weather', '*');
-            setTimeout(() => {
-                formLoading.value = false;
-            }, 1000);
-        }
+        // if (route.query.origin) {
+        //     formLoading.value = true;
+        //     console.log('五环平台过来的');
+        //     window.opener.postMessage('weather', '*');
+        //     setTimeout(() => {
+        //         formLoading.value = false;
+        //     }, 1000);
+        // }
         //console.log('3.-组件挂载到页面之后执行-------onMounted')
     });
     onBeforeUnmount(() => {

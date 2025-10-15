@@ -63,7 +63,7 @@
     <img style="position: fixed; bottom: 48px;left: 50%;height: 24px;margin-left: -20px;" src="@/assets/img/head/guoqi.png" alt="" />
 </template>
 <script setup>
-    import { ref, computed, watch, onMounted } from 'vue';
+    import { ref, computed, watch, onMounted, onBeforeMount } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { PACKAGE_TYPE_TT } from '@/assets/js/static';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
@@ -154,6 +154,28 @@
         }
         
     };
+    onBeforeMount(() => {
+        window.addEventListener('message', (e) => {
+            console.log('收到消息：' + e.data);
+            if (e.data) {
+                const sessionStorageData = JSON.parse(e.data);
+                for (const key in sessionStorageData) {
+                    if (Object.hasOwnProperty.call(sessionStorageData, key)) {
+                        const element = sessionStorageData[key];
+                        sessionStorage.setItem(key, element);
+                    }
+                }
+            }
+        });
+        if (route.query.origin) {
+            formLoading.value = true;
+            console.log('五环平台过来的');
+            window.opener.postMessage('weather', '*');
+            setTimeout(() => {
+                formLoading.value = false;
+            }, 1000);
+        }
+    })
 </script>
 <style scoped lang="scss">
     .platform-banner {
