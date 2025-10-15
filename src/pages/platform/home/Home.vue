@@ -172,9 +172,6 @@
         if (route.query.origin) {
             console.log('五环平台过来的');
             window.opener.postMessage('weather', '*');
-            setTimeout(() => {
-                formLoading.value = false;
-            }, 1000);
         }
     })
 </script>

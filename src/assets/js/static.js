@@ -61,14 +61,14 @@ const fileIconList = {
   // 天机平台地址配置
   const TJPlatform = {
     wind: {
-      development: 'https://testr.wh-ge.com/wh/login',
-      test: 'https://testr.wh-ge.com/wh/login',
-      production: 'https://qaiq.wh-ge.com/wh/login'
+      development: 'https://testr.wh-ge.com/styleAI/home',
+      test: 'https://testr.wh-ge.com/styleAI/home',
+      production: 'https://qaiq.wh-ge.com/styleAI/home'
     },
     light: {
-      development: 'https://testr.wh-ge.com/wh/login',
-      test: 'https://testr.wh-ge.com/wh/login',
-      production: 'https://qaiq.wh-ge.com/wh/login'
+      development: 'https://testr.wh-ge.com/light/home',
+      test: 'https://testr.wh-ge.com/wh/light/home',
+      production: 'https://qaiq.wh-ge.com/light/home'
     }
     
   }
