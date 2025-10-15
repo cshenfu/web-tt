@@ -68,6 +68,7 @@
     import { PACKAGE_TYPE_TT } from '@/assets/js/static';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
+    import eventBus from '@/utils/eventBus';
     const route = useRoute();
     const router = useRouter();
     const TipsDialogVisible = ref(false);
@@ -165,6 +166,7 @@
                         sessionStorage.setItem(key, element);
                     }
                 }
+                eventBus.emit('updateUserInfo', sessionStorage.getItem('userName'))
             }
         });
         if (route.query.origin) {
