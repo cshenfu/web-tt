@@ -135,6 +135,9 @@
         //console.log('2.组件挂载页面之前执行----onBeforeMount')
         areaDataStore.allDataCount = {};
         setThemeVariables(themes.dark);
+        localforage.getItem('platFormMSG').then((val) => {
+            console.log('获取登录信息：' + val);
+        })
         window.addEventListener('message', (e) => {
             console.log('收到消息：' + e.data);
             if (e.data) {
