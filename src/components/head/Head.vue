@@ -237,7 +237,7 @@
         console.log(menu.value);
     });
     onMounted(() => {
-        // window.addEventListener('message', getMessageEvent);
+        window.addEventListener('message', getMessageEvent);
         // 判断是否是开发环境
         isDevelopment.value = process.env.NODE_ENV === 'development';
         // 获取用户信息
