@@ -96,6 +96,7 @@ const valueToDataMap = new Map([
   [PACKAGE_TYPE.proposal, MEMO_LIST.proposal],
   [PACKAGE_TYPE.lightDefault, MEMO_LIST.lightDefault],
   [PACKAGE_TYPE_TT.anemometer, MEMO_LIST.anemometer],
+  [PACKAGE_TYPE_TT.weatherDownload, MEMO_LIST.weatherDownload],
 ])
 const allPackageData = ref([])
 const tabLists = ref([])
