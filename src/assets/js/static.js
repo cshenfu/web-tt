@@ -30,7 +30,7 @@ const fileIconList = {
     'light': 102,
     'weather': 103,
     'ERA5Download': 120,
-    'weatherDownload': 121,
+    'weatherDownload': 120,
   }
   // 天地图Key
   const tdKey = $config_tdKey;

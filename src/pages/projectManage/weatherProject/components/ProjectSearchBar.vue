@@ -7,7 +7,7 @@
             <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
                 <a-select
                     @dropdownVisibleChange="(e) => openDropDown(e, 'second')"
-                    v-model:value="searchKey.itemType"
+                    v-model:value="searchKey.dataType"
                     style="width: 140px; margin-right: 10px"
                     placeholder="数据类型"
                     allowClear
@@ -135,11 +135,9 @@ const areaCodeOptions = computed(() => {
     return areaDataStore.areaArr;
 });
 const searchKey = ref({
-    areaCode: [],
     projectStatus: null,
     dataTime: [],
-    projectName: '',
-    itemType: null,
+    dataType: null,
 });
 // 搜索
 const handleSearch = () => {

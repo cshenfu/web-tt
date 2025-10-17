@@ -113,7 +113,7 @@
         const points = ref([]);
         // 安全飞行参数配置
         const FLY_OPTIONS = {
-            MIN_HEIGHT: 500, // 最低观察高度（米）
+            MIN_HEIGHT: 1000, // 最低观察高度（米）
             PITCH_ANGLE: -90, // 俯视角（度）
             DURATION: 2.5, // 飞行时间（秒）
         };
@@ -245,7 +245,7 @@
             console.log('底图点击事件', longitude, latitude);
             const isInChinaMainland = isInChina(longitude, latitude);
             if (!isInChinaMainland) {
-                message.error('目前仅支持中国陆上数据查询！');
+                message.error('暂不支持该区域数据查询！');
                 return false;
             }
             if (position) {
@@ -339,15 +339,17 @@
         // });
         // 加载矢量切片数据
         resourceProvide = new Cesium.WebMapTileServiceImageryProvider({
-            url: 'http://39.105.37.215:8080/geoserver/wind/gwc/service/wmts/rest/wind:speed/{style}/{TileMatrixSet}/{TileMatrixSet}:{TileMatrix}/{TileRow}/{TileCol}?format=image/png',
+            url: 'https://windmap.wh-ge.com/geoserver/wind/gwc/service/wmts/rest/wind:speed/{TileMatrixSet}/{TileMatrixSet}:{TileMatrix}/{TileRow}/{TileCol}?format=image/png&alpha=0.1',
             // url: 'http://39.105.37.215:8080/geoserver/wind/gwc/service/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=wind:speed&STYLE=&TILEMATRIXSET=EPSG:4326&FORMAT=image/png&TILEMATRIX=EPSG:4326:{TileMatrix}&TILEROW={TileRow}&TILECOL={TileCol}',
             layer: 'wind:speed',
-            style: '',
             format: 'image/png',
+            style: '',
             tileMatrixSetID: 'EPSG:4326',
             tilingScheme: new Cesium.GeographicTilingScheme(), // 4326必须用GeographicTilingScheme
             maximumLevel: 18,
         });
+
+        
 
         roadProvide = new Cesium.WebMapServiceImageryProvider({
             url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_221/layer_src_line_wms?service=WMS',
@@ -360,14 +362,26 @@
                 params: '全国道路',
             },
         });
-        terrainMap = new Cesium.UrlTemplateImageryProvider({
-            url:
-                'https://t7.tianditu.gov.cn/ter_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ter&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' +
-                token,
-            credit: 'Tianditu2',
-        });
+
+
+        // 高程底图切片数据
+        const xyzDemProvider = new Cesium.UrlTemplateImageryProvider({
+            url: 'https://gis.wh-ge.com/data/dem/{z}/{x}/{y}.png',
+            maximumLevel: 18,
+            minimumLevel: 1,
+            credit: 'dem',
+        })
+        // const demLayer = viewer.imageryLayers.addImageryProvider(xyzDemProvider);
+        // demLayer.show = true;
+
+        // terrainMap = new Cesium.UrlTemplateImageryProvider({
+        //     url:
+        //         'https://t7.tianditu.gov.cn/ter_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ter&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' +
+        //         token,
+        //     credit: 'Tianditu2',
+        // });
         // viewer.imageryLayers.addImageryProvider(geoserverRasterProvider, 11);
-        layerManager.addLayer(terrainMap, '地形图', 'ziyuantupuxuanzhong', 'ziyuantupumoren');
+        layerManager.addLayer(xyzDemProvider, '地形图', 'ziyuantupuxuanzhong', 'ziyuantupumoren');
         layerManager.addLayer(
             resourceProvide,
             '资源图谱',
@@ -382,6 +396,10 @@
         // 添加图层
         addLayer: function (provider, name, iconName, iconNameActive) {
             const layer = viewer.imageryLayers.addImageryProvider(provider);
+            console.log(name)
+            if (name == '资源图谱') {
+                layer.alpha = 0.6
+            }
             layer.show = false;
             this.layers.push({
                 layer: layer,
@@ -460,26 +478,26 @@
         },
     };
 
-    const addImagery = () => {
-        //天地图影像
+    // const addImagery = () => {
+    //     //天地图影像
 
-        let imageURL1 =
-            'http://t7.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' +
-            token;
-        let imageURL2 =
-            'http://t7.tianditu.gov.cn/cia_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' +
-            token;
-        const tdtImageryProvider = new Cesium.UrlTemplateImageryProvider({
-            url: imageURL1,
-            credit: 'Tianditu',
-        });
-        const tdtImageryProvider2 = new Cesium.UrlTemplateImageryProvider({
-            url: imageURL2,
-            credit: 'Tianditu2',
-        });
-        viewer.imageryLayers.addImageryProvider(tdtImageryProvider);
-        viewer.imageryLayers.addImageryProvider(tdtImageryProvider2);
-    };
+    //     let imageURL1 =
+    //         'http://t7.tianditu.gov.cn/img_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=img&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' +
+    //         token;
+    //     let imageURL2 =
+    //         'http://t7.tianditu.gov.cn/cia_w/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=cia&STYLE=default&TILEMATRIXSET=w&FORMAT=tiles&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}&tk=' +
+    //         token;
+    //     const tdtImageryProvider = new Cesium.UrlTemplateImageryProvider({
+    //         url: imageURL1,
+    //         credit: 'Tianditu',
+    //     });
+    //     const tdtImageryProvider2 = new Cesium.UrlTemplateImageryProvider({
+    //         url: imageURL2,
+    //         credit: 'Tianditu2',
+    //     });
+    //     viewer.imageryLayers.addImageryProvider(tdtImageryProvider);
+    //     viewer.imageryLayers.addImageryProvider(tdtImageryProvider2);
+    // };
     const add3DImagery = () => {
         // 叠加影像服务
         var imgMap = new Cesium.UrlTemplateImageryProvider({
@@ -490,14 +508,22 @@
         });
         viewer.imageryLayers.addImageryProvider(imgMap);
 
-        // 叠加国界服务
-        var iboMap = new Cesium.UrlTemplateImageryProvider({
-            url: tdtUrl + 'DataServer?T=ibo_w&x={x}&y={y}&l={z}&tk=' + token,
-            subdomains: subdomains,
-            tilingScheme: new Cesium.WebMercatorTilingScheme(),
-            maximumLevel: 10,
-        });
-        viewer.imageryLayers.addImageryProvider(iboMap);
+        // // 叠加国界服务
+        // var iboMap = new Cesium.UrlTemplateImageryProvider({
+        //     url: tdtUrl + 'DataServer?T=ibo_w&x={x}&y={y}&l={z}&tk=' + token,
+        //     subdomains: subdomains,
+        //     tilingScheme: new Cesium.WebMercatorTilingScheme(),
+        //     maximumLevel: 10,
+        // });
+        // viewer.imageryLayers.addImageryProvider(iboMap);
+
+        // var imgMap = new Cesium.UrlTemplateImageryProvider({
+        //     url: 'https://api.tianditu.gov.cn/staticimage?tk=' + token,
+        //     subdomains: subdomains,
+        //     tilingScheme: new Cesium.WebMercatorTilingScheme(),
+        //     maximumLevel: 18,
+        // });
+        // viewer.imageryLayers.addImageryProvider(imgMap);
 
         // 叠加地形服务
         var terrainUrls = new Array();

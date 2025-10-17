@@ -16,60 +16,34 @@
         STOP(4, "计算终止", List.of(5, 6)),
         FINISH(5, "已完成", List.of(9)); -->
             <template #projectStatus="record">
-                <!-- 状态为1的草稿数据 -->
-                <div class="status-tag default-icon" v-if="record.projectStatus == 1">草稿</div>
-                <!-- 计算中（包含： 初始化、计算中、文件待解析、计算完成） -->
-                <div
-                    v-if="record.projectStatus == 3"
-                    class="status-content"
-                    @click.stop="goToResult(record)"
-                >
-                    <div class="status-tag compute-icon">计算中</div>
-                    <div class="long-time">( 预计还剩 {{ record.unDoneHours }} 个小时 )</div>
-                </div>
-                <!-- 排队中 -->
-                <div
-                    v-if="record.projectStatus == 2"
-                    class="status-tag pending-icon status-content"
-                    @click.stop="goToResult(record)"
-                >
-                    排队中
-                </div>
-                <!-- 计算终止（包含：异常暂停、计算终止） -->
-                <div style="display: flex; align-items: center" v-if="record.projectStatus == 4">
-                    <div
-                        class="status-content status-tag error-icon"
-                        @click.stop="goToResult(record)"
-                        style="margin-right: 8px"
-                    >
-                        计算终止
-                    </div>
-                    <a-popover placement="topRight" v-if="record.reason">
-                        <template #content>
-                            <p class="error-reason">{{ record.reason }}</p>
-                        </template>
-                        <iconpark-icon
-                            name="bangzhu"
-                            class="reason-icon"
-                            style="cursor: pointer"
-                        ></iconpark-icon>
-                    </a-popover>
-                </div>
-                <!-- 审核计算已完成 -->
-                <div
-                    class="status-tag finish-icon status-content"
-                    v-if="record.projectStatus == 5"
-                    @click.stop="goToResult(record)"
-                    >已完成</div
-                >
+                <template v-if="record.status == 1">
+                    <a-progress
+                    :stroke-color="{
+                        '0%': '#108ee9',
+                        '100%': '#87d068',
+                    }"
+                    :percent="42.4"
+                    :show-info="false"
+                    />
+                    <span style="font-size: 12px;color: #999">预计14分钟</span>
+                </template>
+                <template v-else-if="record.status == 2">
+                    <a-progress
+                    :percent="100"
+                    />
+                </template>
+                <template v-else-if="record.status == 3">
+                    <a-progress
+                    :stroke-color="{
+                        '0%': '#108ee9',
+                        '100%': '#87d068',
+                    }"
+                    :percent="100"
+                    />
+                </template>
             </template>
-            <template #projectName="record">
-                <a-popover overlay-class-name="name-popover-self">
-                    <template #content>
-                        {{ record.projectName }}
-                    </template>
-                    <div class="ellipsis-text-name">{{ record.projectName }}</div>
-                </a-popover>
+            <template #longitude="record">
+                {{ record.longitude + '，' + record.latitude }}
             </template>
             <template #areaCode="record">
                 <template v-if="record.provinceName">{{ record.provinceName }}/</template>
@@ -85,12 +59,18 @@
                         : '--'
                 }}</div>
             </template>
+            <template #fileName="record">
+                {{ record.objectKey ? record.objectKey.split('/')[record.objectKey.split('/').length - 1] : '--' }}
+            </template>
             <template #operation="record">
                 <!-- 只有审核计算完成、计算终止状态才显示按钮 -->
                 <div class="operation-btn">
-                    <span class="operation-btn-item" @click="goToProjectDetail(record)">
-                        查看
-                    </span>
+                    <template v-if="record.status == 2">
+                        <span class="operation-btn-item" @click="downFileEvent(record.id)">下载</span>
+                    </template>
+                    <template v-else-if="record.status == 3">
+                        <span>已过期</span>
+                    </template>
                 </div>
                 <div
                     class="operation-btn"
@@ -108,6 +88,7 @@
                         删除
                     </span>
                 </div>
+
             </template>
         </table-list>
         <!-- 删除项目 -->
@@ -151,6 +132,9 @@
     import { postLog } from '@/api/modules/userLog.js';
     import { getProjectListIsCheck } from '@/api/modules/home.js';
     import usePublicDataStore from '@/pinia/modules/public';
+
+    import {getDownloadFile} from '@/api/modules/weather.js'
+
     const publicDataStore = usePublicDataStore()
     const ossUpload = useOssUpload();
     const props = defineProps({
@@ -224,7 +208,8 @@
     // 初始化数据
     const initData = async () => {
         dataList.value = [];
-        searchCont.value.itemType = PACKAGE_TYPE_TT['weather'];
+        // searchCont.value.itemType = PACKAGE_TYPE_TT['weather'];
+        console.log(searchCont.value, '搜索格式处理');
         searchCont.value.userId = sessionStorage.getItem('userId');
         let { initDataList } = await useProjectHandle();
         const fieldsToCheck = [
@@ -240,7 +225,7 @@
             'internalRateReturnBeforeTax',
             'itemType'
         ];
-        await initDataList(searchCont.value, page, props.itemType).then((res) => {
+        await initDataList(searchCont.value, page).then((res) => {
             dataList.value = res.dataLists.value.map((item) => {
                 return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
             });
@@ -248,6 +233,15 @@
             loading.value = res.loading.value;
         });
     };
+
+    // 下载文件
+    const downFileEvent = (id) => {
+        getDownloadFile(id).then((res) => {
+            if (res.code === 200) {
+                window.open(res.data);
+            }
+        });
+    }
     // 查看项目
     const goToProjectDetail = (record) => {
         router.push({
