@@ -267,7 +267,7 @@
     const isShowAddressResult = ref(false);
     const addressResult = ref([]);
     const cesiumMapRef = ref(null);
-    const mapSearchValue = ref('112.15212,39.272034');
+    const mapSearchValue = ref('');
     const weatherResultKey = ref(false);
     // 文件上传常量start
     const weatherFileRef = ref(null);
