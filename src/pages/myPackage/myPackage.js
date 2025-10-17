@@ -83,6 +83,11 @@ const MEMO_LIST= {
             content:' 1、创建新项目记为消耗1次'
         }
     ],
+    'weatherDownload': [
+        {
+            content:' 1、创建下载任务成功记为消耗1次'
+        }
+    ]
 }
 export  {
     OPENGING_RECORD_TABLE_LIST_CLOUMN,

@@ -1,6 +1,6 @@
 import {ref,onBeforeMount} from 'vue';
 import {removeEmpty,getAreaName,getAreaData} from './project'
-import {getProjectList} from '@/api/modules/wind/anemometer/project'
+import {getProjectList} from '@/api/modules/weather'
 import useAreaDataStore from '@/pinia/modules/areaData'
 import { checkPackageEffective } from '@/api/modules/reportIndex.js';
 import { message, Modal } from 'ant-design-vue';
@@ -25,7 +25,8 @@ export async  function  useProjectHandle() {
             pageNo: page.value.pageNo,
             pageSize: page.value.pageSize,
             itemType: searchKey.itemType, // 项目类型
-            userId: sessionStorage.getItem('userId'),
+            companyId: sessionStorage.getItem('userId'),
+            dataType: searchKey.dataType || '',
         };
         if (itemType) {
             searchData.itemType = itemType;

@@ -4,23 +4,23 @@ import {PACKAGE_TYPE_TT} from '@/assets/js/static'
 const MY_TABLE_LIST_CLOUMN = [
     {
         title: '数据发起下载时间',
-        dataIndex: 'projectCode',
-        width: 200,
+        scopedSlots: 'createTime',
+        width: 160,
     },
     {
         title: '数据类型',
-        scopedSlots: 'itemType',
-        width: 150,
+        dataIndex: 'dataTypeString',
+        width: 120,
     },
     {
         title: '经纬度',
-        width: 150,
-        scopedSlots: 'projectName',
+        width: 170,
+        scopedSlots: 'longitude',
     },
     {
         title: '所属位置',
-        width: 250,
-        scopedSlots: 'areaCode',
+        width: 200,
+        dataIndex: 'address',
     },
     {
         title: '数据处理进度',
@@ -30,7 +30,7 @@ const MY_TABLE_LIST_CLOUMN = [
     {
         title: '数据名称',
         width: 170,
-        scopedSlots: 'createTime',
+        scopedSlots: 'fileName',
     },
     {
         title: '操作',
@@ -447,8 +447,11 @@ const PROJECT_STATUS = [
 // 项目类型
 const PROJECT_ITEMTYPE = [
     {
-        label:'AI测风塔分析',
-        value: PACKAGE_TYPE_TT.anemometer
+        label:'ERA5',
+        value: 1
+    }, {
+        label: '气象精灵数据',
+        value: 2
     }
 ]
 // 风电AI找风资源列表表头-我的项目

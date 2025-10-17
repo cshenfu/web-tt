@@ -1,7 +1,6 @@
 <template>
     <div class="weather-home-content">
         <div class="weather-map-template">
-            <!-- <cesiumMap1></cesiumMap1> -->
             <cesiumMap
                 ref="cesiumMapRef"
                 @toPostLngLat="getDataFromClick"
@@ -25,7 +24,7 @@
                             ></iconpark-icon>
                             <iconpark-icon size="11" name="zifulan" v-else></iconpark-icon>
                         </span>
-                        <span
+                        <!-- <span
                             @click="(activeIndex = 1), clearWeatherData()"
                             :class="
                                 activeIndex == 1 ? 'search-type search-type-active' : 'search-type'
@@ -36,7 +35,7 @@
                                 v-if="activeIndex == 1"
                             ></iconpark-icon>
                             <iconpark-icon name="shangchuanlan" v-else></iconpark-icon>
-                        </span>
+                        </span> -->
                         <span class="search-input" v-if="activeIndex == 0">
                             <a-input
                                 v-model:value="mapSearchValue"
@@ -51,7 +50,7 @@
                             <span
                                 class="search-file-delete"
                                 v-if="weatherFileInfo.length"
-                                @click.stop="clearWeatherData(), (weatherResultKey = false)"
+                                @click.stop="clearWeatherData()"
                             >
                                 <iconpark-icon name="shanchu"></iconpark-icon>
                             </span>
@@ -84,8 +83,11 @@
                         v-if="weatherPointLngLat.length && weatherResultKey"
                     >
                         <div class="result-box-header">
-                            <iconpark-icon name="dingwei"></iconpark-icon>
+                            <iconpark-icon name="dingwei" style="color: #0389ea"></iconpark-icon>
                             <div>
+                                <span style="position: absolute;right: 0px;cursor: pointer;" @click="weatherResultKey = false">
+                                    <iconpark-icon :size="10" name="cha"></iconpark-icon>
+                                </span>
                                 <p>{{ weatherPointAddress }}</p>
                                 <p>
                                     <span>经纬度</span>
@@ -98,22 +100,24 @@
                                     <span>轮毂高度</span>
                                     <a-input-number
                                         :controls="false"
-                                        v-model:value="value1"
-                                        :min="100"
+                                        v-model:value="hubHeight"
+                                        :min="50"
                                         :max="200"
+                                        @blur="hubHeightChangeEvent"
                                         style="width: 174px; margin-right: 8px"
                                     >
                                         <template #addonAfter> m </template>
                                     </a-input-number>
-                                    <span>100~200</span>
+                                    <span>50~200</span>
                                 </p>
                             </div>
                         </div>
                         <div class="result-box-download">
                             <span>数据下载</span>
-                            <i @click="downloadFileData(PACKAGE_TYPE_TT['ERA5Download'])"
+                            <!-- <i @click="downloadFileData(PACKAGE_TYPE_TT['ERA5Download'])"
                                 >ERA5数据</i
-                            >
+                            > -->
+                            <i @click="downloadFileData()">ERA5数据</i>
                             <i @click="downloadFileData(PACKAGE_TYPE_TT['weatherDownload'])"
                                 >气象精灵数据</i
                             >
@@ -122,11 +126,14 @@
                             <ul>
                                 <li v-for="item in weatherResultData" :key="item.code">
                                     <span>{{ item.name }}</span>
-                                    <span>{{ item.value }}</span>
+                                    <span>{{ item.value }} {{ item['code'] == 'winds' && item.value ? '± 0.75' : '' }}</span>
                                 </li>
                             </ul>
-                            <header>风向玫瑰图</header>
-                            <echartsRadar class="echartsRadar"></echartsRadar>
+                            <div class="loading-template" v-if="weatherResultLoading">
+                                <a-spin />
+                            </div> 
+                            <!-- <header>风向玫瑰图</header>
+                            <echartsRadar class="echartsRadar"></echartsRadar> -->
                         </div>
                     </div>
                     <!-- 操作地图面板 -->
@@ -184,7 +191,7 @@
                                 :key="address.poiType"
                                 @click.stop="flyTo(address)"
                             >
-                                <img src="@/assets/img/address.png" alt="">
+                                <img src="@/assets/img/address.png" alt="" />
                                 <span>{{ address.name }}--{{ address.address }}</span>
                             </li>
                         </ul>
@@ -198,8 +205,10 @@
                         </div>
                         <div class="measuringScale">
                             <span>{{ cesiumMapScale }}</span>
-                            <i v-if="!weatherPointLngLat.length">--</i>
-                            <i v-else>{{ weatherPointLngLat[0] }},{{ weatherPointLngLat[1] }}</i>
+                            <i v-if="!mouseMovePointLngLat.length">--</i>
+                            <i v-else
+                                >{{ mouseMovePointLngLat[0] }},{{ mouseMovePointLngLat[1] }}</i
+                            >
                         </div>
                     </div>
                 </div>
@@ -234,12 +243,19 @@
     import { useOssUpload } from '@/components/ossClient/modifytUpload';
     import { message, Modal } from 'ant-design-vue';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
+    import isInChinaMainlandPrecise from '@/utils/checkPointInChinaMainland';
+
+    import {
+        getHasDownloadHistory,
+        postCreateDownloadTask,
+        getHeightAndDetail,
+    } from '@/api/modules/weather';
+
+    const weatherResultLoading = ref(false);
     const roadKey = ref(false);
     const resourceMapKey = ref(false);
     const terrainMapKey = ref(false);
-    const value1 = ref(115); // 轮毂高度变量
-    let fieldFanDataStore = usefieldFanDataStore();
-    const cesiumMapShow = ref(false);
+    const hubHeight = ref(100); // 轮毂高度变量
     const activeIndex = ref(0);
     const publicDataStore = usePublicDataStore();
     const ossUpload = useOssUpload('fd/');
@@ -247,12 +263,11 @@
     const router = useRouter();
     const messageType = ref(4);
     const customInfos = ref();
-    const isShowLoading = ref(false);
     const TipsDialogVisible = ref(false);
     const isShowAddressResult = ref(false);
     const addressResult = ref([]);
     const cesiumMapRef = ref(null);
-    const mapSearchValue = ref('112.15212,39.272034');
+    const mapSearchValue = ref('');
     const weatherResultKey = ref(false);
     // 文件上传常量start
     const weatherFileRef = ref(null);
@@ -284,38 +299,41 @@
             name: '3D地形',
         },
     ]);
+    // 鼠标移动实时坐标
+    const mouseMovePointLngLat = ref([]);
+    // 点击点位坐标
     const weatherPointLngLat = ref([]);
     const weatherPointAddress = ref();
     const weatherResultData = ref([
         {
             name: '海拔高度（m）',
-            code: 'value1',
-            value: 1878,
+            code: 'altitude',
+            value: '',
         },
         {
             name: '平均风速（m/s）',
-            code: 'value2',
-            value: '7.63',
+            code: 'winds',
+            value: '',
         },
         {
             name: '空气密度（kg/m³）',
-            code: 'value3',
-            value: 1.054,
+            code: 'density',
+            value: '',
         },
         {
             name: '平均风功率密度（W/m²）',
-            code: 'value4',
-            value: 493,
+            code: 'powerDensity',
+            value: '',
         },
         {
             name: 'Weibull A（m/s）',
-            code: 'value5',
-            value: 8.596,
+            code: 'weibullA',
+            value: '',
         },
         {
             name: 'Weibull K',
-            code: 'value6',
-            value: 1.883,
+            code: 'weibullK',
+            value: '',
         },
     ]);
     const cesiumMapScale = ref('--km');
@@ -414,7 +432,7 @@
         });
     };
     const clearWeatherData = () => {
-        weatherResultKey.value = false;
+        // weatherResultKey.value = false;
         weatherFileData.value = [];
         weatherFile.value = [];
         weatherFileInfo.value = [];
@@ -522,25 +540,100 @@
         const result = await proFormatKMLFile(file);
         console.log(result);
     };
-
-    // 下载数据（需要验证套餐）
-    const downloadFileData = async (itemType) => {
-        // 进入前验证用户服务是否失效，失效给出相应提示
-        const params = {
-            companyId: sessionStorage.getItem('userId'),
-            itemType: itemType,
-        };
-        const data = await checkPackageEffective(params, itemType);
-        if (data && data.code == 200) {
-            sessionStorage.setItem('isInitiate', data.data.isInitiate);
-            if (data.data.isInitiate) {
-                // 下载数据
+    // 更改轮毂高度需要重新请求后台获取气象数据
+    const hubHeightChangeEvent = () => {
+        weatherPointLngLat.value.length &&
+            getWeatherData({
+                lng: weatherPointLngLat.value[0],
+                lat: weatherPointLngLat.value[1],
+            });
+    };
+    // 创建下载任务
+    const createDownloadTask = async (params) => {
+        // 判断用户之前是否下载过这个点位气象数据
+        // getHasDownloadHistory,
+        // postCreateDownloadTask,
+        const isDownload = await getHasDownloadHistory(params)
+        if (isDownload.code === 200) {
+            if (isDownload.data) {
+                // 代表用户之前下载过这个点位气象数据，需要引导用户去下载列表页面查看下载进度
+                // 当前版本ERA5数据用户免费下载
+                Modal.warning({
+                    closable: true,
+                    title: '操作提示',
+                    content: '系统检测到您之前已下载过该点位气象数据，可前去下载列表页面查看下载进度！',
+                    okText: '前去查看',
+                    autoFocusButton: null,
+                    onOk: () => {
+                        router.push({
+                            path: '/platform/weatherDownload',
+                        });
+                    },
+                });
             } else {
-                if (data.data.notInitiateType) {
-                    messageType.value = data.data.notInitiateType;
-                    TipsDialogVisible.value = true;
+                // 没有下载过，创建下载任务
+                const res = await postCreateDownloadTask(params);
+                if (res.code === 200) {
+                    Modal.info({
+                        closable: true,
+                        title: '操作提示',
+                        content: '数据下载任务创建成功，您可去下载列表页面查看下载进度！',
+                        okText: '前去查看',
+                        autoFocusButton: null,
+                        onOk: () => {
+                            router.push({
+                                path: '/platform/weatherDownload',
+                            });
+                        },
+                    });
                 }
             }
+        }
+    };
+    // 下载数据前处理工作（需要验证套餐）
+    const downloadFileData = async (itemType) => {
+        if (
+            !(
+                weatherPointLngLat.value[0] &&
+                weatherPointLngLat.value[1] &&
+                hubHeight.value
+            )
+        ) {
+            message.error('请完整填写要查询的经纬度坐标和轮毂高度信息！');
+            return false;
+        }
+        const index = weatherResultData.value.findIndex((ele) => ele.code == ['winds']);
+        const obj = {
+            companyId: sessionStorage.getItem('userId'),
+            dataType: itemType ? 2 : 1,
+            latitude: weatherPointLngLat.value[0],
+            longitude: weatherPointLngLat.value[1],
+            address: weatherPointAddress.value,
+            eachHeightSpeed: weatherResultData.value[index]['value'] || '',
+            height: hubHeight.value,
+        };
+        if (itemType) {
+            // 下载气象精灵进入前验证用户服务是否失效，失效给出相应提示
+            const params = {
+                companyId: sessionStorage.getItem('userId'),
+                itemType: itemType,
+            };
+            const data = await checkPackageEffective(params, itemType);
+            if (data && data.code == 200) {
+                sessionStorage.setItem('isInitiate', data.data.isInitiate);
+                if (data.data.isInitiate) {
+                    // 气象精灵数据下载
+                    createDownloadTask(obj);
+                } else {
+                    if (data.data.notInitiateType) {
+                        messageType.value = data.data.notInitiateType;
+                        TipsDialogVisible.value = true;
+                    }
+                }
+            }
+        } else {
+            // ERA5数据下载
+            createDownloadTask(obj);
         }
     };
     function isLonLat(str) {
@@ -559,17 +652,34 @@
 
         return isLonValid && isLatValid;
     }
+    const formatStr = (str) => {
+        let newStr = str.trim();
+        newStr = str.replace(/[\s\n\r]/g, '');
+        newStr = str.replace(/[,，]/g, ',');
+        return newStr;
+    }
     // 经纬度或者地址关键字获取经纬度进行定位
     const searchFlyTo = () => {
         isShowAddressResult.value = false;
-        weatherResultKey.value = false;
+        // weatherResultKey.value = false;
         if (!mapSearchValue.value) {
             return false;
         } else {
-            if (isLonLat(mapSearchValue.value)) {
+            mapSearchValue.value = formatStr(mapSearchValue.value);
+            console.log(/[\u4E00-\u9FA5\uF900-\uFA2D]/.test(mapSearchValue.value));
+            if (
+                isLonLat(mapSearchValue.value) &&
+                !/[\u4E00-\u9FA5\uF900-\uFA2D]/.test(mapSearchValue.value)
+            ) {
                 const [lon, lat] = mapSearchValue.value.split(',');
                 console.log(lon, lat);
-                cesiumMapRef.value.flyToCenter({ x: lon, y: lat, z: 5000 });
+                const isInChinaland = isInChinaMainlandPrecise(lon, lat);
+                if (!isInChinaland) {
+                    message.error(`目前暂不支持当前区域数据查询！`);
+                    mapSearchValue.value = '';
+                    return false;
+                }
+                cesiumMapRef.value.flyToCenter({ x: lon, y: lat, z: 6000 });
                 // 调用经纬度获取点位风数据
                 weatherPointLngLat.value = [lon, lat];
                 // 调用经纬度获取点位风数据
@@ -584,13 +694,17 @@
             } else {
                 axios
                     .get(
-                        `https://api.tianditu.gov.cn/v2/search?postStr={"keyWord":"${mapSearchValue.value}","level":12,"mapBound":"-180,-90,180,90","queryType":7,"start":0,"count":15}&type=query&tk=` +
+                        `https://api.tianditu.gov.cn/v2/search?postStr={"keyWord":"${mapSearchValue.value}","level":1,"mapBound":"-180,-90,180,90","queryType":7,"start":0,"count":20,"show": 1}&type=query&tk=` +
                             '73d12bf9ba3a754d082c3187012ae118',
                     )
                     .then((res) => {
                         console.log(res);
+                        if (res.data?.resultType == 1 || res.data?.resultType == 5) {
+                            addressResult.value = res.data?.pois || res.data?.lineData;
+                            isShowAddressResult.value = true;
+                        } else if (res.data?.resultType == 2) {
+                        }
                         addressResult.value = res.data?.pois || res.data?.lineData;
-                        isShowAddressResult.value = true;
                     });
             }
         }
@@ -617,18 +731,43 @@
     };
     // 拿到经纬度坐标请求气候数据
     const getWeatherData = async (lngLat) => {
+        if (!hubHeight.value) {
+            return false;
+        }
+        weatherResultLoading.value = true;
         console.log(lngLat, '经纬度坐标');
         weatherPointLngLat.value = [(lngLat.lng * 1).toFixed(6), (lngLat.lat * 1).toFixed(6)];
-        weatherResultKey.value = true;
+        const res = await getHeightAndDetail({
+            lng: weatherPointLngLat.value[0],
+            lat: weatherPointLngLat.value[1],
+            height: hubHeight.value,
+        });
+        if (res.code == 200 && res.data) {
+            console.log(res);
+            for (let i = 0; i < weatherResultData.value.length; i++) {
+                const ele = weatherResultData.value[i];
+                ele['value'] = res.data[ele['code']] || '--';
+            }
+            weatherResultLoading.value = false;
+            weatherResultKey.value = true;
+        } else {
+            weatherResultLoading.value = false;
+        }
     };
     // 来自地图点击事件
     const getDataFromClick = (lngLat) => {
-        clearWeatherData();
-        activeIndex.value = 0;
-        weatherPointLngLat.value = [(lngLat.lng * 1).toFixed(6), (lngLat.lat * 1).toFixed(6)];
-        mapSearchValue.value = `${weatherPointLngLat.value[0]},${weatherPointLngLat.value[1]}`;
-        getWeatherData(lngLat);
-        getAddress(lngLat.lng, lngLat.lat);
+        if (lngLat.isMove) {
+            // 鼠标滑动获取地理经纬度
+            mouseMovePointLngLat.value = [(lngLat.lng * 1).toFixed(6), (lngLat.lat * 1).toFixed(6)];
+        } else {
+            // 鼠标点击获取地理经纬度
+            clearWeatherData();
+            activeIndex.value = 0;
+            weatherPointLngLat.value = [(lngLat.lng * 1).toFixed(6), (lngLat.lat * 1).toFixed(6)];
+            mapSearchValue.value = `${weatherPointLngLat.value[0]},${weatherPointLngLat.value[1]}`;
+            getWeatherData(lngLat);
+            getAddress(lngLat.lng, lngLat.lat);
+        }
     };
     // 获取地图比例尺
     const getCesiumMapScale = (value) => {

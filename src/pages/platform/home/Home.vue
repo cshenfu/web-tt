@@ -47,10 +47,9 @@
                     <div class="gutter-box-desc">
                         气象精灵平台是一款面向风电场选址与资源评估场景打造的智能化气象数据服务工具，充分融合最新的AI模型能力与行业专业算法，为新能源项目提供精准、高效的风资源支撑。主要功能包括风资源图谱，提供气象精灵数据、ERA5中尺度数据下载服务。
                     </div>
-                    <button v-if="isDevelopment" class="gutter-box-button" @click="goJump('/weatherAI')">
+                    <button class="gutter-box-button" @click="goJump('/weatherAI')">
                         去使用
                     </button>
-                    <div v-else style="width: 250px;height: 40px;line-height: 40px;margin: 128px auto 0;" class="gutter-box-item gutter-box-item-disabled">去使用</div>  
                 </div>
             </a-col>
         </a-row>
@@ -60,13 +59,15 @@
         :messageType="messageType"
         @changeShowKey="TipsDialogVisible = false"
     ></projectPackage>
+    <img style="position: fixed; bottom: 48px;left: 50%;height: 24px;margin-left: -20px;" src="@/assets/img/head/guoqi.png" alt="" />
 </template>
 <script setup>
-    import { ref, computed, watch, onMounted } from 'vue';
+    import { ref, computed, watch, onMounted, onBeforeMount } from 'vue';
     import { useRoute, useRouter } from 'vue-router';
     import { PACKAGE_TYPE_TT } from '@/assets/js/static';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
+    import eventBus from '@/utils/eventBus';
     const route = useRoute();
     const router = useRouter();
     const TipsDialogVisible = ref(false);
@@ -153,6 +154,25 @@
         }
         
     };
+    onBeforeMount(() => {
+        window.addEventListener('message', (e) => {
+            console.log('收到消息：' + e.data);
+            if (e.data) {
+                const sessionStorageData = JSON.parse(e.data);
+                for (const key in sessionStorageData) {
+                    if (Object.hasOwnProperty.call(sessionStorageData, key)) {
+                        const element = sessionStorageData[key];
+                        sessionStorage.setItem(key, element);
+                    }
+                }
+                eventBus.emit('updateUserInfo', sessionStorage.getItem('userName'))
+            }
+        });
+        if (route.query.origin) {
+            console.log('五环平台过来的');
+            window.opener.postMessage('weather', '*');
+        }
+    })
 </script>
 <style scoped lang="scss">
     .platform-banner {

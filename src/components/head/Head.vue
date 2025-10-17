@@ -7,40 +7,32 @@
                 alt=""
                 @click="goJump(menu[0])"
             />
-            <!-- <div>
+            <div>
                 <div class="platform-template">
                     <a-popover v-model:open="isShowPlatform" trigger="click" placement="bottomLeft">
                         <template #content>
                             <div class="platform-template-content" @click.stop="null">
                                 <ul>
                                     <li>
-                                        <i>天机平台</i>
-                                        <span
+                                        <!-- <i>天机平台</i> -->
+                                        <!-- <img @click="goPlatFrom('wind')" style="height: 14px;" src="@/assets/img/head/wind.png" alt=""> -->
+                                         <span
                                             @click="goPlatFrom('wind')"
                                         >
                                                 <div
                                                     class="wind-head platform-head"
                                                 >
-                                                    <img src="@/assets/img/head/wind.png" alt="" />
-                                                </div>
-                                        </span>
-                                        <span
-                                            @click="goPlatFrom('light')"
-                                        >
-                                                <div
-                                                    class="light-head platform-head"
-                                                >
-                                                    <img src="@/assets/img/head/light.png" alt="" />
+                                                    <img src="@/assets/img/head/tianji.png" alt="" />
                                                 </div>
                                         </span>
                                     </li>
                                     <li>
-                                        <i>天同平台</i>
-                                        <span class="weatherActive">
+                                        <!-- <i>天同平台</i> -->
+                                        <span class="">
                                             <div
                                                     class="wind-head platform-head"
                                                 >
-                                                    <img src="@/assets/img/head/weather.png" alt="" />
+                                                    <img src="@/assets/img/head/tiantong.png" alt="" />
                                                 </div>
                                         </span>
                                     </li>
@@ -48,11 +40,16 @@
                             </div>
                         </template>
                         <img class="platform-template-image" :src="weatherPlatformIcon" alt="" />
+                        <iconpark-icon
+                            :class="isShowPlatform ? 'platform-template-iconpark-active' : ''"
+                            name="sanjiaoxiala"
+                            :size="8"
+                            style="color: #999;"
+                        ></iconpark-icon>
                     </a-popover>
                 </div>
-            </div> -->
+            </div>
         </div>
-        <img style="height: 24px;margin-top: 4px;" src="@/assets/img/head/guoqi.png" alt="" />
         <div class="head-user">
             <a-dropdown :trigger="['click']" placement="bottomRight" @openChange="visibleChange">
                 <div class="ant-dropdown-link" @click.prevent>
@@ -94,14 +91,14 @@
         top: 40px;
         left: 30px;
         border-radius: 8px;
-        width: 258px;
-        padding: 0px 20px;
+        // width: 258px;
+        padding: 0px 8px;
         ul {
             li {
                 list-style: none;
                 display: flex;
                 align-items: center;
-                margin: 16px 0;
+                // margin: 16px 0;
                 i {
                     flex: none;
                     font-style: normal;
@@ -229,6 +226,9 @@
     onBeforeMount(() => {
         menu.value = routes[0]['children'].filter((item) => !item.meta.isShowHeadMenu);
         console.log(menu.value);
+        eventBus.on('updateUserInfo', (val) => {
+            userName.value = val;
+        });
     });
     onMounted(() => {
         window.addEventListener('message', getMessageEvent);
@@ -273,5 +273,7 @@
         },
         { immediate: true, deep: true },
     );
-    onUnmounted(() => {});
+    onUnmounted(() => {
+        eventBus.off('updateUserInfo');
+    });
 </script>
