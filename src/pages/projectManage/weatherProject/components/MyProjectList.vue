@@ -25,20 +25,19 @@
                     :percent="42.4"
                     :show-info="false"
                     />
-                    <span style="font-size: 12px;color: #999">预计14分钟</span>
+                    <span style="font-size: 12px;color: #999">预计12分钟</span>
                 </template>
                 <template v-else-if="record.status == 2">
                     <a-progress
                     :percent="100"
+                    :show-info="false"
                     />
                 </template>
                 <template v-else-if="record.status == 3">
                     <a-progress
-                    :stroke-color="{
-                        '0%': '#108ee9',
-                        '100%': '#87d068',
-                    }"
+                    strokeColor="#d9d9d9"
                     :percent="100"
+                    :show-info="false"
                     />
                 </template>
             </template>
@@ -69,7 +68,7 @@
                         <span class="operation-btn-item" @click="downFileEvent(record.id)">下载</span>
                     </template>
                     <template v-else-if="record.status == 3">
-                        <span>已过期</span>
+                        <span style="color: #999;">下载失败</span>
                     </template>
                 </div>
                 <div

@@ -130,10 +130,10 @@ const blur = () => {
     isActive.value = false;
     isFocus.value = false;
 };
-let areaDataStore = useAreaDataStore();
-const areaCodeOptions = computed(() => {
-    return areaDataStore.areaArr;
-});
+// let areaDataStore = useAreaDataStore();
+// const areaCodeOptions = computed(() => {
+//     return areaDataStore.areaArr;
+// });
 const searchKey = ref({
     projectStatus: null,
     dataTime: [],

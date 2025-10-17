@@ -12,7 +12,7 @@
 <script setup>
     import { onMounted, ref, watch } from 'vue';
     import pointIcon from '../../assets/img/mapIcon/pointIcon.png';
-    import { tdKeyList } from '../../assets/js/static';
+    import { tdKey, tdKeyList } from '../../assets/js/static';
     import { message } from 'ant-design-vue';
     import isInChina from '@/utils/checkPointInChinaMainland';
     const emits = defineEmits(['getWeatherData', 'getCesiumMapScale']);
@@ -38,7 +38,7 @@
     // 服务域名
     let tdtUrl = 'https://t{s}.tianditu.gov.cn/';
     // 服务负载子域
-    let subdomains = ['0', '1', '2', '3', '4', '5', '6', '7'];
+    let subdomains = ['0', '1', '2', '3', '4', '5', '6'];
     const lngLatPoint = ref();
     let roadKey, resourceMapKey, roadProvide, terrainMap, resourceProvide, terrainMapKey;
 
@@ -66,7 +66,7 @@
             showRenderLoopErrors: false,
             shadows: false,
             maximumZoomDistance: 10000,
-            minimumZoomDistance: 5000,
+            minimumZoomDistance: 5000
         });
         // viewer.scene.mode = Cesium.SceneMode.SCENE2D;
 
@@ -74,7 +74,7 @@
         viewer.scene.fxaa = true;
         // viewer.scene.postProcessStages.fxaa.enabled = false;
         // 水雾特效
-        viewer.scene.globe.showGroundAtmosphere = true;
+        viewer.scene.globe.showGroundAtmosphere = false;
         // 设置最大俯仰角，[-90,0]区间内，默认为-30，单位弧度
         viewer.scene.screenSpaceCameraController.constrainedPitch = Cesium.Math.toRadians(-20);
         viewer.scene.screenSpaceCameraController.autoResetHeadingPitch = false;
@@ -300,7 +300,7 @@
 
         // 地图比例尺绘制事件
         viewer.camera.changed.addEventListener((event) => {
-            // console.log('变化', event);
+            console.log('变化', event);
             const result = calculateScale() ? calculateScale() : '--km';
             if (result < 1000) {
                 emits('updateCesiumMapScale', calculateScale().toFixed(2) + 'm');
@@ -508,14 +508,14 @@
         });
         viewer.imageryLayers.addImageryProvider(imgMap);
 
-        // // 叠加国界服务
-        // var iboMap = new Cesium.UrlTemplateImageryProvider({
-        //     url: tdtUrl + 'DataServer?T=ibo_w&x={x}&y={y}&l={z}&tk=' + token,
-        //     subdomains: subdomains,
-        //     tilingScheme: new Cesium.WebMercatorTilingScheme(),
-        //     maximumLevel: 10,
-        // });
-        // viewer.imageryLayers.addImageryProvider(iboMap);
+        // 叠加国界服务
+        var iboMap = new Cesium.UrlTemplateImageryProvider({
+            url: tdtUrl + 'DataServer?T=ibo_w&x={x}&y={y}&l={z}&tk=' + token,
+            subdomains: subdomains,
+            tilingScheme: new Cesium.WebMercatorTilingScheme(),
+            maximumLevel: 10,
+        });
+        viewer.imageryLayers.addImageryProvider(iboMap);
 
         // var imgMap = new Cesium.UrlTemplateImageryProvider({
         //     url: 'https://api.tianditu.gov.cn/staticimage?tk=' + token,
@@ -618,32 +618,32 @@
             return tdtUrl + 'mapservice/GetTiles?lxys={z},{x},{y}&VERSION=1.0.0&tk=' + token;
         };
 
-        // 三维图标服务
-        wtfs.getIcoUrl = function () {
-            return tdtUrl + 'mapservice/GetIcon?id={id}&tk=' + token;
-        };
+        // // 三维图标服务
+        // wtfs.getIcoUrl = function () {
+        //     return tdtUrl + 'mapservice/GetIcon?id={id}&tk=' + token;
+        // };
 
-        wtfs.initTDT([
-            { x: 6, y: 1, level: 2, boundBox: { minX: 90, minY: 0, maxX: 135, maxY: 45 } },
-            { x: 7, y: 1, level: 2, boundBox: { minX: 135, minY: 0, maxX: 180, maxY: 45 } },
-            { x: 6, y: 0, level: 2, boundBox: { minX: 90, minY: 45, maxX: 135, maxY: 90 } },
-            { x: 7, y: 0, level: 2, boundBox: { minX: 135, minY: 45, maxX: 180, maxY: 90 } },
-            { x: 5, y: 1, level: 2, boundBox: { minX: 45, minY: 0, maxX: 90, maxY: 45 } },
-            { x: 4, y: 1, level: 2, boundBox: { minX: 0, minY: 0, maxX: 45, maxY: 45 } },
-            { x: 5, y: 0, level: 2, boundBox: { minX: 45, minY: 45, maxX: 90, maxY: 90 } },
-            { x: 4, y: 0, level: 2, boundBox: { minX: 0, minY: 45, maxX: 45, maxY: 90 } },
-            { x: 6, y: 2, level: 2, boundBox: { minX: 90, minY: -45, maxX: 135, maxY: 0 } },
-            { x: 6, y: 3, level: 2, boundBox: { minX: 90, minY: -90, maxX: 135, maxY: -45 } },
-            { x: 7, y: 2, level: 2, boundBox: { minX: 135, minY: -45, maxX: 180, maxY: 0 } },
-            { x: 5, y: 2, level: 2, boundBox: { minX: 45, minY: -45, maxX: 90, maxY: 0 } },
-            { x: 4, y: 2, level: 2, boundBox: { minX: 0, minY: -45, maxX: 45, maxY: 0 } },
-            { x: 3, y: 1, level: 2, boundBox: { minX: -45, minY: 0, maxX: 0, maxY: 45 } },
-            { x: 3, y: 0, level: 2, boundBox: { minX: -45, minY: 45, maxX: 0, maxY: 90 } },
-            { x: 2, y: 0, level: 2, boundBox: { minX: -90, minY: 45, maxX: -45, maxY: 90 } },
-            { x: 0, y: 1, level: 2, boundBox: { minX: -180, minY: 0, maxX: -135, maxY: 45 } },
-            { x: 1, y: 0, level: 2, boundBox: { minX: -135, minY: 45, maxX: -90, maxY: 90 } },
-            { x: 0, y: 0, level: 2, boundBox: { minX: -180, minY: 45, maxX: -135, maxY: 90 } },
-        ]);
+        // wtfs.initTDT([
+        //     { x: 6, y: 1, level: 2, boundBox: { minX: 90, minY: 0, maxX: 135, maxY: 45 } },
+        //     { x: 7, y: 1, level: 2, boundBox: { minX: 135, minY: 0, maxX: 180, maxY: 45 } },
+        //     { x: 6, y: 0, level: 2, boundBox: { minX: 90, minY: 45, maxX: 135, maxY: 90 } },
+        //     { x: 7, y: 0, level: 2, boundBox: { minX: 135, minY: 45, maxX: 180, maxY: 90 } },
+        //     { x: 5, y: 1, level: 2, boundBox: { minX: 45, minY: 0, maxX: 90, maxY: 45 } },
+        //     { x: 4, y: 1, level: 2, boundBox: { minX: 0, minY: 0, maxX: 45, maxY: 45 } },
+        //     { x: 5, y: 0, level: 2, boundBox: { minX: 45, minY: 45, maxX: 90, maxY: 90 } },
+        //     { x: 4, y: 0, level: 2, boundBox: { minX: 0, minY: 45, maxX: 45, maxY: 90 } },
+        //     { x: 6, y: 2, level: 2, boundBox: { minX: 90, minY: -45, maxX: 135, maxY: 0 } },
+        //     { x: 6, y: 3, level: 2, boundBox: { minX: 90, minY: -90, maxX: 135, maxY: -45 } },
+        //     { x: 7, y: 2, level: 2, boundBox: { minX: 135, minY: -45, maxX: 180, maxY: 0 } },
+        //     { x: 5, y: 2, level: 2, boundBox: { minX: 45, minY: -45, maxX: 90, maxY: 0 } },
+        //     { x: 4, y: 2, level: 2, boundBox: { minX: 0, minY: -45, maxX: 45, maxY: 0 } },
+        //     { x: 3, y: 1, level: 2, boundBox: { minX: -45, minY: 0, maxX: 0, maxY: 45 } },
+        //     { x: 3, y: 0, level: 2, boundBox: { minX: -45, minY: 45, maxX: 0, maxY: 90 } },
+        //     { x: 2, y: 0, level: 2, boundBox: { minX: -90, minY: 45, maxX: -45, maxY: 90 } },
+        //     { x: 0, y: 1, level: 2, boundBox: { minX: -180, minY: 0, maxX: -135, maxY: 45 } },
+        //     { x: 1, y: 0, level: 2, boundBox: { minX: -135, minY: 45, maxX: -90, maxY: 90 } },
+        //     { x: 0, y: 0, level: 2, boundBox: { minX: -180, minY: 45, maxX: -135, maxY: 90 } },
+        // ]);
 
         addImageryNew();
     };
@@ -1301,6 +1301,9 @@
             height: 100%;
         }
     }
+    // #layerControls {
+    //     transform: translateZ(0);
+    // }
     :deep(.cesium-viewer-bottom) {
         display: none;
     }

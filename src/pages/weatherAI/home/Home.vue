@@ -50,7 +50,7 @@
                             <span
                                 class="search-file-delete"
                                 v-if="weatherFileInfo.length"
-                                @click.stop="clearWeatherData(), (weatherResultKey = false)"
+                                @click.stop="clearWeatherData()"
                             >
                                 <iconpark-icon name="shanchu"></iconpark-icon>
                             </span>
@@ -85,6 +85,9 @@
                         <div class="result-box-header">
                             <iconpark-icon name="dingwei" style="color: #0389ea"></iconpark-icon>
                             <div>
+                                <span style="position: absolute;right: 0px;cursor: pointer;" @click="weatherResultKey = false">
+                                    <iconpark-icon :size="10" name="cha"></iconpark-icon>
+                                </span>
                                 <p>{{ weatherPointAddress }}</p>
                                 <p>
                                     <span>经纬度</span>
@@ -429,7 +432,7 @@
         });
     };
     const clearWeatherData = () => {
-        weatherResultKey.value = false;
+        // weatherResultKey.value = false;
         weatherFileData.value = [];
         weatherFile.value = [];
         weatherFileInfo.value = [];
@@ -649,6 +652,12 @@
 
         return isLonValid && isLatValid;
     }
+    const formatStr = (str) => {
+        let newStr = str.trim();
+        newStr = str.replace(/[\s\n\r]/g, '');
+        newStr = str.replace(/[,，]/g, ',');
+        return newStr;
+    }
     // 经纬度或者地址关键字获取经纬度进行定位
     const searchFlyTo = () => {
         isShowAddressResult.value = false;
@@ -656,6 +665,7 @@
         if (!mapSearchValue.value) {
             return false;
         } else {
+            mapSearchValue.value = formatStr(mapSearchValue.value);
             console.log(/[\u4E00-\u9FA5\uF900-\uFA2D]/.test(mapSearchValue.value));
             if (
                 isLonLat(mapSearchValue.value) &&
