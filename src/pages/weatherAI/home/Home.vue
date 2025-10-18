@@ -606,8 +606,8 @@
         const obj = {
             companyId: sessionStorage.getItem('userId'),
             dataType: itemType ? 2 : 1,
-            latitude: weatherPointLngLat.value[0],
-            longitude: weatherPointLngLat.value[1],
+            longitude: weatherPointLngLat.value[0],
+            latitude: weatherPointLngLat.value[1],
             address: weatherPointAddress.value,
             eachHeightSpeed: weatherResultData.value[index]['value'] || '',
             height: hubHeight.value,
@@ -662,6 +662,7 @@
     const searchFlyTo = () => {
         isShowAddressResult.value = false;
         // weatherResultKey.value = false;
+        console.log(mapSearchValue.value)
         if (!mapSearchValue.value) {
             return false;
         } else {
