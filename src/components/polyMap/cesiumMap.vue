@@ -351,16 +351,23 @@
 
         
 
-        roadProvide = new Cesium.WebMapServiceImageryProvider({
-            url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_221/layer_src_line_wms?service=WMS',
-            layers: 'line',
-            request: 'GetMap',
-            parameters: {
-                format: 'image/png',
-                transparent: true,
-                service: 'WMS',
-                params: '全国道路',
-            },
+        // roadProvide = new Cesium.WebMapServiceImageryProvider({
+        //     url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_221/layer_src_line_wms?service=WMS',
+        //     layers: 'line',
+        //     request: 'GetMap',
+        //     parameters: {
+        //         format: 'image/png',
+        //         transparent: true,
+        //         service: 'WMS',
+        //         params: '全国道路',
+        //     },
+        // });
+        // var imgMap = 
+        // viewer.imageryLayers.addImageryProvider(imgMap);
+        roadProvide = new Cesium.UrlTemplateImageryProvider({
+            url: `https://gis.wh-ge.com/data/gaode/{z}/{x}/{y}.png`,
+            tilingScheme: new Cesium.WebMercatorTilingScheme(),
+            maximumLevel: 18,
         });
 
 
