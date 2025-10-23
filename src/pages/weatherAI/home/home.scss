@@ -162,6 +162,10 @@ $primary-color: var(--theme);
             font-style: normal;
             margin: 0 6px;
             cursor: pointer;
+            &.disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
         }
     }
     .result-box-detail{
