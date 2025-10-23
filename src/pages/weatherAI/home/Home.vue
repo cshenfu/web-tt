@@ -117,8 +117,8 @@
                             <!-- <i @click="downloadFileData(PACKAGE_TYPE_TT['ERA5Download'])"
                                 >ERA5数据</i
                             > -->
-                            <i @click="downloadFileData()">ERA5数据</i>
-                            <i @click="downloadFileData(PACKAGE_TYPE_TT['weatherDownload'])"
+                            <i :class="downLoadDisabled ? 'disabled' : ''" @click="!downLoadDisabled && downloadFileData()">ERA5数据</i>
+                            <i :class="downLoadDisabled ? 'disabled' : ''" @click="!downLoadDisabled && downloadFileData(PACKAGE_TYPE_TT['weatherDownload'])"
                                 >气象精灵数据</i
                             >
                         </div>
@@ -251,6 +251,7 @@
         getHeightAndDetail,
     } from '@/api/modules/weather';
 
+    const downLoadDisabled = ref(false);
     const weatherResultLoading = ref(false);
     const roadKey = ref(false);
     const resourceMapKey = ref(false);
@@ -593,6 +594,7 @@
                 }
             }
         }
+        downLoadDisabled.value = false;
     };
     // 下载数据前处理工作（需要验证套餐）
     const downloadFileData = async (itemType) => {
@@ -607,13 +609,17 @@
             return false;
         }
         const index = weatherResultData.value.findIndex((ele) => ele.code == ['winds']);
+        let eachHeightSpeed = weatherResultData.value[index]['value'];
+        if (!eachHeightSpeed || eachHeightSpeed == '--') {
+            eachHeightSpeed = null;
+        }
         const obj = {
             companyId: sessionStorage.getItem('userId'),
             dataType: itemType ? 2 : 1,
             longitude: weatherPointLngLat.value[0],
             latitude: weatherPointLngLat.value[1],
             address: weatherPointAddress.value,
-            eachHeightSpeed: weatherResultData.value[index]['value'] || '',
+            eachHeightSpeed: eachHeightSpeed,
             height: hubHeight.value,
         };
         if (itemType) {
@@ -627,7 +633,8 @@
                 sessionStorage.setItem('isInitiate', data.data.isInitiate);
                 if (data.data.isInitiate) {
                     // 气象精灵数据下载
-                    createDownloadTask(obj);
+                    downLoadDisabled.value = true;
+                    await createDownloadTask(obj);
                 } else {
                     if (data.data.notInitiateType) {
                         messageType.value = data.data.notInitiateType;
@@ -637,7 +644,8 @@
             }
         } else {
             // ERA5数据下载
-            createDownloadTask(obj);
+            downLoadDisabled.value = true;
+            await createDownloadTask(obj);
         }
     };
     function isLonLat(str) {
