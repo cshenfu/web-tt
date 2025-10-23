@@ -38,7 +38,7 @@
     // 服务域名
     let tdtUrl = 'https://t{s}.tianditu.gov.cn/';
     // 服务负载子域
-    let subdomains = ['0', '1', '2', '3', '4', '5', '6'];
+    let subdomains = ['0', '1', '2', '3', '4', '5', '6', '7'];
     const lngLatPoint = ref();
     let roadKey, resourceMapKey, roadProvide, terrainMap, resourceProvide, terrainMapKey;
 
@@ -66,7 +66,7 @@
             showRenderLoopErrors: false,
             shadows: false,
             maximumZoomDistance: 10000,
-            minimumZoomDistance: 5000
+            minimumZoomDistance: 5000,
         });
         // viewer.scene.mode = Cesium.SceneMode.SCENE2D;
 
@@ -78,7 +78,8 @@
         // 设置最大俯仰角，[-90,0]区间内，默认为-30，单位弧度
         viewer.scene.screenSpaceCameraController.constrainedPitch = Cesium.Math.toRadians(-20);
         viewer.scene.screenSpaceCameraController.autoResetHeadingPitch = false;
-        viewer.scene.screenSpaceCameraController.inertiaZoom = 0.5;
+        // viewer.scene.screenSpaceCameraController.inertiaZoom = 0.5;
+        viewer.scene.screenSpaceCameraController.minimumZoomDistance = 3000;
         viewer.scene.screenSpaceCameraController.zoomEventTypes = [
             Cesium.CameraEventType.RIGHT_DRAG,
             Cesium.CameraEventType.WHEEL,
@@ -235,9 +236,21 @@
         // 地图点击事件
         let handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
         handler.setInputAction(async function (event) {
+            const getLngLat = () => {
+                
+            };
+            getLngLat();
+
             if (isDraw.value) {
                 return false;
             }
+
+
+
+                // let cartesian = viewer.camera.pickEllipsoid(event.position);    
+                // let cartographic = Cesium.Cartographic.fromCartesian(cartesian);
+
+
             const position = await getSafePosition(event.position);
             var cartographic = Cesium.Cartographic.fromCartesian(position);
             var longitude = Cesium.Math.toDegrees(cartographic.longitude);
@@ -249,6 +262,7 @@
                 return false;
             }
             if (position) {
+                console.log('安全位置：', position);
                 await flyToSafe(position);
                 addSurfacePoint(position);
             }
@@ -349,8 +363,6 @@
             maximumLevel: 18,
         });
 
-        
-
         // roadProvide = new Cesium.WebMapServiceImageryProvider({
         //     url: 'https://newfreemeso.goldwind.com.cn/fmapi/gismap/gismap/base_data_221/layer_src_line_wms?service=WMS',
         //     layers: 'line',
@@ -362,7 +374,7 @@
         //         params: '全国道路',
         //     },
         // });
-        // var imgMap = 
+        // var imgMap =
         // viewer.imageryLayers.addImageryProvider(imgMap);
         roadProvide = new Cesium.UrlTemplateImageryProvider({
             url: `https://gis.wh-ge.com/data/gaode/{z}/{x}/{y}.png`,
@@ -370,14 +382,13 @@
             maximumLevel: 18,
         });
 
-
         // 高程底图切片数据
         const xyzDemProvider = new Cesium.UrlTemplateImageryProvider({
             url: 'https://gis.wh-ge.com/data/dem/{z}/{x}/{y}.png',
             maximumLevel: 18,
             minimumLevel: 1,
             credit: 'dem',
-        })
+        });
         // const demLayer = viewer.imageryLayers.addImageryProvider(xyzDemProvider);
         // demLayer.show = true;
 
@@ -403,9 +414,9 @@
         // 添加图层
         addLayer: function (provider, name, iconName, iconNameActive) {
             const layer = viewer.imageryLayers.addImageryProvider(provider);
-            console.log(name)
+            console.log(name);
             if (name == '资源图谱') {
-                layer.alpha = 0.6
+                layer.alpha = 0.6;
             }
             layer.show = false;
             this.layers.push({
@@ -515,6 +526,12 @@
         });
         viewer.imageryLayers.addImageryProvider(imgMap);
 
+        // 第三方那个影像底图
+        //     let img_arcgis = new Cesium.UrlTemplateImageryProvider({
+        // 	name: 'img_arcgis',
+        // 	url: 'https://webst02.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}'
+        // });
+        // viewer.imageryLayers.addImageryProvider(img_arcgis);
         // 叠加国界服务
         var iboMap = new Cesium.UrlTemplateImageryProvider({
             url: tdtUrl + 'DataServer?T=ibo_w&x={x}&y={y}&l={z}&tk=' + token,

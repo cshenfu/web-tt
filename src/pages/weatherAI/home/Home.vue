@@ -348,7 +348,11 @@
             .then((res) => {
                 console.log(res);
                 if (res.data.status == 0) {
-                    weatherPointAddress.value = res.data.result.formatted_address;
+                    const addressData = res.data.result.addressComponent;
+                    const addressStr = `${addressData.province}${addressData.city}${addressData.county}${addressData.town}${addressData.poi}${addressData.poi_distance ? addressData.poi_position : ''}${addressData.poi_distance ? addressData.poi_distance + '米' : ''}`;
+                    console.log(addressStr);
+                    // weatherPointAddress.value = res.data.result.formatted_address;
+                    weatherPointAddress.value = addressStr;
                 }
             });
     };
@@ -672,6 +676,7 @@
                 isLonLat(mapSearchValue.value) &&
                 !/[\u4E00-\u9FA5\uF900-\uFA2D]/.test(mapSearchValue.value)
             ) {
+                isShowAddressResult.value = false;
                 const [lon, lat] = mapSearchValue.value.split(',');
                 console.log(lon, lat);
                 const isInChinaland = isInChinaMainlandPrecise(lon, lat);
@@ -702,7 +707,9 @@
                         console.log(res);
                         if (res.data?.resultType == 1 || res.data?.resultType == 5) {
                             addressResult.value = res.data?.pois || res.data?.lineData;
+                            weatherResultKey.value = false;
                             isShowAddressResult.value = true;
+
                         } else if (res.data?.resultType == 2) {
                         }
                         addressResult.value = res.data?.pois || res.data?.lineData;
