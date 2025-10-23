@@ -72,14 +72,14 @@
 
         // 抗锯齿
         viewer.scene.fxaa = true;
-        // viewer.scene.postProcessStages.fxaa.enabled = false;
+        viewer.scene.postProcessStages.fxaa.enabled = false;
         // 水雾特效
         viewer.scene.globe.showGroundAtmosphere = false;
         // 设置最大俯仰角，[-90,0]区间内，默认为-30，单位弧度
         viewer.scene.screenSpaceCameraController.constrainedPitch = Cesium.Math.toRadians(-20);
         viewer.scene.screenSpaceCameraController.autoResetHeadingPitch = false;
-        // viewer.scene.screenSpaceCameraController.inertiaZoom = 0.5;
-        viewer.scene.screenSpaceCameraController.minimumZoomDistance = 3000;
+        viewer.scene.screenSpaceCameraController.inertiaZoom = 0.5;
+        viewer.scene.screenSpaceCameraController.minimumZoomDistance = 79000;
         viewer.scene.screenSpaceCameraController.zoomEventTypes = [
             Cesium.CameraEventType.RIGHT_DRAG,
             Cesium.CameraEventType.WHEEL,
@@ -236,11 +236,6 @@
         // 地图点击事件
         let handler = new Cesium.ScreenSpaceEventHandler(viewer.scene.canvas);
         handler.setInputAction(async function (event) {
-            const getLngLat = () => {
-                
-            };
-            getLngLat();
-
             if (isDraw.value) {
                 return false;
             }
@@ -315,6 +310,11 @@
         // 地图比例尺绘制事件
         viewer.camera.changed.addEventListener((event) => {
             console.log('变化', event);
+            // if (viewer.camera.positionCartographic.height < 1000) {
+            //     viewer.camera.setView({
+            //         destination: Cesium.Cartesian3.fromDegrees(116.39742, 39.90947, 1000),
+            //     })
+            // }
             const result = calculateScale() ? calculateScale() : '--km';
             if (result < 1000) {
                 emits('updateCesiumMapScale', calculateScale().toFixed(2) + 'm');
@@ -324,9 +324,9 @@
                     calculateScale() ? (calculateScale() / 1000).toFixed(2) + 'km' : '--km',
                 );
             }
-            if (result && result < 20000 && lngLatPoint.value) {
-                roadGeoJsonLoad(getCurrentExtent());
-            }
+            // if (result && result < 20000 && lngLatPoint.value) {
+            //     roadGeoJsonLoad(getCurrentExtent());
+            // }
         });
     };
 
