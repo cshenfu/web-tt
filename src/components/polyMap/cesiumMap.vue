@@ -481,7 +481,7 @@
             console.log('变化', event);
             const viewInChina = viewIsInChina(getScreenCoordinateLonAndLat(viewer));
             console.log('是否在中国', viewInChina);
-            viewer.scene.screenSpaceCameraController.minimumZoomDistance = viewInChina ? 3000 : 79000;
+            viewer.scene.screenSpaceCameraController.minimumZoomDistance = viewInChina ? 3000 : 85000;
 
             // if (viewer.camera.positionCartographic.height < 1000) {
             //     viewer.camera.setView({
