@@ -49,6 +49,111 @@
 
     const isDraw = ref(false);
 
+    // 获取屏幕四个角点坐标
+    const getScreenCoordinateLonAndLat = (viewer) => {
+        if (!viewer || !viewer.scene) {
+            console.log('Viewer 未初始化');
+            return null;
+        }
+        console.log('开始获取屏幕坐标');
+
+        try {
+            // 方法1：使用 computeViewRectangle 获取视图矩形
+            const rectangle = viewer.camera.computeViewRectangle();
+            console.log('rectangle:', rectangle);
+
+            if (rectangle) {
+                const result = {
+                    // 转换为度数
+                    west: Cesium.Math.toDegrees(rectangle.west), // 西经（左边界）
+                    east: Cesium.Math.toDegrees(rectangle.east), // 东经（右边界）
+                    south: Cesium.Math.toDegrees(rectangle.south), // 南纬（下边界）
+                    north: Cesium.Math.toDegrees(rectangle.north), // 北纬（上边界）
+
+                    // 四个角的坐标
+                    corners: {
+                        leftTop: {
+                            longitude: Cesium.Math.toDegrees(rectangle.west),
+                            latitude: Cesium.Math.toDegrees(rectangle.north),
+                        },
+                        rightTop: {
+                            longitude: Cesium.Math.toDegrees(rectangle.east),
+                            latitude: Cesium.Math.toDegrees(rectangle.north),
+                        },
+                        leftBottom: {
+                            longitude: Cesium.Math.toDegrees(rectangle.west),
+                            latitude: Cesium.Math.toDegrees(rectangle.south),
+                        },
+                        rightBottom: {
+                            longitude: Cesium.Math.toDegrees(rectangle.east),
+                            latitude: Cesium.Math.toDegrees(rectangle.south),
+                        },
+                    },
+                };
+
+                console.log('屏幕四个角的经纬度:', result);
+                return result.corners;
+            }
+
+            // 方法2：如果方法1失败，使用屏幕坐标转换
+            const canvas = viewer.scene.canvas;
+            const width = canvas.clientWidth;
+            const height = canvas.clientHeight;
+
+            // 定义四个角的屏幕坐标
+            const corners = [
+                new Cesium.Cartesian2(0, 0), // 左上角
+                new Cesium.Cartesian2(width, 0), // 右上角
+                new Cesium.Cartesian2(0, height), // 左下角
+                new Cesium.Cartesian2(width, height), // 右下角
+            ];
+
+            const cornerPositions = corners.map((corner, index) => {
+                // 使用射线拾取地球表面位置
+                const ray = viewer.camera.getPickRay(corner);
+                const position = viewer.scene.globe.pick(ray, viewer.scene);
+
+                if (position) {
+                    const cartographic = Cesium.Cartographic.fromCartesian(position);
+                    return {
+                        longitude: Cesium.Math.toDegrees(cartographic.longitude),
+                        latitude: Cesium.Math.toDegrees(cartographic.latitude),
+                        height: cartographic.height,
+                    };
+                }
+                return null;
+            });
+
+            // 过滤掉无效的位置
+            const validPositions = cornerPositions.filter((pos) => pos !== null);
+
+            if (validPositions.length >= 2) {
+                const lons = validPositions.map((pos) => pos.longitude);
+                const lats = validPositions.map((pos) => pos.latitude);
+
+                const result = {
+                    west: Math.min(...lons),
+                    east: Math.max(...lons),
+                    south: Math.min(...lats),
+                    north: Math.max(...lats),
+                    corners: {
+                        leftTop: cornerPositions[0],
+                        rightTop: cornerPositions[1],
+                        leftBottom: cornerPositions[2],
+                        rightBottom: cornerPositions[3],
+                    },
+                };
+
+                console.log('屏幕四个角的经纬度（备用方法）:', result);
+                return result.corners;
+            }
+        } catch (error) {
+            console.error('获取屏幕坐标时出错:', error);
+        }
+
+        return null;
+    };
+
     const onInitMap = () => {
         // cesium 初始化
         viewer = new Cesium.Map('cesiumContainer', {
@@ -110,8 +215,6 @@
 
         new Cesium.Credit(false);
 
-        // start
-        const points = ref([]);
         // 安全飞行参数配置
         const FLY_OPTIONS = {
             MIN_HEIGHT: 1000, // 最低观察高度（米）
@@ -240,12 +343,6 @@
                 return false;
             }
 
-
-
-                // let cartesian = viewer.camera.pickEllipsoid(event.position);    
-                // let cartographic = Cesium.Cartographic.fromCartesian(cartesian);
-
-
             const position = await getSafePosition(event.position);
             var cartographic = Cesium.Cartographic.fromCartesian(position);
             var longitude = Cesium.Math.toDegrees(cartographic.longitude);
@@ -266,6 +363,7 @@
                 lat: latitude,
             });
         }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
+
         // 鼠标移动获取地理坐标
         handler.setInputAction(async function (movement) {
             if (isDraw.value) {
@@ -307,9 +405,84 @@
             return scale;
         };
 
+        const viewIsInChina = (view) => {
+            console.log('view', view);
+            // 中国的大致地理边界
+            const chinaWest = 73.66;   // 最西端经度
+            const chinaEast = 135.05;  // 最东端经度
+            const chinaSouth = 3.86;   // 最南端纬度
+            const chinaNorth = 53.56;  // 最北端纬度
+
+            // 钓鱼岛的大致地理边界
+            const fudongWest = 123;
+            const fudongEast = 124.5;
+            const fudongSouth = 25.4;  
+            const fudongNorth = 26;
+
+            const { west, east, south, north } = view;
+
+            // 情况1: 检查是否有至少一个角点在中国范围内
+            let chinaPointCount = 0;
+            for (const corner of Object.values(view)) {
+                console.log(corner);
+                if (
+                    isInChina(
+                        corner.longitude,
+                        corner.latitude,
+                    )
+                ) {
+                    chinaPointCount++;
+                    if (chinaPointCount >= 1) {
+                        return true;
+                    }
+                }
+            }
+            console.log(chinaPointCount);
+
+            // 情况2: 检查视图是否完全包含中国范围
+            // 注意：这里需要处理跨越180度经线的情况
+            if (west > east) {
+                // 跨越180度经线的情况
+                // 检查是否包含中国：中国必须在视图的两部分之一中
+                const chinaInFirstPart =
+                    (west <= chinaWest && 180 >= chinaEast) ||
+                    (west <= chinaWest && 180 >= chinaWest) ||
+                    (west <= chinaEast && 180 >= chinaEast);
+                const chinaInSecondPart =
+                    (-180 <= chinaWest && east >= chinaEast) ||
+                    (-180 <= chinaWest && east >= chinaWest) ||
+                    (-180 <= chinaEast && east >= chinaEast);
+                const fudongInFirstPart = (west <= fudongWest && east >= fudongEast) ||
+                    (west <= fudongWest && east >= fudongWest) ||
+                    (west <= fudongEast && east >= fudongEast);
+                const containsChina = chinaInFirstPart || chinaInSecondPart || fudongInFirstPart;
+
+                // 还需要检查纬度是否包含
+                if (containsChina && south <= chinaSouth && north >= chinaNorth) {
+                    return true;
+                }
+            } else {
+                // 正常情况
+                if (
+                    west <= chinaWest &&
+                    east >= chinaEast &&
+                    south <= chinaSouth &&
+                    north >= chinaNorth
+                ) {
+                    return true;
+                }
+            }
+
+            return false;
+        };
+
         // 地图比例尺绘制事件
         viewer.camera.changed.addEventListener((event) => {
             console.log('变化', event);
+            const viewInChina = viewIsInChina(getScreenCoordinateLonAndLat(viewer));
+            console.log('是否在中国', viewInChina);
+            viewer.scene.screenSpaceCameraController.minimumZoomDistance = viewInChina ? 3000 : 79000;
+
             // if (viewer.camera.positionCartographic.height < 1000) {
             //     viewer.camera.setView({
             //         destination: Cesium.Cartesian3.fromDegrees(116.39742, 39.90947, 1000),
