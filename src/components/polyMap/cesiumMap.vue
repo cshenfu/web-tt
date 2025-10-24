@@ -184,7 +184,7 @@
         viewer.scene.screenSpaceCameraController.constrainedPitch = Cesium.Math.toRadians(-20);
         viewer.scene.screenSpaceCameraController.autoResetHeadingPitch = false;
         viewer.scene.screenSpaceCameraController.inertiaZoom = 0.5;
-        viewer.scene.screenSpaceCameraController.minimumZoomDistance = 79000;
+        viewer.scene.screenSpaceCameraController.minimumZoomDistance = 100000;
         viewer.scene.screenSpaceCameraController.zoomEventTypes = [
             Cesium.CameraEventType.RIGHT_DRAG,
             Cesium.CameraEventType.WHEEL,
@@ -481,7 +481,7 @@
             console.log('变化', event);
             const viewInChina = viewIsInChina(getScreenCoordinateLonAndLat(viewer));
             console.log('是否在中国', viewInChina);
-            viewer.scene.screenSpaceCameraController.minimumZoomDistance = viewInChina ? 3000 : 79000;
+            viewer.scene.screenSpaceCameraController.minimumZoomDistance = viewInChina ? 3000 : 100000;
 
             // if (viewer.camera.positionCartographic.height < 1000) {
             //     viewer.camera.setView({
