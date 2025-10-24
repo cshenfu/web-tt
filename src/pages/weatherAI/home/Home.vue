@@ -156,7 +156,7 @@
                         </span> -->
 
                         <span
-                            @click="resourceMapKey = !resourceMapKey"
+                            @click="resourceMapKey = !resourceMapKey, roadKey = false, terrainMapKey = false"
                             :class="resourceMapKey ? 'active' : ''"
                         >
                             <iconpark-icon
@@ -165,7 +165,7 @@
                             ></iconpark-icon>
                             <i>资源图谱</i>
                         </span>
-                        <span @click="roadKey = !roadKey" :class="roadKey ? 'active' : ''">
+                        <span @click="roadKey = !roadKey, terrainMapKey = false, resourceMapKey = false" :class="roadKey ? 'active' : ''">
                             <iconpark-icon
                                 size="14"
                                 :name="roadKey ? 'luwangxuanzhong' : 'luwangmoren'"
@@ -173,7 +173,7 @@
                             <i>路网</i>
                         </span>
                         <span
-                            @click="terrainMapKey = !terrainMapKey"
+                            @click="terrainMapKey = !terrainMapKey, roadKey = false, resourceMapKey = false"
                             :class="terrainMapKey ? 'active' : ''"
                         >
                             <iconpark-icon

@@ -92,7 +92,7 @@
                 };
 
                 console.log('屏幕四个角的经纬度:', result);
-                return result.corners;
+                return result;
             }
 
             // 方法2：如果方法1失败，使用屏幕坐标转换
@@ -407,23 +407,34 @@
 
         const viewIsInChina = (view) => {
             console.log('view', view);
+            let originView = view.corners;
             // 中国的大致地理边界
             const chinaWest = 73.66;   // 最西端经度
             const chinaEast = 135.05;  // 最东端经度
             const chinaSouth = 3.86;   // 最南端纬度
             const chinaNorth = 53.56;  // 最北端纬度
 
-            // 钓鱼岛的大致地理边界
-            const fudongWest = 123;
-            const fudongEast = 124.5;
-            const fudongSouth = 25.4;  
-            const fudongNorth = 26;
 
             const { west, east, south, north } = view;
+            console.log(west, east, south, north)
+            console.log(originView);
+            
+            if (west) {
+                const lngTotal = east * 1 + west * 1;
+                const latTotal = north * 1 + south * 1;
+                // 考虑台湾岛情况
+                originView.point1 = { longitude: lngTotal / 2, latitude: latTotal / 2 };
+                originView.point2 = { longitude: lngTotal / 3 * 2, latitude: latTotal / 3 * 2 };
+                // originView.point3 = { longitude: lngTotal / 3 * 2, latitude: latTotal / 3 };
+                // originView.point4 = { longitude: lngTotal / 3, latitude: latTotal / 3 * 2 };
+                console.log(originView);
+            }
+            
+
 
             // 情况1: 检查是否有至少一个角点在中国范围内
             let chinaPointCount = 0;
-            for (const corner of Object.values(view)) {
+            for (const corner of Object.values(originView)) {
                 console.log(corner);
                 if (
                     isInChina(
@@ -452,10 +463,7 @@
                     (-180 <= chinaWest && east >= chinaEast) ||
                     (-180 <= chinaWest && east >= chinaWest) ||
                     (-180 <= chinaEast && east >= chinaEast);
-                const fudongInFirstPart = (west <= fudongWest && east >= fudongEast) ||
-                    (west <= fudongWest && east >= fudongWest) ||
-                    (west <= fudongEast && east >= fudongEast);
-                const containsChina = chinaInFirstPart || chinaInSecondPart || fudongInFirstPart;
+                const containsChina = chinaInFirstPart || chinaInSecondPart;
 
                 // 还需要检查纬度是否包含
                 if (containsChina && south <= chinaSouth && north >= chinaNorth) {
@@ -481,7 +489,7 @@
             console.log('变化', event);
             const viewInChina = viewIsInChina(getScreenCoordinateLonAndLat(viewer));
             console.log('是否在中国', viewInChina);
-            viewer.scene.screenSpaceCameraController.minimumZoomDistance = viewInChina ? 3000 : 100000;
+            viewer.scene.screenSpaceCameraController.minimumZoomDistance = viewInChina ? 3000 : 300000;
 
             // if (viewer.camera.positionCartographic.height < 1000) {
             //     viewer.camera.setView({
