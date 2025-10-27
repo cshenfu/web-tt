@@ -30,7 +30,7 @@ function powerLaw(h, Vref, alpha, href) {
       den += (X[i] - meanX) ** 2;
     }
   
-    const alpha = den === 0 ? 0 : num / den;
+    const alpha = den === 0 ? 0 : (data.length > 2 ? (num / den) : (1 / 7));
     return alpha;
   }
   
