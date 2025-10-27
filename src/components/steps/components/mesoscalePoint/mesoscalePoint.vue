@@ -70,9 +70,9 @@
                             </div>
                         </div>
                     </div>
-                    <div v-if="item.filePath">
+                    <!-- <div v-if="item.filePath">
                         <mesoscaleList ref="mesoscaleListRef"></mesoscaleList>
-                    </div>
+                    </div> -->
                     <div class="upload-error" v-if="item.msg">
                         <iconpark-icon
                             name="jinggao"
@@ -278,16 +278,18 @@
             });
     };
     const getData = () => {
-        console.log(mesoscaleListRef.value[0].getData());
+        // console.log(mesoscaleListRef.value[0].getData());
         if (!mesoscaleListRef.value) {
             return null;
         }
         return mesoscaleListRef.value[0].getData();
     };
     const setData = (data) => {
-        console.log('渲染数据', data, mesoscaleListRef.value[0]);
-        mesoscaleListRef.value[0].setData(data);
-        // mesoscaleListRef.value && (mesoscaleListRef.value.mesoscaleListData = data);
+        if (mesoscaleListRef.value) {
+            console.log('渲染数据', data, mesoscaleListRef.value[0]);
+            mesoscaleListRef.value[0].setData(data);
+            // mesoscaleListRef.value && (mesoscaleListRef.value.mesoscaleListData = data);
+        }
     };
     defineExpose({
         recordData,

@@ -1,6 +1,6 @@
 <template>
     <div class="mesoscale-list-container">
-        <header>降尺度风速数据（至少填写3个高度层风速）</header>
+        <header>降尺度风速数据</header>
         <ul>
             <li v-for="(item,itemIndex) in mesoscaleListData" :key="itemIndex">
                 <a-input-group compact>
@@ -67,11 +67,28 @@ const getData = () => {
     const emptyData = mesoscaleListData.value.filter((item) => 
         !item.height || !item.speed
     )
+    const hasValueData = mesoscaleListData.value.filter((item) => 
+        item.height && item.speed
+    )
     console.log(emptyData, 'emptyData');
-    return !emptyData.length ? mesoscaleListData.value : null;
+    // return !emptyData.length ? mesoscaleListData.value : null;
+    return !hasValueData.length ? [] : hasValueData;
 }
 const setData = (data) => {
-    mesoscaleListData.value = data;
+    if (data && data.length) {
+        mesoscaleListData.value = data;
+    } else {
+        mesoscaleListData.value = [{
+            height: null,
+            speed: null
+        }, {
+            height: null,
+            speed: null
+        }, {
+            height: null,
+            speed: null
+        }]
+    }
 }
 onBeforeMount(() => {
     initHeightOptions()
