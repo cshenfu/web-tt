@@ -300,7 +300,9 @@ $primary-color: var(--theme);
     overflow: auto;
     background-color: #fff;
     height: calc(100vh - 50px);
-    margin-left: 12px;
+    // margin-left: 12px;
+    margin: 8px 0 0 16px;
+    border-radius: 16px 0 0;
 }
     .report-result {
         width: 429px;
