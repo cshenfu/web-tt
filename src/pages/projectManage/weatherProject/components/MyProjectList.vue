@@ -17,18 +17,12 @@
         FINISH(5, "已完成", List.of(9)); -->
             <template #projectStatus="record">
                 <template v-if="record.status == 1">
-                    <!-- <a-progress
-                    :stroke-color="{
-                        '0%': '#108ee9',
-                        '100%': '#87d068',
-                    }"
-                    :percent="42.4"
-                    :show-info="false"
-                    /> -->
                     <div class="progress-bar">
-                        <div class="progress-fill pulse"></div>
+                        <div class="progress-fill pulse" :style="{'width':(record.status == 1 ? addPendingEvent(record) : 100) + '%'}"></div>
                     </div>
-                    <!-- <span style="font-size: 12px;color: #999">预计12分钟</span> -->
+                    <!-- <div class="progress-bar">
+                        <div class="progress-fill pulse" :style="{'width': record.penging + '%'}"></div>
+                    </div> -->
                 </template>
                 <template v-else-if="record.status == 2">
                     <a-progress
@@ -199,6 +193,9 @@
     });
     const searchCont = ref({});
     const chooseListDetil = ref({});
+    const hasPendingTime = ref(null);
+    const animateTime = ref(null);
+    const hasPending = ref(false);
     const dataList = ref([]);
     const page = ref({
         pageNo: 1,
@@ -215,7 +212,8 @@
     };
     // 初始化数据
     const initData = async () => {
-        dataList.value = [];
+        hasPending.value = false;
+        // dataList.value = [];
         // searchCont.value.itemType = PACKAGE_TYPE_TT['weather'];
         console.log(searchCont.value, '搜索格式处理');
         searchCont.value.userId = sessionStorage.getItem('userId');
@@ -235,8 +233,23 @@
         ];
         await initDataList(searchCont.value, page).then((res) => {
             dataList.value = res.dataLists.value.map((item) => {
+                if (item.status == 1) {
+                    item.pending = 35;
+                } else {
+                    item.pending = 100;
+                }
                 return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
-            });
+            }) || [];
+            hasPending.value = dataList.value.some(item => item.status == 1)
+            if (!hasPending.value) {
+                if (hasPendingTime.value) {
+                    clearTimeout(hasPendingTime.value);
+                }
+                if (animateTime.value) {
+                    clearTimeout(animateTime.value);
+                }
+            }
+            console.log(hasPending.value, '是否有待处理项目');
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
         });
@@ -297,12 +310,47 @@
             },
         });
     };
+    const addPendingEvent = (record) => {
+        if (record.status == 1) {
+            clearTimeout(animateTime.value);
+            const index = dataList.value.findIndex((item) => item.id == record.id);
+            const currentData = JSON.parse(JSON.stringify(dataList.value[index]));
+            if (currentData.pending) {
+                animateTime.value = setTimeout(() => {
+                    currentData.pending = currentData.pending + 0.5;
+                    dataList.value[index] = JSON.parse(JSON.stringify(currentData));
+                    if (currentData.pending >= 80) {
+                        clearTimeout(animateTime.value);
+                    }
+                }, 500);
+            }
+            return currentData.pending;
+        } else {
+            return 100;
+        }
+    }
+
+    const refreshDataEvent = () => {
+        console.log('进入函数');
+        hasPendingTime.value = setTimeout(() => {
+            console.log('开始刷新数据');
+            initData();
+        }, 30000);
+    }
 
     onBeforeMount(() => {
     });
     onMounted(async () => {});
     watch(() => props.itemType, () => {
         projectSearchBarRef.value.resetSearch();
+    })
+    watch(() => hasPending.value, () => {
+        if (hasPending.value) {
+            refreshDataEvent();
+            // message.warning('有项目正在处理中，请勿重复提交～')
+        }
+    }, {
+        deep: true
     })
 </script>
 <style scoped lang="scss">
@@ -351,7 +399,8 @@
         .progress-fill {
             position: absolute;
             height: 100%;
-            width: 35%; /* 进度百分比 */
+            transition: all 0.5s ease-in-out;
+            // width: 35%; /* 进度百分比 */
             border-radius: 15px;
             background: linear-gradient(90deg, #0389EA, #11C2E3);
             background-size: 300% 100%;
@@ -396,6 +445,20 @@
             }
             100% {
                 left: 100%;
+            }
+        }
+        .pulse {
+            animation: pulse 1.5s infinite;
+        }
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(0, 136, 255, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(255, 140, 0, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 140, 0, 0);
             }
         }
 </style>
