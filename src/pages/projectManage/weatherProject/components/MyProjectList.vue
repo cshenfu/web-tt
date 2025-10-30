@@ -25,7 +25,7 @@
                     :percent="42.4"
                     :show-info="false"
                     />
-                    <span style="font-size: 12px;color: #999">预计12分钟</span>
+                    <!-- <span style="font-size: 12px;color: #999">预计12分钟</span> -->
                 </template>
                 <template v-else-if="record.status == 2">
                     <a-progress
