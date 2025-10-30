@@ -17,21 +17,29 @@
         FINISH(5, "已完成", List.of(9)); -->
             <template #projectStatus="record">
                 <template v-if="record.status == 1">
-                    <a-progress
+                    <!-- <a-progress
                     :stroke-color="{
                         '0%': '#108ee9',
                         '100%': '#87d068',
                     }"
                     :percent="42.4"
                     :show-info="false"
-                    />
-                    <span style="font-size: 12px;color: #999">预计12分钟</span>
+                    /> -->
+                    <div class="progress-bar">
+                        <div class="progress-fill pulse"></div>
+                    </div>
+                    <!-- <span style="font-size: 12px;color: #999">预计12分钟</span> -->
                 </template>
                 <template v-else-if="record.status == 2">
                     <a-progress
+                    :strokeColor="{
+                        '0%': '#108ee9',
+                        '80%': '#11C2E3',
+                    }"
                     :percent="100"
                     :show-info="false"
                     />
+                    <!-- #0389EA, #11C2E3 -->
                 </template>
                 <template v-else-if="record.status == 3">
                     <a-progress
@@ -40,6 +48,7 @@
                     :show-info="false"
                     />
                 </template>
+                
             </template>
             <template #longitude="record">
                 {{ record.longitude + '，' + record.latitude }}
@@ -326,4 +335,67 @@
         max-width: 200px;
         word-break: break-all;
     }
+
+
+
+
+    .progress-bar {
+            position: relative;
+            height: 8px;
+            background-color: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+        
+        .progress-fill {
+            position: absolute;
+            height: 100%;
+            width: 35%; /* 进度百分比 */
+            border-radius: 15px;
+            background: linear-gradient(90deg, #0389EA, #11C2E3);
+            background-size: 300% 100%;
+            animation: gradientShift 3s ease infinite, waveEffect 2s ease-in-out infinite;
+            box-shadow: 0 0 20px rgba(255, 140, 0, 0.5);
+        }
+        
+        .progress-fill::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            animation: shimmer 2s infinite;
+        }
+        @keyframes gradientShift {
+            0% {
+                background-position: 0% 50%;
+            }
+            50% {
+                background-position: 100% 50%;
+            }
+            100% {
+                background-position: 0% 50%;
+            }
+        }
+        
+        @keyframes waveEffect {
+            0%, 100% {
+                transform: scaleY(1);
+            }
+            50% {
+                transform: scaleY(1.05);
+            }
+        }
+        
+        @keyframes shimmer {
+            0% {
+                left: -100%;
+            }
+            100% {
+                left: 100%;
+            }
+        }
 </style>
