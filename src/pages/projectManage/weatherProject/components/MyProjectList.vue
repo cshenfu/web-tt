@@ -16,39 +16,31 @@
         STOP(4, "计算终止", List.of(5, 6)),
         FINISH(5, "已完成", List.of(9)); -->
             <template #projectStatus="record">
-                <template v-if="record.status == 1">
-                    <!-- <a-progress
-                    :stroke-color="{
-                        '0%': '#108ee9',
-                        '100%': '#87d068',
-                    }"
-                    :percent="42.4"
-                    :show-info="false"
-                    /> -->
+                <template v-if="record.status == 1 && record.pending">
                     <div class="progress-bar">
-                        <div class="progress-fill pulse"></div>
+                        <div
+                            class="progress-fill pulse"
+                            :style="{ width: (record.status == 1 ? addPendingEvent(record) : 100) + '%' }"
+                        ></div>
                     </div>
-                    <!-- <span style="font-size: 12px;color: #999">预计12分钟</span> -->
+                    <!-- <div class="progress-bar">
+                        <div class="progress-fill pulse" :style="{'width': record.penging + '%'}"></div>
+                    </div> -->
                 </template>
                 <template v-else-if="record.status == 2">
                     <a-progress
-                    :strokeColor="{
-                        '0%': '#108ee9',
-                        '80%': '#11C2E3',
-                    }"
-                    :percent="100"
-                    :show-info="false"
+                        :strokeColor="{
+                            '0%': '#108ee9',
+                            '80%': '#11C2E3',
+                        }"
+                        :percent="100"
+                        :show-info="false"
                     />
                     <!-- #0389EA, #11C2E3 -->
                 </template>
                 <template v-else-if="record.status == 3">
-                    <a-progress
-                    strokeColor="#d9d9d9"
-                    :percent="100"
-                    :show-info="false"
-                    />
+                    <a-progress strokeColor="#d9d9d9" :percent="100" :show-info="false" />
                 </template>
-                
             </template>
             <template #longitude="record">
                 {{ record.longitude + '，' + record.latitude }}
@@ -68,16 +60,22 @@
                 }}</div>
             </template>
             <template #fileName="record">
-                {{ record.objectKey ? record.objectKey.split('/')[record.objectKey.split('/').length - 1] : '--' }}
+                {{
+                    record.objectKey
+                        ? record.objectKey.split('/')[record.objectKey.split('/').length - 1]
+                        : '--'
+                }}
             </template>
             <template #operation="record">
                 <!-- 只有审核计算完成、计算终止状态才显示按钮 -->
                 <div class="operation-btn">
                     <template v-if="record.status == 2">
-                        <span class="operation-btn-item" @click="downFileEvent(record.id)">下载</span>
+                        <span class="operation-btn-item" @click="downFileEvent(record.id)"
+                            >下载</span
+                        >
                     </template>
                     <template v-else-if="record.status == 3">
-                        <span style="color: #999;">下载失败</span>
+                        <span style="color: #999">下载失败</span>
                     </template>
                 </div>
                 <div
@@ -96,7 +94,6 @@
                         删除
                     </span>
                 </div>
-
             </template>
         </table-list>
         <!-- 删除项目 -->
@@ -123,12 +120,12 @@
 
 <script setup>
     import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed, h } from 'vue';
-    import  ProjectSearchBar from './ProjectSearchBar.vue';
+    import ProjectSearchBar from './ProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
     import DeleteModalProject from '../../components/DeleteModalProject.vue';
     import OptimizationModal from '../../components/OptimizationModal.vue';
-    import { MY_TABLE_LIST_CLOUMN ,applyConditionalStatus } from '../project';
+    import { MY_TABLE_LIST_CLOUMN, applyConditionalStatus } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter } from 'vue-router';
     import { PACKAGE_TYPE, PACKAGE_TYPE_TT } from '@/assets/js/static.js';
@@ -141,9 +138,9 @@
     import { getProjectListIsCheck } from '@/api/modules/home.js';
     import usePublicDataStore from '@/pinia/modules/public';
 
-    import {getDownloadFile} from '@/api/modules/weather.js'
+    import { getDownloadFile } from '@/api/modules/weather.js';
 
-    const publicDataStore = usePublicDataStore()
+    const publicDataStore = usePublicDataStore();
     const ossUpload = useOssUpload();
     const props = defineProps({
         activeKey: {
@@ -152,7 +149,7 @@
         itemType: {
             type: Number,
             default: 101,
-        }
+        },
     });
     const projectSearchBarRef = ref(null);
     const emits = defineEmits([]);
@@ -199,6 +196,9 @@
     });
     const searchCont = ref({});
     const chooseListDetil = ref({});
+    const hasPendingTime = ref(null);
+    const animateTime = ref(null);
+    const hasPending = ref(false);
     const dataList = ref([]);
     const page = ref({
         pageNo: 1,
@@ -208,14 +208,15 @@
     const loading = ref(true);
     // 搜索
     const handleSearch = (e) => {
-        console.log(e ,'搜索内容');
+        console.log(e, '搜索内容');
         searchCont.value = { ...e.searchKey };
         page.value.pageNo = e.page || 1;
         initData();
     };
     // 初始化数据
     const initData = async () => {
-        dataList.value = [];
+        hasPending.value = false;
+        // dataList.value = [];
         // searchCont.value.itemType = PACKAGE_TYPE_TT['weather'];
         console.log(searchCont.value, '搜索格式处理');
         searchCont.value.userId = sessionStorage.getItem('userId');
@@ -231,12 +232,26 @@
             'fundingRatio',
             'internalRateReturnAfterTax',
             'internalRateReturnBeforeTax',
-            'itemType'
+            'itemType',
         ];
         await initDataList(searchCont.value, page).then((res) => {
-            dataList.value = res.dataLists.value.map((item) => {
-                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5)
-            });
+            dataList.value =
+                res.dataLists.value.map((item, itemIndex) => {
+                    if (item.status == 1) {
+                        item.pending = 35;
+                    }
+                    return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5);
+                }) || [];
+            hasPending.value = dataList.value.some((item) => item.status == 1);
+            if (!hasPending.value) {
+                if (hasPendingTime.value) {
+                    clearTimeout(hasPendingTime.value);
+                }
+                if (animateTime.value) {
+                    clearTimeout(animateTime.value);
+                }
+            }
+            console.log(hasPending.value, '是否有待处理项目');
             page.value.totalNum = res.total.value;
             loading.value = res.loading.value;
         });
@@ -249,13 +264,13 @@
                 window.open(res.data);
             }
         });
-    }
+    };
     // 查看项目
     const goToProjectDetail = (record) => {
         router.push({
             path: '/anemometer/project/result',
-        })
-    }
+        });
+    };
 
     // 删除
     const openDeleteModal = ref(false);
@@ -284,26 +299,76 @@
         let { pageNo, pageSize } = val;
         page.value.pageNo = pageNo;
         page.value.pageSize = pageSize;
-        handleSearch({searchKey:searchCont.value, page:pageNo});
+        handleSearch({ searchKey: searchCont.value, page: pageNo });
     };
 
     // 查看报告结果生成页
     const goToResult = (record) => {
         sessionStorage.setItem('projectID', record.id);
         router.push({
-            path: publicDataStore.headActiveKey == 'light' ? '/light/reportResult' : '/weatherAI/reportResult',
+            path:
+                publicDataStore.headActiveKey == 'light'
+                    ? '/light/reportResult'
+                    : '/weatherAI/reportResult',
             query: {
                 projectType: 1,
             },
         });
     };
+    const addPendingEvent = (record) => {
+        const index = dataList.value.findIndex((item) => item.id == record.id);
+        const currentData = JSON.parse(JSON.stringify(dataList.value[index]));
+        if (record.status == 1 && record.pending) {
+            clearTimeout(animateTime.value);
+            if (index > -1 && currentData.pending) {
+                animateTime.value = setTimeout(() => {
+                    currentData.pending = currentData.pending + 1;
+                    dataList.value[index] = JSON.parse(JSON.stringify(currentData));
+                    if (currentData.pending >= 80) {
+                        clearTimeout(animateTime.value);
+                    }
+                }, 1000);
+                return currentData.pending;
+            } else {
+                return 100;
+            }
+        } else {
+            console.log(record);
+            clearTimeout(animateTime.value);
+            currentData['status'] = 2;
+            currentData['pending'] = null;
+            dataList.value[index] = JSON.parse(JSON.stringify(currentData));
+            return 100;
+        }
+    };
 
-    onBeforeMount(() => {
-    });
+    const refreshDataEvent = () => {
+        console.log('进入函数');
+        hasPendingTime.value = setTimeout(() => {
+            console.log('开始刷新数据');
+            initData();
+        }, 30000);
+    };
+
+    onBeforeMount(() => {});
     onMounted(async () => {});
-    watch(() => props.itemType, () => {
-        projectSearchBarRef.value.resetSearch();
-    })
+    watch(
+        () => props.itemType,
+        () => {
+            projectSearchBarRef.value.resetSearch();
+        },
+    );
+    watch(
+        () => hasPending.value,
+        () => {
+            if (hasPending.value) {
+                refreshDataEvent();
+            }
+        },
+        {
+            deep: true,
+        },
+    );
 </script>
 <style scoped lang="scss">
     @import '../../project.scss';
@@ -326,7 +391,7 @@
             color: $primary-color;
         }
     }
-    .reason-icon{
+    .reason-icon {
         color: $primary-color;
     }
 
@@ -336,66 +401,81 @@
         word-break: break-all;
     }
 
-
-
-
     .progress-bar {
-            position: relative;
-            height: 8px;
-            background-color: rgba(255, 255, 255, 0.15);
-            border-radius: 15px;
-            overflow: hidden;
-            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+        position: relative;
+        height: 8px;
+        background-color: rgba(255, 255, 255, 0.15);
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.2);
+    }
+
+    .progress-fill {
+        position: absolute;
+        height: 100%;
+        transition: all 0.5s ease-in-out;
+        // width: 35%; /* 进度百分比 */
+        border-radius: 15px;
+        background: linear-gradient(90deg, #0389ea, #11c2e3);
+        background-size: 300% 100%;
+        animation:
+            gradientShift 3s ease infinite,
+            waveEffect 2s ease-in-out infinite;
+        box-shadow: 0 0 20px rgba(255, 140, 0, 0.5);
+    }
+
+    .progress-fill::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+        animation: shimmer 2s infinite;
+    }
+    @keyframes gradientShift {
+        0% {
+            background-position: 0% 50%;
         }
-        
-        .progress-fill {
-            position: absolute;
-            height: 100%;
-            width: 35%; /* 进度百分比 */
-            border-radius: 15px;
-            background: linear-gradient(90deg, #0389EA, #11C2E3);
-            background-size: 300% 100%;
-            animation: gradientShift 3s ease infinite, waveEffect 2s ease-in-out infinite;
-            box-shadow: 0 0 20px rgba(255, 140, 0, 0.5);
+        50% {
+            background-position: 100% 50%;
         }
-        
-        .progress-fill::before {
-            content: '';
-            position: absolute;
-            top: 0;
+        100% {
+            background-position: 0% 50%;
+        }
+    }
+
+    @keyframes waveEffect {
+        0%,
+        100% {
+            transform: scaleY(1);
+        }
+        50% {
+            transform: scaleY(1.05);
+        }
+    }
+
+    @keyframes shimmer {
+        0% {
             left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-            animation: shimmer 2s infinite;
         }
-        @keyframes gradientShift {
-            0% {
-                background-position: 0% 50%;
-            }
-            50% {
-                background-position: 100% 50%;
-            }
-            100% {
-                background-position: 0% 50%;
-            }
+        100% {
+            left: 100%;
         }
-        
-        @keyframes waveEffect {
-            0%, 100% {
-                transform: scaleY(1);
-            }
-            50% {
-                transform: scaleY(1.05);
-            }
+    }
+    .pulse {
+        animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+        0% {
+            box-shadow: 0 0 0 0 rgba(0, 136, 255, 0.4);
         }
-        
-        @keyframes shimmer {
-            0% {
-                left: -100%;
-            }
-            100% {
-                left: 100%;
-            }
+        70% {
+            box-shadow: 0 0 0 10px rgba(255, 140, 0, 0);
         }
+        100% {
+            box-shadow: 0 0 0 0 rgba(255, 140, 0, 0);
+        }
+    }
 </style>
