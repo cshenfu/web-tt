@@ -422,7 +422,7 @@
         console.log('进入校验事件');
         // try {
         // 校验降尺度风速数据
-        const eachHeightSpeedData = mesoscalePointFileRef.value.getData();
+        const eachHeightSpeedData = mesoscalePointFileRef.value ? mesoscalePointFileRef.value.getData() : [];
         console.log(eachHeightSpeedData, 'eachHeightSpeedData');
         console.log(formState.value.mesoscalePointFile);
         // if (!eachHeightSpeedData) {
@@ -451,7 +451,7 @@
         if (rew.code !== 200) {
             formState.value.mesoscalePointFile[0]['msg'] = rew.msg;
             message.error(rew.msg);
-            mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+            mesoscalePointFileRef.value && mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
             return false;
         }
         console.log(rew, '结果数据');
@@ -688,7 +688,7 @@
             data.eachHeightSpeed = '[]';
         }
         console.log(formState.value.weatherStationFile, '提交数据', data);
-        // return false;
+        return false;
         // 提交数据至后台
         submitFormData(data, 'next');
     });
