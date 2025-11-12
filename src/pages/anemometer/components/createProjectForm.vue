@@ -422,19 +422,20 @@
         console.log('进入校验事件');
         // try {
         // 校验降尺度风速数据
-        const eachHeightSpeedData = mesoscalePointFileRef.value.getData();
+        const eachHeightSpeedData = mesoscalePointFileRef.value ? mesoscalePointFileRef.value.getData() : [];
         console.log(eachHeightSpeedData, 'eachHeightSpeedData');
         console.log(formState.value.mesoscalePointFile);
-        if (!eachHeightSpeedData) {
-            formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
-            mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
-            message.error('请至少完整填写3个降尺度风速数据');
-            formState.value.eachHeightSpeed = [];
-            return false;
-        } else {
-            formState.value.mesoscalePointFile[0]['msg'] = '';
-            formState.value.eachHeightSpeed = eachHeightSpeedData;
-        }
+        // if (!eachHeightSpeedData) {
+        //     formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
+        //     mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+        //     message.error('请至少完整填写3个降尺度风速数据');
+        //     formState.value.eachHeightSpeed = [];
+        //     return false;
+        // } else {
+        //     formState.value.mesoscalePointFile[0]['msg'] = '';
+        //     formState.value.eachHeightSpeed = eachHeightSpeedData;
+        // }
+        formState.value.eachHeightSpeed = eachHeightSpeedData;
         console.log(mesoscalePoint.value, '中尺度点位数据');
         // console.log(fieldFanDataStore.pointData, '场区点位数据');
         console.log(pointList.value, '测风塔点位数据');
@@ -450,7 +451,7 @@
         if (rew.code !== 200) {
             formState.value.mesoscalePointFile[0]['msg'] = rew.msg;
             message.error(rew.msg);
-            mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
+            mesoscalePointFileRef.value && mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
             return false;
         }
         console.log(rew, '结果数据');
@@ -687,7 +688,7 @@
             data.eachHeightSpeed = '[]';
         }
         console.log(formState.value.weatherStationFile, '提交数据', data);
-        // return false;
+        return false;
         // 提交数据至后台
         submitFormData(data, 'next');
     });
