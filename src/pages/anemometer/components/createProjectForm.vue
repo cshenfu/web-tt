@@ -688,7 +688,7 @@
             data.eachHeightSpeed = '[]';
         }
         console.log(formState.value.weatherStationFile, '提交数据', data);
-        return false;
+        // return false;
         // 提交数据至后台
         submitFormData(data, 'next');
     });
