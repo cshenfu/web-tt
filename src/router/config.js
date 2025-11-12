@@ -17,7 +17,7 @@ const weatherAI_ROUTES = [{
                 parentActiveKey: 'weather',
                 iconActive: 'shouyexuanzhong1',
                 icon: 'shouyeweixuan',
-                leftMenu: false //左侧菜单标识
+                leftMenu: true //左侧菜单标识
             },
         }
     ]
@@ -41,13 +41,49 @@ const anemometer_ROUTES = [{
                 parentActiveKey: 'anemometer',
                 iconActive: 'shouyexuanzhong1',
                 icon: 'shouyeweixuan',
-                leftMenu: false //左侧菜单标识
+                leftMenu: true //左侧菜单标识
             },
         },
         {
             path: '/anemometer/project/result',
             name: 'anemometerProjectResult',
             component: () => import('@/pages/projectManage/anemometerProject/resultProject/ProjectResult.vue'),
+            meta: {
+                title: '项目结果',
+                leftMenu: false,
+                iconActive: 'wodexiangmuxuanzhong',
+                icon: 'wodexiangmumoren',
+                parentActiveKey: 'anemometer',
+            },
+        },
+    ]
+}]
+const roadPlan_ROUTES = [{
+    path: '/roadPlan',
+    name: 'roadPlan',
+    component: () => import('@/pages/roadPlan/Index.vue'),
+    redirect: '/roadPlan/home',
+    meta: {
+        title: '测风塔分析',
+        activeKey: 'roadPlan', // head选中标识
+        isBeta: false
+    },
+    children: [{
+            path: '/roadPlan/home',
+            name: 'roadPlanHome',
+            component: () => import('@/pages/roadPlan/home/Home.vue'),
+            meta: {
+                title: '首页',
+                parentActiveKey: 'roadPlan',
+                iconActive: 'shouyexuanzhong1',
+                icon: 'shouyeweixuan',
+                leftMenu: true //左侧菜单标识
+            },
+        },
+        {
+            path: '/roadPlan/project/result',
+            name: 'roadPlanProjectResult',
+            component: () => import('@/pages/projectManage/roadPlanProject/ProjectResult.vue'),
             meta: {
                 title: '项目结果',
                 leftMenu: false,
@@ -78,7 +114,7 @@ const platform_ROUTES = [
                     parentActiveKey: 'platform',
                     iconActive: 'shouyexuanzhong1',
                     icon: 'shouyeweixuan',
-                    leftMenu: true //左侧菜单标识
+                    leftMenu: false //左侧菜单标识
                 },
             },
             {
@@ -91,6 +127,7 @@ const platform_ROUTES = [
                     iconActive: 'fengdian',
                     icon: 'fengdian',
                     parentActiveKey: 'platform',
+                    leftMenu: true,
                 },
             },
             {
@@ -140,7 +177,7 @@ const platform_ROUTES = [
                     icon: 'fuwuweixuan',
                     leftMenu: false //左侧菜单标识
                 },
-            },
+            }
         ]
     }
 ]
@@ -153,7 +190,7 @@ export const routes = [{
             title: '天同平台',
             activeKey: 'wind', // head选中标识
         },
-        children: [ ...weatherAI_ROUTES, ...anemometer_ROUTES, ...platform_ROUTES]
+        children: [ ...weatherAI_ROUTES, ...anemometer_ROUTES, ...roadPlan_ROUTES, ...platform_ROUTES]
     },
     {
         path: '/wh/login',

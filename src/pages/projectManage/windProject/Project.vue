@@ -25,25 +25,6 @@
     import usePublicDataStore from '@/pinia/modules/public';
     const publicDataStore = usePublicDataStore()
     let areaDataStore = useAreaDataStore();
-    const chooseTabs = (index) => {
-        gtag('event', 'view_project_list', {
-                user_info_id: sessionStorage.getItem('userId'),
-        });
-        activeKey.value = index;
-        sessionStorage.setItem('activeIndex', activeKey.value);
-    };
-    const windTypeNum = ref(0); //一键可研-集中式
-    const windTypeDistributedNum = ref(0); //一键可研-分散式
-    const autoTypeNum = ref(0); // AI找风资源
-    const proposalTypeNum = ref(0); //  项目建议书
-    const activeKey = ref(101); // 默认显示一键可研
-    const isShowList = computed(() => {
-        return windTypeNum.value || windTypeDistributedNum.value || autoTypeNum.value || proposalTypeNum.value;
-    })
-    /**
-     * 路由对象
-     */
-    const route = useRoute();
     /**
      * 路由实例
      */

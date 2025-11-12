@@ -283,7 +283,7 @@
     import OptimizationModal from '../../components/OptimizationModal.vue';
     import { MY_TABLE_PROPOSAL_LIST_CLOUMN, PROJECT_STATUS,applyConditionalStatus } from '../project';
     import { message, Modal } from 'ant-design-vue';
-    import { useRouter } from 'vue-router';
+    import { useRouter, useRoute } from 'vue-router';
     import printJS from 'print-js';
     import { PACKAGE_TYPE } from '@/assets/js/static.js';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
@@ -294,6 +294,7 @@
     import { useOssUpload } from '@/components/ossClient/modifytUpload.js';
     import { postLog } from '@/api/modules/userLog.js';
     import { getProjectListIsCheck } from '@/api/modules/home.js';
+    
     const ossUpload = useOssUpload();
     const props = defineProps({
         activeKey: {
@@ -302,6 +303,7 @@
     });
     const emits = defineEmits([]);
     const router = useRouter();
+    const route = useRoute();
     const TipsDialogVisible = ref(false);
     const messageType = ref(4);
     // 一键优化参数变量
@@ -559,6 +561,14 @@
             },
         });
     };
+    watch(route, () => {
+        if (route.query.fromType) {
+            
+        }
+    }, {
+        immediate: true,
+        deep: true
+    })
 
     onBeforeMount(() => {
     });

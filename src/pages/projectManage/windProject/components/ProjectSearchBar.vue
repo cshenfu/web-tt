@@ -5,7 +5,7 @@
             @resetSearch="resetSearch"
         >
             <a-flex :vertical="false" wrap="wrap" class="my-project-list-search">
-                <a-select
+                <!-- <a-select
                     @dropdownVisibleChange="(e) => openDropDown(e, 'second')"
                     v-model:value="searchKey.itemType"
                     style="width: 140px; margin-right: 10px"
@@ -26,7 +26,7 @@
                         :key="item.value"
                         >{{ item.label }}</a-select-option
                     >
-                </a-select>
+                </a-select> -->
                 <a-cascader
                     @dropdownVisibleChange="(e) => openDropDown(e, 'first')"
                     v-model:value="searchKey.areaCode"

@@ -20,7 +20,7 @@
                             <div
                                 class="gutter-box-item"
                                 :class="item.disabled ? 'gutter-box-item-disabled' : ''"
-                                @click="item.disabled ? null : goJump(item.path, item.itemType)"
+                                @click="item.disabled ? null : goJump(item.path, item.itemType, item.fromType)"
                                 >{{ item.name }}</div
                             >
                         </a-col>
@@ -47,7 +47,7 @@
                     <div class="gutter-box-desc">
                         气象精灵平台是一款面向风电场选址与资源评估场景打造的智能化气象数据服务工具，充分融合最新的AI模型能力与行业专业算法，为新能源项目提供精准、高效的风资源支撑。主要功能包括风资源图谱，提供气象精灵数据、ERA5中尺度数据下载服务。
                     </div>
-                    <button class="gutter-box-button" @click="goJump('/weatherAI')">
+                    <button class="gutter-box-button" @click="goJump('/weatherAI', null, 'weatherDownload')">
                         去使用
                     </button>
                 </div>
@@ -78,6 +78,7 @@
             name: 'AI测风塔分析',
             path: '/anemometer/home',
             itemType: PACKAGE_TYPE_TT['anemometer'],
+            fromType: 'anemometer'
         },
         {
             name: 'AI发电量计算',
@@ -101,7 +102,9 @@
         },
         {
             name: 'AI道路设计',
-            disabled: true,
+            path: '/roadPlan/home',
+            itemType: PACKAGE_TYPE_TT['roadPlan'],
+            fromType: 'roadPlan'
         },
         {
             name: 'AI升压站选址',
@@ -126,7 +129,7 @@
             disabled: true,
         },
     ]);
-    const goJump = async (path, type) => {
+    const goJump = async (path, type, fromType) => {
         // 用户行为日志--创建项目
         gtag('event', 'create_project', {
             user_info_id: sessionStorage.getItem('userId'),
@@ -141,7 +144,7 @@
             if (data && data.code == 200) {
                 sessionStorage.setItem('isInitiate', data.data.isInitiate);
                 if (data.data.isInitiate) {
-                    path && router.push({ path: path });
+                    path && router.push({ path: path, query: {fromType: fromType} });
                 } else {
                     if (data.data.notInitiateType) {
                         messageType.value = data.data.notInitiateType;
@@ -150,7 +153,7 @@
                 }
             }
         } else {
-            path && router.push({ path: path });
+            path && router.push({ path: path, query: {fromType: fromType} });
         }
         
     };
@@ -177,8 +180,8 @@
 <style scoped lang="scss">
     .platform-banner {
         position: relative;
-        margin-left: 12px;
-        margin-top: 24px;
+        margin-left: 20px;
+        margin-top: 8px;
         img {
             width: 100%;
         }
@@ -204,7 +207,7 @@
         }
     }
     .platform-grid {
-        margin-left: 12px;
+        margin-left: 20px;
     }
     .gutter-box {
         background: linear-gradient(180deg, #d1ecff 0%, #f0f9ff 11%, #fefeff 100%);

@@ -1,6 +1,6 @@
 <template>
     <a-layout-sider
-        width="50"
+        width="60"
         :style="siderStyle"
         collapsible
         v-model:collapsed="collapsed"
@@ -14,7 +14,7 @@
             :collapsed="collapsed"
             style="margin-top: 32px;"
         >
-            <a-menu-item :key="item.path" v-for="item in getLeftMenuData">
+            <a-menu-item :key="item.path" v-for="item in leftMenuDataForOrigin.length ? leftMenuDataForOrigin : getLeftMenuData">
                 <template #icon>
                     <iconpark-icon
                         :size="20"
@@ -41,6 +41,7 @@
     import { useRoute, useRouter } from 'vue-router';
     import usePublicDataStore from '@/pinia/modules/public';
     import { routes } from '@/router/config';
+    import { PACKAGE_TYPE_TT_LEFTMENU } from '@/assets/js/static';
     const collapsed = ref(false);
     const selectedKeys = ref([]);
     const siderStyle = {
@@ -54,6 +55,8 @@
     const publicDataStore = usePublicDataStore();
     const route = useRoute();
     const router = useRouter();
+    // 左侧菜单
+    const leftMenuDataForOrigin = ref([]);
     // 选中的菜单
     const leftMenuActiveIndex = ref();
     // 计算出菜单
@@ -99,6 +102,7 @@
         leftMenuActiveIndex.value = e.key;
         router.push({
             path: e.key,
+            query: route.query,
         });
     };
     // 检测1280，小于缩进菜单
@@ -108,6 +112,12 @@
     watch(
         () => route,
         (newVal) => {
+            console.log(newVal);
+            // 动态渲染左侧菜单数据
+            if (route.query.fromType) {
+                console.log('左侧菜单数据', PACKAGE_TYPE_TT_LEFTMENU[route.query.fromType]);
+                leftMenuDataForOrigin.value = PACKAGE_TYPE_TT_LEFTMENU[route.query.fromType];
+            }
             if (newVal.meta?.leftActive) {
                 publicDataStore.headActiveKey = newVal.meta?.parentActiveKey;
                 leftMenuActiveIndex.value = newVal.meta?.leftActive;
@@ -115,12 +125,12 @@
                 leftMenuActiveIndex.value = newVal.path;
                 selectedKeys.value = [newVal.path];
             }
-            const menus = getLeftMenuData.value;
-            const index = menus.findIndex((item) => item.path === newVal.path);
-            if (index == -1) {
-                leftMenuActiveIndex.value = null;
-                selectedKeys.value = [];
-            }
+            // const menus = getLeftMenuData.value;
+            // const index = menus.findIndex((item) => item.path === newVal.path);
+            // if (index == -1) {
+            //     leftMenuActiveIndex.value = null;
+            //     selectedKeys.value = [];
+            // }
         },
         { immediate: true, deep: true },
     );
