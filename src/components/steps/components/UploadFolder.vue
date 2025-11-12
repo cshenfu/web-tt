@@ -88,6 +88,7 @@
     import { ref, reactive, onMounted, computed, nextTick } from 'vue';
     import { message } from 'ant-design-vue';
     import { useOssUpload } from '../../ossClient/modifytUpload';
+    import eventBus from '@/utils/eventBus';
     const props = defineProps({
         maxGroupNum: {
             type: Number,
@@ -357,6 +358,10 @@
                     delete tempFileGroups[key];
                 }
             }
+        }
+        if (props.isNeedRenderToMap) {
+            // 如果需要渲染地图，需要把已经渲染到地图上的数据从地图上删除
+            eventBus.emit('uploadLine', {data: [], name: baseName})
         }
         organizeFiles();
         emits('getCheckData', fileGroups.value, props.isNeedRenderToMap);

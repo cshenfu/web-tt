@@ -71,8 +71,43 @@
                         ></a-input-number>
                     </a-form-item>
                 </div>
-
-                <p>说明：道路的路基宽度=道路路面宽地+1m</p>
+                <p class="tip">说明：道路的路基宽度=道路路面宽地+1m</p>
+            </a-form-item>
+            <a-form-item label="地形图" name="isTopographicMap" class="form-item-margin">
+                <a-radio-group
+                    v-model:value="formState.isTopographicMap"
+                    @change="changeEmptyData('topographicMapFile')"
+                    :class="formState.isTopographicMap == 1 ? 'position-margin' : ''"
+                >
+                    <a-radio :value="1">有</a-radio>
+                    <a-radio :value="0">暂无</a-radio>
+                </a-radio-group>
+                <a-form-item
+                    label=""
+                    name="topographicMapFile"
+                    v-if="formState.isTopographicMap == 1"
+                    class="input-margin"
+                >
+                    <Upload
+                        v-model:defaultFiles="formState.topographicMapFile"
+                        :fileTypes="'dwg,dxf'"
+                        :fileSize="500"
+                        :dataObj="dataObj"
+                        :maxCount="1"
+                        fileTypeMessage="请选择正确的文件类型"
+                        fileSizeMessage="请选择大小限制范围内的文件进行操作"
+                        @upFileList="(val) => getUploadFile(val, 'topographicMapFile')"
+                    >
+                        <template #tip>
+                            <div class="tip">
+                                说明：目前支持 dwg、dxf
+                                格式，最多上传1个文件，文件最大500M。如有更大文件请联系客服处理
+                                <!-- 目前支持 tif、dwg 压缩的zip格式，<br />
+                                最多上传一个文件，文件最大500M。如有更大文件请联系客服处理 -->
+                            </div>
+                        </template>
+                    </Upload>
+                </a-form-item>
             </a-form-item>
             <a-form-item label="地勘报告" name="isGeologicalSurveyReport" class="form-item-margin">
                 <a-radio-group
@@ -119,47 +154,12 @@
                     </a-form-item>
                 </template>
             </a-form-item>
-            <a-form-item label="地形图" name="isTopographicMap" class="form-item-margin">
-                <a-radio-group
-                    v-model:value="formState.isTopographicMap"
-                    @change="changeEmptyData('topographicMapFile')"
-                    :class="formState.isTopographicMap == 1 ? 'position-margin' : ''"
-                >
-                    <a-radio :value="1">有</a-radio>
-                    <a-radio :value="0">暂无</a-radio>
-                </a-radio-group>
-                <a-form-item
-                    label=""
-                    name="topographicMapFile"
-                    v-if="formState.isTopographicMap == 1"
-                    class="input-margin"
-                >
-                    <Upload
-                        v-model:defaultFiles="formState.topographicMapFile"
-                        :fileTypes="'dwg,dxf'"
-                        :fileSize="500"
-                        :dataObj="dataObj"
-                        :maxCount="1"
-                        fileTypeMessage="请选择正确的文件类型"
-                        fileSizeMessage="请选择大小限制范围内的文件进行操作"
-                        @upFileList="(val) => getUploadFile(val, 'topographicMapFile')"
-                    >
-                        <template #tip>
-                            <div class="tip">
-                                说明：目前支持 dwg、dxf
-                                格式，最多上传1个文件，文件最大500M。如有更大文件请联系客服处理
-                                <!-- 目前支持 tif、dwg 压缩的zip格式，<br />
-                                最多上传一个文件，文件最大500M。如有更大文件请联系客服处理 -->
-                            </div>
-                        </template>
-                    </Upload>
-                </a-form-item>
-            </a-form-item>
+            
             <a-form-item label="场区已有道路" name="isHasRoad">
                 <a-radio-group
                     v-model:value="formState.isHasRoad"
                     @change="changeEmptyData('avoidAreasDataJson')"
-                    :class="formState.isAvoidAreasData == 1 ? 'position-margin' : ''"
+                    :class="formState.isHasRoad == 1 ? 'position-margin' : ''"
                 >
                     <a-radio :value="1">有</a-radio>
                     <a-radio :value="0">暂无</a-radio>
@@ -171,7 +171,7 @@
                         :isNeedRenderToMap="true"
                         :descTip="'说明：支持kmz/kml/ovkml/shp格式数据，shp格式数据必须包含.shp/.shx/.prj/.dbf文件，最多上传5个文件。道路数据需为中心线类型数据'"
                         @getCheckData="
-                            (val) => getCheckAvoidData(val, 'avoidAreasDataJson', true, 'line')
+                            (val) => getCheckAvoidData(val, 'avoidAreasDataJson', true, 'roadLine')
                         "
                     ></uploadFolder>
                 </a-form-item>
@@ -250,11 +250,12 @@
         },
     });
     const weatherStationFileRef = ref(null);
-    const fanBoosterRef = ref(null);
-    const fanPointRef = ref(null);
+    const fanBoosterRef = ref(null); // 升压站上传文件组件
+    const fanPointRef = ref(null); // 风机点位上传文件组件
     const roadLineReportRef = ref(null); // 已有道路上传文件组件
     const pointList = ref([]);
     const mesoscalePoint = ref([]); // 中尺度数据点位
+    const hasRoadDataList = ref([]); // 已有道路数据
     const weatherStationFileIsPass = ref(false);
     const ossUpload = useOssUpload();
     const formLoading = ref(false);
@@ -264,8 +265,6 @@
     });
     const GEOLOGY_FILE_TYPES = 'doc,docx,pdf';
     const FILE_TYPES = 'xlsx,shp,shx,prj,dbf,kml,kmz,ovkml';
-    // 本期容量超过140或者等于100能选择220V，未超过只能选110V
-    const currentProjectCapacity = ref(0);
     // 对象字段对应的值
     const detailObj = {
         3: 'anemometerTowerFile',
@@ -301,10 +300,10 @@
         enTryRoadWidth: null,
         internalRoadWidth: null,
         repairRoadWidth: null,
-        isGeologicalSurveyReport: 1,
-        isTopographicMap: 1,
-        isHasRoad: 1,
-        isAvoidAreasData: 1,
+        isGeologicalSurveyReport: 0, // 地勘报告
+        isTopographicMap: 0, 
+        isHasRoad: 0, // 已有道路
+        isAvoidAreasData: 0,
         geologicalReportType: 1,
 
         isAnemometerTowerData: 1,
@@ -352,6 +351,7 @@
             let originData = kmlResultData.lineData.length ? kmlResultData.lineData : [];
             if (!originData.length) {
                 console.log('有问题的文件', name);
+                console.log(hasRoadDataList.value);
                 message.error('导入数据需为中心线类型数据，请重新上传！');
                 return false;
             }
@@ -384,6 +384,15 @@
                     handleKmlFileData(kmlResultData);
                 } else {
                     console.log('有问题的文件', name);
+                    console.log(hasRoadDataList.value);
+                    if (hasRoadDataList.value.length) {
+                        const findIndex = hasRoadDataList.value.findIndex(
+                            (item) => item.baseName == name,
+                        );
+                        if (findIndex > -1) {
+                            roadLineReportRef.value.removeGroup(findIndex);
+                        }
+                    }
                     message.error('导入数据需为中心线类型数据，请重新上传！');
                     // 需要删除文件数据
                 }
@@ -449,11 +458,15 @@
             return [];
         }
     };
-    // 获取避让区域数据
+    // 获取避让区域(已有道路)数据
     const getCheckAvoidData = async (val, type, renderDataToMap, dataType) => {
         formState.value[type] = val;
         if (val.length.length) {
             formRef.value.validateFields([type]);
+        }
+        if (dataType == 'roadLine') {
+            // 已有道路
+            hasRoadDataList.value = val || [];
         }
         console.log('获取避让区域', val);
         if (renderDataToMap) {
@@ -622,21 +635,6 @@
                 required: true,
             },
         ],
-        isTopographicMap: [
-            {
-                required: true,
-            },
-        ],
-        isHasRoad: [
-            {
-                required: true,
-            },
-        ],
-        isAvoidAreasData: [
-            {
-                required: true,
-            },
-        ],
 
         isWeatherStationData: [
             {
@@ -657,16 +655,6 @@
     // obs上传文件路径
     const obsFilePath = ref('');
 
-    // 获取测风塔数据
-    const getAnemomentTowerFiles = (val) => {
-        formState.value.anemometerTowerFile = val.file;
-        pointList.value = val.pointList;
-        eventBus.emit('uploadTower', pointList.value);
-        let isAllHasMsg = val.file.every((item) => !item.msg);
-        if (isAllHasMsg) {
-            formRef.value.validateFields(['anemometerTowerFile']);
-        }
-    };
     // 校验中尺度文件
     const checkMesoscaleFileIsPass = async () => {
         let result = true;
@@ -842,18 +830,7 @@
         return formRef.value
             .validate()
             .then(async () => {
-                if (formState.value.isAnemometerTowerData == 1) {
-                    // let result = await checkWindTowerFileIsPass();
-                    // result ? (flag = true) : (flag = false);
-                    flag = true;
-                }
-                if (formState.value.isMesoscaleFile == 1) {
-                    console.log('mesoscale');
-                    let result = await checkMesoscaleFileIsPass();
-                    result ? (flag = true) : (flag = false);
-                } else {
-                    flag = true;
-                }
+                flag = true;
                 return flag;
             })
             .catch((error) => {
