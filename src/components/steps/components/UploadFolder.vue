@@ -395,6 +395,7 @@
     };
     defineExpose({
         loadExistingData,
+        removeGroup
     });
 </script>
 

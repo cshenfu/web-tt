@@ -166,14 +166,13 @@
                 </a-radio-group>
                 <a-form-item label="" name="avoidAreasDataJson" v-if="formState.isHasRoad == 1">
                     <uploadFolder
-                        ref="avoidAreasReportRef"
+                        ref="roadLineReportRef"
                         :otherFileType="'kmz,kml,ovkml,xlsx'"
                         :isNeedRenderToMap="true"
                         :descTip="'说明：支持kmz/kml/ovkml/shp格式数据，shp格式数据必须包含.shp/.shx/.prj/.dbf文件，最多上传5个文件。道路数据需为中心线类型数据'"
                         @getCheckData="
                             (val) => getCheckAvoidData(val, 'avoidAreasDataJson', true, 'line')
                         "
-                        @renderDataToMap="(val) => renderDataToMap(val)"
                     ></uploadFolder>
                 </a-form-item>
             </a-form-item>
@@ -250,8 +249,10 @@
             type: Number,
         },
     });
-    const anemometerTowerFileRef = ref(null);
     const weatherStationFileRef = ref(null);
+    const fanBoosterRef = ref(null);
+    const fanPointRef = ref(null);
+    const roadLineReportRef = ref(null); // 已有道路上传文件组件
     const pointList = ref([]);
     const mesoscalePoint = ref([]); // 中尺度数据点位
     const weatherStationFileIsPass = ref(false);
@@ -344,18 +345,19 @@
         }
     };
     // kml文件预处理
-    const proFormatKMLFile = async (file) => {
+    const proFormatKMLFile = async (file, name) => {
         let kmlResultData = null;
         const handleKmlFileData = (kmlResultData) => {
             // 文件存在有效数据，进行下面特殊格式处理
             let originData = kmlResultData.lineData.length ? kmlResultData.lineData : [];
             if (!originData.length) {
+                console.log('有问题的文件', name);
                 message.error('导入数据需为中心线类型数据，请重新上传！');
                 return false;
             }
             if (originData.length) {
                 // getFileDataToHandle(file, originData, isPoint);
-                eventBus.emit('uploadLine', {data: originData, name: 'kml'});
+                eventBus.emit('uploadLine', {data: originData, name: name});
             }
         };
         // kmz格式文件处理，解压出kml文件
@@ -381,6 +383,7 @@
                 if (kmlResultData.lineData.length) {
                     handleKmlFileData(kmlResultData);
                 } else {
+                    console.log('有问题的文件', name);
                     message.error('导入数据需为中心线类型数据，请重新上传！');
                     // 需要删除文件数据
                 }
@@ -462,7 +465,7 @@
                         const ext = val[i]['files'][j]['ext'];
                         if (ext.includes('kml') || ext.includes('kmz') || ext.includes('ovkml')) {
                             val[i]['files'][j]['file'] &&
-                                proFormatKMLFile(val[i]['files'][j]['file']);
+                                proFormatKMLFile(val[i]['files'][j]['file'], val[i]['baseName']);
                         }
                         if (ext.includes('shp')) {
                             shpFile = val[i]['files'][j]['file'];
@@ -494,25 +497,13 @@
                                     message.error('文件中存在非线类型数据, 请重新上传！');
                                     return false;
                                 }
-                                formatRenderMapData.length && eventBus.emit('uploadLine', {data: formatRenderMapData, name: 'lineType'});
+                                formatRenderMapData.length && eventBus.emit('uploadLine', {data: formatRenderMapData, name: val[i]['baseName']});
                             }
                             shapefile.open(shpBuffer, dbfBuffer, shxFile, prjFile).then(source => {
-                                console.log(source);
                                 return source.read().then(async function log(result) {
-                                    console.log(result);
                                     if (result.done) {
                                         showDisplayResults();
                                         return;
-                                        console.log(result.value.geometry.coordinates);
-                                        const re = await formatLatLng(
-                                            result.value.geometry.coordinates,'lng','lat');
-                                        const formatData = [];
-                                        if (re?.length) {
-                                            for( let k = 0; k < re.length; k++) {
-                                                formatData.push([re[k]['lng'], re[k]['lat']])
-                                            }
-                                        }
-                                        eventBus.emit('uploadLine', {data: [result.value.geometry.coordinates], name: val[i]['baseName']});
                                     }
                                     shapefileData.push(result.value)
                                     return source.read().then(log);
@@ -843,11 +834,6 @@
             console.log(formState.value.userBoosterStationAreaPoint, '用户上传封闭');
         }
         formRef.value.validateFields(['boosterStationLocations']);
-    };
-
-    // 校验场区已有道路数据是否是线类型
-    const renderDataToMap = (val) => {
-        console.log(val);
     };
 
     // 校验表单数据
