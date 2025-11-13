@@ -606,7 +606,6 @@
     };
     // 提交
     const nextThreetStep = useDebounceFn(async (type) => {
-        let isEdit = route.query.type;
         let result = await validateForm();
         if (!result) return;
         let checkweatherImg =
