@@ -237,6 +237,7 @@
     import { coverPoints } from '@/api/modules/base.js';
     import { checkBoosterAndDevicePoints } from '@/api/modules/wind/firstStep.js';
     const router = useRouter();
+    const route = useRoute();
     const props = defineProps({
         stepProps: {
             type: Number,
@@ -340,7 +341,7 @@
                         roadLineReportRef.value.removeGroup(findIndex);
                     }
                 }
-                message.error(`${name}文件数据需为中心线类型数据，请重新上传！`)
+                message.error(`${name}文件数据需为中心线类型数据，请重新上传！`);
                 // message.error('导入数据需为中心线类型数据，请重新上传！');
                 return false;
             }
@@ -382,7 +383,7 @@
                             roadLineReportRef.value.removeGroup(findIndex);
                         }
                     }
-                    message.error(`${name}文件数据需为中心线类型数据，请重新上传！`)
+                    message.error(`${name}文件数据需为中心线类型数据，请重新上传！`);
                     // message.error('导入数据需为中心线类型数据，请重新上传！');
                     // 需要删除文件数据
                 }
@@ -508,7 +509,9 @@
                                             roadLineReportRef.value.removeGroup(findIndex);
                                         }
                                     }
-                                    message.error(`${val[i]['baseName']}.shp文件中存在非线类型数据, 请重新上传！`);
+                                    message.error(
+                                        `${val[i]['baseName']}.shp文件中存在非线类型数据, 请重新上传！`,
+                                    );
                                     return false;
                                 }
                                 formatRenderMapData.length &&
@@ -867,19 +870,31 @@
     const getProjectRandom = () => {
         return dayjs(new Date()).format('YYYYMMDDHHmmss').toString() + createRandom(6);
     };
+
+
+    // 根据id获取项目信息
+    const getProjectInfo = async () => { 
+        let id = sessionStorage.getItem('projectID');
+    };
+
+
     onMounted(() => {
         if (sessionStorage.getItem('customerInfo')) {
             customInfos.value = JSON.parse(sessionStorage.getItem('customerInfo'));
         }
-        // 新增项目创建一个路径地址
-        obsFilePath.value =
-            sessionStorage.getItem('userName') +
-            '/tt/roadPlan/pro-' +
-            createRandom(6) +
-            '/' +
-            getProjectRandom() +
-            '/od/';
-        sessionStorage.setItem('obsFilePath', obsFilePath.value);
+        if (route.query.type) {
+            getProjectInfo();
+        } else {
+            // 新增项目创建一个路径地址
+            obsFilePath.value =
+                sessionStorage.getItem('userName') +
+                '/tt/roadPlan/pro-' +
+                createRandom(6) +
+                '/' +
+                getProjectRandom() +
+                '/od/';
+            sessionStorage.setItem('obsFilePath', obsFilePath.value);
+        }
     });
 </script>
 

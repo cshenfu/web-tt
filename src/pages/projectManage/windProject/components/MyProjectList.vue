@@ -108,6 +108,9 @@
                         >
                             查看结果
                         </span>
+                        <span class="operation-btn-item" @click="goToAdjust(record)">
+                            调整
+                        </span>
                     </template>
                     <span
                         class="operation-btn-item"
@@ -284,6 +287,16 @@
             },
         });
     };
+    // 调整
+    const goToAdjust = (record) => {
+        sessionStorage.setItem('projectId', record.id);
+        router.push({
+            path: '/roadPlan/home',
+            query: {
+                fromType: 'roadPlan'
+            },
+        })
+    }
 
     // 删除
     const openDeleteModal = ref(false);
