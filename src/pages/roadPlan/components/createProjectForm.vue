@@ -169,6 +169,7 @@
                         ref="roadLineReportRef"
                         :otherFileType="'kmz,kml,ovkml,xlsx'"
                         :isNeedRenderToMap="true"
+                        :isForRoadWidth="true"
                         :descTip="'说明：支持kmz/kml/ovkml/shp格式数据，shp格式数据必须包含.shp/.shx/.prj/.dbf文件，最多上传5个文件。道路数据需为中心线类型数据'"
                         @getCheckData="
                             (val) => getCheckAvoidData(val, 'avoidAreasDataJson', true, 'roadLine')

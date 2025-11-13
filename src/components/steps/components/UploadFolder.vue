@@ -78,6 +78,9 @@
                         ></iconpark-icon
                         >{{ group.errorMessage }}
                     </div>
+                    <div class="road-width-input" v-if="props.isForRoadWidth">
+                       <span>路宽</span> <a-input-number placeholder="请输入" style="width: 120px" :controls="false" addon-after="m"></a-input-number>
+                    </div>
                 </li>
             </ul>
         </div>
@@ -104,6 +107,10 @@
             default: '',
         },
         isNeedRenderToMap: {
+            type: Boolean,
+            default: false,
+        },
+        isForRoadWidth: {
             type: Boolean,
             default: false,
         },
@@ -458,7 +465,17 @@
                     color: #363b4d;
                     line-height: 12px;
                     margin: 0 0 12px 0;
-
+                    position: relative;
+                    .road-width-input {
+                        position: absolute;
+                        right: 10px;
+                        top: 10px;
+                        display: flex;
+                        align-items: center;
+                        >span {
+                            margin-right: 8px;
+                        }
+                    }
                     &:hover {
                         .upload-shanchu {
                             display: block;
