@@ -295,13 +295,12 @@
     };
     // 删除文件
     const deleteItem = (index) => {
-        console.log(88888)
         if (index == null) {
             fileList.value = [];
         } else {
             fileList.value.splice(index, 1);
             // 删除文件自动触发取消上传任务
-            ossUpload.abortUpload();
+            // ossUpload.abortUpload();
         }
         emit('update:defaultFiles', fileList.value);
         emit('deleteFile');

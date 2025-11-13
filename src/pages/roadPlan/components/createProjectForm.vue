@@ -21,7 +21,7 @@
             </a-form-item>
             <a-form-item label="风机点位" name="fanLocation">
                 <fanPoint
-                    style="margin-top: -10px"
+                    style="margin-top: -12px"
                     ref="fanPointRef"
                     :pointType="1"
                     :noNeedPointData="true"
@@ -32,13 +32,13 @@
             </a-form-item>
             <a-form-item label="升压站点位" name="boosterLocation">
                 <fanBooster
-                    style="margin-top: -10px"
+                    style="margin-top: -12px"
                     ref="fanBoosterRef"
                     :pointType="1"
                     :noNeedPointData="true"
                     :illustrate="''"
-                    :boosterLocationHandleForm="formState.boosterLocationHandleForm"
-                    :mapKey="itemIndex"
+                    :mapKey="0"
+                    :boosterLocationHandleForm="2"
                     @checkFormValidateFields="checkFormValidateFieldsBooster"
                     @clearValidateFan="clearValidateFan"
                     @clearBooster="clearBoosterDataEvent"
@@ -154,7 +154,7 @@
                     </a-form-item>
                 </template>
             </a-form-item>
-            
+
             <a-form-item label="场区已有道路" name="isHasRoad">
                 <a-radio-group
                     v-model:value="formState.isHasRoad"
@@ -193,7 +193,10 @@
                     <uploadFolder
                         :descTip="'说明：支持kmz/kml/ovkml/shp格式数据，shp格式数据必须包含.shp/.shx/.prj/.dbf文件，最多上传5个文件'"
                         ref="avoidAreasReportRef"
-                        @getCheckData="(val) => getCheckAvoidData(val, 'avoidAreasDataJson')"
+                        @getCheckData="
+                            (val) =>
+                                getCheckAvoidData(val, 'avoidAreasDataJson', false, 'avoidAreas')
+                        "
                     ></uploadFolder>
                 </a-form-item>
             </a-form-item>
@@ -204,7 +207,7 @@
                     v-softDog="{
                         callback: nextThreetStep,
                         params: 'next',
-                        packageType: PACKAGE_TYPE_TT['anemometer'],
+                        packageType: PACKAGE_TYPE_TT['roadPlan'],
                     }"
                     type="primary"
                     >提交</a-button
@@ -221,41 +224,27 @@
     import { useRoute, useRouter } from 'vue-router';
     import eventBus from '@/utils/eventBus';
     import Upload from '@/components/steps/components/upload/Upload.vue';
-    import AnemometerTower from '@/components/steps/components/upload/AnemometerTower.vue';
-    import ClimateTip from '@/components/steps/components/ClimateTip.vue';
     import { message, Modal } from 'ant-design-vue';
-    import {
-        checkClimateFile,
-        checkMesoscaleAndWindTowerAndRegion,
-    } from '@/api/modules/wind/secondStep';
     import { saveFormData } from '@/api/modules/wind/anemometer/firstStep';
     import { useOssUpload } from '@/components/ossClient/modifytUpload';
     import { cloneDeep } from 'lodash-es';
     import { templatePath, PACKAGE_TYPE, PACKAGE_TYPE_TT } from '@/assets/js/static.js';
-    import { extractOssPath } from '@/utils/utils';
-    import MesoscalePoint from '@/components/steps/components/mesoscalePoint/mesoscalePoint.vue';
-    import MesoscaleTip from '@/components/steps/components/MesoscaleTip.vue';
-    import { generateWindProfile } from '@/utils/generateWind.js';
     import fanPoint from '@/components/steps/components/fanPoint/fanPoint.vue';
     import fanBooster from '@/components/steps/components/fanBooster/fanBooster.vue';
     import uploadFolder from '@/components/steps/components/UploadFolder.vue';
     import JSZip from 'jszip';
     import { formatKMLFileEvent } from '@/utils/formatKMLFile';
     import { coverPoints } from '@/api/modules/base.js';
-    const route = useRoute();
+    import { checkBoosterAndDevicePoints } from '@/api/modules/wind/firstStep.js';
     const router = useRouter();
     const props = defineProps({
         stepProps: {
             type: Number,
         },
     });
-    const weatherStationFileRef = ref(null);
     const fanBoosterRef = ref(null); // 升压站上传文件组件
     const fanPointRef = ref(null); // 风机点位上传文件组件
     const roadLineReportRef = ref(null); // 已有道路上传文件组件
-    const pointList = ref([]);
-    const mesoscalePoint = ref([]); // 中尺度数据点位
-    const hasRoadDataList = ref([]); // 已有道路数据
     const weatherStationFileIsPass = ref(false);
     const ossUpload = useOssUpload();
     const formLoading = ref(false);
@@ -265,17 +254,6 @@
     });
     const GEOLOGY_FILE_TYPES = 'doc,docx,pdf';
     const FILE_TYPES = 'xlsx,shp,shx,prj,dbf,kml,kmz,ovkml';
-    // 对象字段对应的值
-    const detailObj = {
-        3: 'anemometerTowerFile',
-        4: 'geologicalReportFile',
-        5: 'topographicMapFile',
-        6: 'systemReportFile',
-        7: 'weatherStationFile',
-        8: 'eiaReportFile',
-        9: 'waterConservationReportFile',
-        12: 'weatherStationImageFile',
-    };
     const formRef = ref();
     const labelCol = {
         style: {
@@ -295,22 +273,24 @@
     const formState = ref({
         projectName: '',
         fanLocation: 1,
+        // 升压站相关参数
         boosterLocation: 1,
+        boosterStationLocations: [],
+        boosterStationFilesList: [],
         // 规划路宽相关参数
+        roadWidth: 1,
         enTryRoadWidth: null,
         internalRoadWidth: null,
         repairRoadWidth: null,
-        isGeologicalSurveyReport: 0, // 地勘报告
-        isTopographicMap: 0, 
-        isHasRoad: 0, // 已有道路
-        isAvoidAreasData: 0,
-        geologicalReportType: 1,
 
-        isAnemometerTowerData: 1,
-        anemometerTowerFile: [],
-        isWeatherStationData: 0,
-        weatherStationFile: [],
-        weatherStationImageFile: [],
+        isGeologicalSurveyReport: 0, // 地勘报告
+        geologicalReportType: 1, // 是否是本场区 1为本场区 2为临近场区
+        isTopographicMap: 0, // 地形图
+        topographicMapFile: [], // 地形图文件集合
+        isHasRoad: 0, // 已有道路
+        hasRoadDataJson: [], // 已有道路数据集合
+        isAvoidAreasData: 0, // 避让区域
+        avoidAreasDataJson: [], // 避让区域数据集合
     });
     const waitHandle = [
         // 'anemometerTowerFile',
@@ -351,13 +331,22 @@
             let originData = kmlResultData.lineData.length ? kmlResultData.lineData : [];
             if (!originData.length) {
                 console.log('有问题的文件', name);
-                console.log(hasRoadDataList.value);
-                message.error('导入数据需为中心线类型数据，请重新上传！');
+                console.log(formState.value.hasRoadDataJson);
+                if (formState.value.hasRoadDataJson.length) {
+                    const findIndex = formState.value.hasRoadDataJson.findIndex(
+                        (item) => item.baseName == name,
+                    );
+                    if (findIndex > -1) {
+                        roadLineReportRef.value.removeGroup(findIndex);
+                    }
+                }
+                message.error(`${name}文件数据需为中心线类型数据，请重新上传！`)
+                // message.error('导入数据需为中心线类型数据，请重新上传！');
                 return false;
             }
             if (originData.length) {
                 // getFileDataToHandle(file, originData, isPoint);
-                eventBus.emit('uploadLine', {data: originData, name: name});
+                eventBus.emit('uploadLine', { data: originData, name: name });
             }
         };
         // kmz格式文件处理，解压出kml文件
@@ -384,16 +373,17 @@
                     handleKmlFileData(kmlResultData);
                 } else {
                     console.log('有问题的文件', name);
-                    console.log(hasRoadDataList.value);
-                    if (hasRoadDataList.value.length) {
-                        const findIndex = hasRoadDataList.value.findIndex(
+                    console.log(formState.value.hasRoadDataJson);
+                    if (formState.value.hasRoadDataJson.length) {
+                        const findIndex = formState.value.hasRoadDataJson.findIndex(
                             (item) => item.baseName == name,
                         );
                         if (findIndex > -1) {
                             roadLineReportRef.value.removeGroup(findIndex);
                         }
                     }
-                    message.error('导入数据需为中心线类型数据，请重新上传！');
+                    message.error(`${name}文件数据需为中心线类型数据，请重新上传！`)
+                    // message.error('导入数据需为中心线类型数据，请重新上传！');
                     // 需要删除文件数据
                 }
             }
@@ -466,7 +456,10 @@
         }
         if (dataType == 'roadLine') {
             // 已有道路
-            hasRoadDataList.value = val || [];
+            formState.value.hasRoadDataJson = val || [];
+        } else if (dataType == 'avoidAreas') {
+            // 避让区域
+            formState.value.avoidAreasDataJson = val || [];
         }
         console.log('获取避让区域', val);
         if (renderDataToMap) {
@@ -507,24 +500,36 @@
                                     formatRenderMapData.push(element['geometry']['coordinates']);
                                 }
                                 if (notLineDataKey) {
-                                    message.error('文件中存在非线类型数据, 请重新上传！');
+                                    if (formState.value.hasRoadDataJson.length) {
+                                        const findIndex = formState.value.hasRoadDataJson.findIndex(
+                                            (item) => item.baseName == val[i]['baseName'],
+                                        );
+                                        if (findIndex > -1) {
+                                            roadLineReportRef.value.removeGroup(findIndex);
+                                        }
+                                    }
+                                    message.error(`${val[i]['baseName']}.shp文件中存在非线类型数据, 请重新上传！`);
                                     return false;
                                 }
-                                formatRenderMapData.length && eventBus.emit('uploadLine', {data: formatRenderMapData, name: val[i]['baseName']});
-                            }
-                            shapefile.open(shpBuffer, dbfBuffer, shxFile, prjFile).then(source => {
-                                return source.read().then(async function log(result) {
-                                    if (result.done) {
-                                        showDisplayResults();
-                                        return;
-                                    }
-                                    shapefileData.push(result.value)
-                                    return source.read().then(log);
-                                })
-                            })
-                        }
-
-
+                                formatRenderMapData.length &&
+                                    eventBus.emit('uploadLine', {
+                                        data: formatRenderMapData,
+                                        name: val[i]['baseName'],
+                                    });
+                            };
+                            shapefile
+                                .open(shpBuffer, dbfBuffer, shxFile, prjFile)
+                                .then((source) => {
+                                    return source.read().then(async function log(result) {
+                                        if (result.done) {
+                                            showDisplayResults();
+                                            return;
+                                        }
+                                        shapefileData.push(result.value);
+                                        return source.read().then(log);
+                                    });
+                                });
+                        };
                         const shpReader = new FileReader();
                         shpReader.onload = function (e) {
                             const shpArrayBuffer = e.target.result;
@@ -567,19 +572,6 @@
         });
         return result;
     };
-    const checkIsMesoscaleFile = (_rule, value, callback) => {
-        console.log(value, 'value', _rule);
-        if (value) {
-            if (formState.value.mesoscalePointFile.length) {
-                return Promise.resolve();
-            } else {
-                message.error('请上传中尺度数据');
-                return Promise.reject('请上传中尺度数据');
-            }
-        } else {
-            return Promise.resolve();
-        }
-    };
     // 表单校验规则
     const rules = {
         projectName: [
@@ -600,11 +592,6 @@
             },
         ],
         roadWidth: [
-            {
-                required: true,
-            },
-        ],
-        geologicalReportType: [
             {
                 required: true,
             },
@@ -630,74 +617,10 @@
                 trigger: 'blur',
             },
         ],
-        isGeologicalSurveyReport: [
-            {
-                required: true,
-            },
-        ],
-
-        isWeatherStationData: [
-            {
-                required: true,
-                trigger: ['change'],
-                message: '请选择气象站相关数据',
-            },
-        ],
-        weatherStationFile: [
-            {
-                required: true,
-                trigger: ['blur'],
-                fieldMessage: '请上传气象站文件',
-                validator: checkFilePathUpload,
-            },
-        ],
     };
     // obs上传文件路径
     const obsFilePath = ref('');
 
-    // 校验中尺度文件
-    const checkMesoscaleFileIsPass = async () => {
-        let result = true;
-        console.log('进入校验事件');
-        // try {
-        // 校验降尺度风速数据
-        const eachHeightSpeedData = mesoscalePointFileRef.value.getData();
-        console.log(eachHeightSpeedData, 'eachHeightSpeedData');
-        console.log(formState.value.mesoscalePointFile);
-        if (!eachHeightSpeedData) {
-            formState.value.mesoscalePointFile[0]['msg'] = '请至少完整填写3个降尺度风速数据';
-            mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
-            message.error('请至少完整填写3个降尺度风速数据');
-            formState.value.eachHeightSpeed = [];
-            return false;
-        } else {
-            formState.value.mesoscalePointFile[0]['msg'] = '';
-            formState.value.eachHeightSpeed = eachHeightSpeedData;
-        }
-        console.log(mesoscalePoint.value, '中尺度点位数据');
-        // console.log(fieldFanDataStore.pointData, '场区点位数据');
-        console.log(pointList.value, '测风塔点位数据');
-        const mesoscaleData = JSON.parse(JSON.stringify(mesoscalePoint.value[0]));
-        delete mesoscaleData.alt;
-        mesoscaleData.latitude = parseFloat(mesoscaleData.latitude);
-        mesoscaleData.longitude = parseFloat(mesoscaleData.longitude);
-        const rew = await checkMesoscaleAndWindTowerAndRegion({
-            towerPoints: pointList.value,
-            mesoscalePoint: mesoscaleData,
-            regionPoints: [],
-        });
-        if (rew.code !== 200) {
-            formState.value.mesoscalePointFile[0]['msg'] = rew.msg;
-            message.error(rew.msg);
-            mesoscalePointFileRef.value.recordData(formState.value.mesoscalePointFile);
-            return false;
-        }
-        console.log(rew, '结果数据');
-        return true;
-        // } catch (err) {
-        //     return (result = false);
-        // }
-    };
     // 单选按钮更改时，需要变更数据
     const changeEmptyData = (e) => {
         formState.value[e] = [];
@@ -709,32 +632,13 @@
     // 获取上传文件
     const getUploadFile = async (val, type) => {
         console.log('val', val);
-        if (type == 'weatherStationImageFile') {
-            let result = cloneDeep([val]);
-            result.forEach((item, index) => {
-                getObsImgPath2(item, index, 'weather');
-            });
-            formRef.value.validateFields([type]);
-            return false;
-        }
-        if (type == 'weatherStationFile') {
-            // 校验文件，联调接口
-            let result = await checkWeatherFile(val);
-            formState.value[type] = [val];
-            if (!result.data) {
-                formState.value[type][0]['isPassed'] = result.data ? `${result.data}` : 'false';
-                formState.value[type][0]['msg'] = `${result.msg}` || '文件校验失败';
-            } else {
-                weatherStationFileIsPass.value = true;
-            }
-            weatherStationFileRef.value.updateFileData(formState.value[type]);
-            formRef.value.validateFields([type]);
-
-            // console.log(formState.value[type],'--校验文件---',result);
-            return false;
-        }
         formState.value[type] = [val];
         formRef.value.validateFields([type]);
+    };
+
+    // 清除风机表单验证
+    const clearValidateFan = () => {
+        formRef.value.clearValidate('fanLocation');
     };
 
     // 校验风机文件数据
@@ -744,83 +648,65 @@
     // 校验升压站文件数据
     const checkFormValidateFieldsBooster = () => {
         formState.value.userBoosterStationAreaPoint = [];
-        if (fanBoosterRef.value && fanBoosterRef.value.length) {
+        if (fanBoosterRef.value) {
             // 拿到数据渲染到 formState.value.boosterStationLocations中
-            for (let index = 0; index < fanBoosterRef.value.length; index++) {
-                const fanBoosterRefEle = fanBoosterRef.value[index];
-                if (!formState.value.boosterStationLocations[index]) {
-                    formState.value.boosterStationLocations[index] = {};
-                }
-                let obj = {
-                    lng: '',
-                    lat: '',
+            // 点
+            if (fanBoosterRef.value.boosterPointFileData.length) {
+                const fanBoosterlngLat = fanBoosterRef.value.boosterPointFileData[0];
+                const obj = {
+                    lng: fanBoosterlngLat.longitude
+                        ? fanBoosterlngLat.longitude
+                        : fanBoosterlngLat.lng
+                          ? fanBoosterlngLat.lng
+                          : '',
+                    lat: fanBoosterlngLat.latitude
+                        ? fanBoosterlngLat.latitude
+                        : fanBoosterlngLat.lat
+                          ? fanBoosterlngLat.lat
+                          : '',
+                    isBest: 1,
                 };
-                if (fanBoosterRefEle.boosterPointFileData[0]) {
-                    obj = {
-                        lng: fanBoosterRefEle.boosterPointFileData[0].longitude
-                            ? fanBoosterRefEle.boosterPointFileData[0].longitude
-                            : fanBoosterRefEle.boosterPointFileData[0].lng
-                              ? fanBoosterRefEle.boosterPointFileData[0].lng
-                              : '',
-                        lat: fanBoosterRefEle.boosterPointFileData[0].latitude
-                            ? fanBoosterRefEle.boosterPointFileData[0].latitude
-                            : fanBoosterRefEle.boosterPointFileData[0].lat
-                              ? fanBoosterRefEle.boosterPointFileData[0].lat
-                              : '',
-                        isBest: 1,
-                    };
-                } else {
-                    obj = {
-                        lng: '',
-                        lat: '',
-                        isBest: 1,
-                    };
-                }
-                if (publicDataStore.createProjectMode == PACKAGE_TYPE.distributedDefault) {
-                    obj.isBest = 1;
-                }
-                // 多边形封闭区域
-                if (fanBoosterRefEle.boosterPointPolygonFileData.length) {
-                    const polygonPoints = [];
-                    for (
-                        let subIndex = 0;
-                        subIndex < fanBoosterRefEle.boosterPointPolygonFileData.length;
-                        subIndex++
-                    ) {
-                        const subElement = fanBoosterRefEle.boosterPointPolygonFileData[subIndex];
-                        for (let itemIndex = 0; itemIndex < subElement.length; itemIndex++) {
-                            const itemElement = subElement[itemIndex];
-                            polygonPoints.push({
-                                lng: itemElement[1],
-                                lat: itemElement[0],
-                            });
-                        }
-                    }
-                    // 存放升压站封闭区域数据
-                    if (formState.value.boosterLocationHandleForm == 1) {
-                        // 代表封闭区域，需要把多边形数据传给后台
-                        formState.value.userBoosterStationAreaPoint[index] = {
-                            boosterStationPointList: polygonPoints,
-                            isBest:
-                                formState.value.boosterStationLocations[index]['isBest'] ||
-                                (publicDataStore.createProjectMode ==
-                                PACKAGE_TYPE.distributedDefault
-                                    ? 1
-                                    : 0),
-                        };
-                    }
-                }
-                formState.value.boosterStationLocations[index] = {
-                    ...formState.value.boosterStationLocations[index],
-                    ...obj,
-                };
-                if (fanBoosterRefEle.boosterPointFileInfo.length) {
-                    formState.value.boosterStationFilesList[index] =
-                        fanBoosterRefEle.boosterPointFileInfo[0];
-                }
+                formState.value.boosterStationLocations = [obj];
+                formState.value.boosterStationFilesList =
+                    fanBoosterRef.value.boosterPointFileInfo || [];
             }
-            console.log(formState.value.userBoosterStationAreaPoint, '用户上传封闭');
+            // 多边形封闭区域
+            if (fanBoosterRef.value.boosterPointPolygonFileData.length) {
+                const polygonPoints = [];
+                for (
+                    let subIndex = 0;
+                    subIndex < fanBoosterRef.value.boosterPointPolygonFileData.length;
+                    subIndex++
+                ) {
+                    const subElement = fanBoosterRef.value.boosterPointPolygonFileData[subIndex];
+                    for (let itemIndex = 0; itemIndex < subElement.length; itemIndex++) {
+                        const itemElement = subElement[itemIndex];
+                        polygonPoints.push({
+                            lng: itemElement[1],
+                            lat: itemElement[0],
+                        });
+                    }
+                }
+                // 存放升压站封闭区域数据
+                // 代表封闭区域，需要把多边形数据传给后台
+                formState.value.userBoosterStationAreaPoint = {
+                    boosterStationPointList: polygonPoints,
+                    isBest: 1,
+                };
+            }
+            console.log(formState.value.userBoosterStationAreaPoint, '升压站多边形数据');
+            // formState.value.boosterStationLocations = {
+            //     ...formState.value.boosterStationLocations,
+            //     ...obj,
+            // };
+            // if (fanBoosterRef.value.boosterPointFileInfo.length) {
+            //     formState.value.boosterStationFilesList[index] =
+            //         fanBoosterRefEle.boosterPointFileInfo[0];
+            // }
+
+            // console.log(formState.value.userBoosterStationAreaPoint, '用户上传封闭');
         }
+        console.log(formState.value, '用户上传文件');
         formRef.value.validateFields(['boosterStationLocations']);
     };
 
@@ -921,150 +807,58 @@
     };
     // 提交
     const nextThreetStep = useDebounceFn(async (type) => {
-        let isEdit = route.query.type;
         let result = await validateForm();
         if (!result) return;
-        let checkweatherImg =
-            formState.value.weatherStationImageFile &&
-            formState.value.weatherStationImageFile.length > 0
-                ? formState.value.weatherStationImageFile.map((item) => {
-                      let pathDetail = extractOssPath(item.filePath);
-                      return {
-                          ...item,
-                          filePath: pathDetail,
-                          fileType: '12',
-                      };
-                  })
-                : [];
-        formState.value.weatherStationFile.forEach((item) => {
-            item.fileType = '7';
-        });
+        // 处理风机数据
+        // (点或中心点数据)
+        const fanPoint = fanPointRef.value
+            ? typeof fanPointRef.value.fanPointFileData === 'string'
+                ? fanPointRef.value.fanPointFileData
+                : JSON.stringify(fanPointRef.value.fanPointFileData)
+            : '[]';
+        // (多边形封闭区域数据)
+        const fanPolygon = fanPointRef.value
+            ? JSON.stringify(fanPointRef.value.fanPointPolygonFileData)
+            : '[]';
 
-        const formatWeatherStationFileEvent = (weatherFile, weatherImgFile) => {
-            console.log(weatherFile, weatherImgFile);
-            const file = { ...weatherFile };
-            if (weatherImgFile && weatherImgFile.length > 0) {
-                file.children = [weatherImgFile[0]['filePath']];
-            } else {
-                file.children = [];
-            }
-            return JSON.stringify([file]);
-        };
+        console.log(fanPoint, fanPolygon);
+        console.log(fanPointRef.value.fanFile, '风机文件', fanPointRef.value.fanPointFileInfo);
+
+        // 校验升压站和风机之间的距离
+        const checkResultData = await checkBoosterAndDevicePoints({
+            boosterStationLocations: JSON.stringify(formState.value.boosterStationLocations),
+            itemType: PACKAGE_TYPE_TT['roadPlan'],
+            devicePoints: fanPoint,
+        });
+        if (checkResultData.code === 200) {
+            console.log('验证通过');
+        } else {
+            return false;
+        }
 
         let data = {
             ...transformObjToString(formState.value),
             projectName: checkProjectName(formState.value.projectName),
-            preferHubHeight: formState.value.preferHubHeight,
-            itemType: PACKAGE_TYPE_TT['anemometer'],
+            itemType: PACKAGE_TYPE_TT['roadPlan'],
             obsPath: obsFilePath.value,
-            cftPointList: JSON.stringify(pointList.value),
-            mesoscalePoint: JSON.stringify(
-                mesoscalePoint.value.length ? mesoscalePoint.value[0] : [],
-            ), // 中尺度数据坐标
+            devicePoints: fanPoint,
+            devicePointsPlane: fanPolygon,
+            deviceWindFilePath: fanPointRef.value
+                ? typeof fanPointRef.value.fanFile === 'string'
+                    ? fanPointRef.value.fanFile
+                    : fanPointRef.value.fanFile.length
+                      ? JSON.stringify(fanPointRef.value.fanPointFileInfo)
+                      : '[]'
+                : '[]', // 风机点位文件
+            userBoosterStationAreaPoint: formState.value.userBoosterStationAreaPoint.length
+                ? JSON.stringify(formState.value.userBoosterStationAreaPoint)
+                : '[]', // 升压站区域点位
         };
-        if (formState.value.isWeatherStationData) {
-            data.weatherStationFile = formatWeatherStationFileEvent(
-                formState.value.weatherStationFile[0],
-                checkweatherImg,
-            );
-        } else {
-            delete data.weatherStationFile;
-        }
-        let anemometerTowerFile = data.anemometerTowerFile.map((item) => {
-            return {
-                fileName: item.fileName,
-                filePath: item.filePath,
-                children: item?.children.map((child) => {
-                    let pathDetail = extractOssPath(child);
-                    return pathDetail;
-                }),
-            };
-        });
-        data.anemometerTowerFile = JSON.stringify(anemometerTowerFile);
-
-        let mesoscaleFile = data.mesoscalePointFile.map((item) => {
-            return {
-                fileName: item.fileName,
-                filePath: item.filePath,
-                fileSuffix: item.fileName.split('.')[item.fileName.split('.').length - 1],
-            };
-        });
-        data.mesoscaleFile = JSON.stringify(mesoscaleFile[0]); // 第一版中尺度
-        delete data.mesoscalePointFile;
-        if (formState.value.eachHeightSpeed?.length) {
-            // 存在降尺度风速情况下，需要计算出风切变数据
-            const alphaObj = generateWindProfile(formState.value.eachHeightSpeed);
-            console.log(alphaObj);
-            data.eachHeightSpeed = JSON.stringify(alphaObj.profile);
-        } else {
-            data.eachHeightSpeed = '[]';
-        }
-        if (!formState.value.isMesoscaleFile) {
-            data.mesoscaleFile = '';
-            data.mesoscalePoint = null;
-            data.eachHeightSpeed = '[]';
-        }
-        console.log(formState.value.weatherStationFile, '提交数据', data);
-        // return false;
+        console.log(formState.value, '提交数据', data);
+        return false;
         // 提交数据至后台
         submitFormData(data, 'next');
     });
-    const getObsImgPath2 = (path, index, childIndex, type) => {
-        if (type == 'anemometerTowerFile') {
-            // 测风塔
-            if (path.includes('http')) {
-                formState.value.anemometerTowerFile[index].children[childIndex] = path;
-                return;
-            }
-            ossUpload
-                .getFileUrl(decodeURIComponent(path), sessionStorage.getItem('obsFilePath') || '')
-                .then((res) => {
-                    formState.value.anemometerTowerFile[index].children[childIndex] = res;
-                });
-        } else {
-            // 气象站图片
-            if (path.filePath.includes('http')) {
-                formState.value.weatherStationImageFile[index] = {
-                    fileName: path.fileName,
-                    filePath: path.filePath,
-                    suffix: path.suffix || path.fileSuffix,
-                };
-                return;
-            }
-            ossUpload
-                .getFileUrl(
-                    decodeURIComponent(path.filePath),
-                    sessionStorage.getItem('obsFilePath') || '',
-                )
-                .then((res) => {
-                    formState.value.weatherStationImageFile[index] = {
-                        fileName: path.fileName,
-                        filePath: res,
-                        suffix: path.suffix || path.fileSuffix,
-                    };
-                });
-        }
-    };
-    const downTemplate = () => {
-        window.open(templatePath['weather']);
-    };
-    // 删除文件之后
-    const changeWeatherImgShow = () => {
-        weatherStationFileIsPass.value = false;
-        formState.value.weatherStationImageFile = [];
-        formRef.value.validateFields(['weatherStationFile']);
-    };
-    // 校验气象文件
-    const checkWeatherFile = async (val) => {
-        weatherStationFileIsPass.value = false;
-        try {
-            let params = {
-                objectKey: val.filePath,
-            };
-            let res = await checkClimateFile(params);
-            return res;
-        } catch (err) {}
-    };
 
     const createRandom = (n) => {
         return parseInt(Math.random() * Math.pow(10, n));
@@ -1080,7 +874,7 @@
         // 新增项目创建一个路径地址
         obsFilePath.value =
             sessionStorage.getItem('userName') +
-            '/tt/wind/pro-' +
+            '/tt/roadPlan/pro-' +
             createRandom(6) +
             '/' +
             getProjectRandom() +

@@ -68,7 +68,7 @@
         },
         boosterLocationHandleForm: {
             type: Number,
-            default: 0, // 0是中心点，1是封闭区域
+            default: 0, // 0是中心点，1是封闭区域, 2是中心点或者封闭区域
         },
         mapKey: {
             type: Number,
@@ -127,16 +127,6 @@
                 data[index]['longitude'] = data[index]['longitude'] * 1;
                 data[index]['latitude'] = data[index]['latitude'] * 1;
                 const pointEle = data[index];
-                // 先保留升压站/开关站点位是否在场区逻辑
-                // const result = checkPointInAreaUtils(
-                //     [pointEle['longitude'], pointEle['latitude']],
-                //     polygonPointData,
-                // );
-
-                // if (!result) {
-                //     isAllInArea = false;
-                //     break;
-                // }
                 // 有场区数据情况下
                 if (!props.noNeedPointData) {
                     const centerPoint = findPolygonCenter(fieldFanDataStore.pointData);
@@ -193,8 +183,8 @@
             console.log(data, '风机多边形区域数据', centerPointArr);
             const isTureOrFalse = isPolygonSelfIntersecting(data);
             console.log('是否自相交', isTureOrFalse);
-            eventBus.emit('uploadBoosterPolygon', { data: data, key: 'boosterMap' + props.mapKey });
-            // eventBus.emit('uploadBooster', centerPointArr);
+            eventBus.emit('uploadBoosterPolygon', { data: data, key: 'boosterMapPolygon' + props.mapKey });
+            eventBus.emit('uploadBooster', {data: centerPointArr, key: 'boosterMap' + props.mapKey});
             // eventBus.emit('uploadBooster', {data: [], key: props.mapKey});
         }
         boosterFile.value = [];
@@ -224,26 +214,40 @@
             let datas = [];
             originData = isPoint ? kmlResultData.pointData : kmlResultData.polygonData;
             console.log(isPoint, kmlResultData, originData);
-            if (
-                (isPoint && kmlResultData.polygonData.length) ||
-                (!isPoint && kmlResultData.pointData.length) ||
-                (isPoint && kmlResultData.pointData.length > 1) ||
-                (!isPoint && kmlResultData.polygonData.length > 1)
-            ) {
-                message.error(
-                    `导入数据需为单个${
-                        props.boosterLocationHandleForm == 0 ? '点' : '封闭区域'
-                    }数据，请重新上传！`,
-                );
-                boosterPointLoading.value = false;
-                clearBoosterDataEvent();
-                console.log(fieldFanDataStore);
-                return false;
+
+            if (props.boosterLocationHandleForm !== 2) {
+                // 如果不是2的情况下，需要严格判断是点数据还是封闭区域数据
+                if (
+                    (isPoint && kmlResultData.polygonData.length) ||
+                    (!isPoint && kmlResultData.pointData.length) ||
+                    (isPoint && kmlResultData.pointData.length > 1) ||
+                    (!isPoint && kmlResultData.polygonData.length > 1)
+                ) {
+                    message.error(
+                        `导入数据需为单个${
+                            props.boosterLocationHandleForm == 0 ? '点' : '封闭区域'
+                        }数据，请重新上传！`,
+                    );
+                    boosterPointLoading.value = false;
+                    clearBoosterDataEvent();
+                    console.log(fieldFanDataStore);
+                    return false;
+                }
+            } else {
+                // 如果是2的情况下，则允许单个点数据或者单个封闭区域数据
+                if (kmlResultData.pointData.length > 1 || kmlResultData.polygonData.length > 1) {
+                    message.error(`导入数据需为单个点或封闭区域数据，请重新上传！`);
+                    boosterPointLoading.value = false;
+                    clearBoosterDataEvent();
+                    return false;
+                }
+                originData = kmlResultData.pointData.length ? kmlResultData.pointData : kmlResultData.polygonData;
             }
+            
             if (originData.length) {
                 for (let index = 0; index < originData.length; index++) {
                     const ele = originData[index];
-                    if (isPoint) {
+                    if (kmlResultData.pointData.length) {
                         // 如果是点文件数据
                         datas.push({
                             longitude: ele.longitude,
@@ -254,7 +258,7 @@
                     }
                 }
                 // console.log(datas);
-                getFileDataToHandle(file, datas, isPoint);
+                getFileDataToHandle(file, datas, !!kmlResultData.pointData.length);
             } else {
             }
         };
@@ -552,7 +556,7 @@
                 eventBus.emit('uploadBooster', { data: [], key: 'boosterMap' + props.mapKey });
                 eventBus.emit('uploadBoosterPolygon', {
                     data: [],
-                    key: 'boosterMap' + props.mapKey,
+                    key: 'boosterMapPolygon' + props.mapKey,
                 });
             }
         },

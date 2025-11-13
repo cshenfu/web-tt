@@ -153,12 +153,13 @@
             eventBus.emit('uploadFanPolygon', data);
             eventBus.emit('uploadFan', centerPointArr);
         }
+        fanLocationErrorInfos.value = [];
         fanPointLoading.value = false;
         console.log(data, polygonPointData, centerPointArr, '给后台的数据格式');
         // 封闭区域给中心点数据，反之给点数据
         fanPointFileData.value = centerPointArr.length ? centerPointArr : data;
 
-        fanFile.value.push(file);
+        // fanFile.value.push(file);
         fieldFanDataStore.fanFile.push(file);
         // 上传至华为云获取文件线上路径
         let uploadResult = await ossUpload.uploadFile(file, sessionStorage.getItem('obsFilePath'));
@@ -295,6 +296,11 @@
                 fieldFanDataStore.fanFile = [];
                 if (data.data) {
                     fanLocationErrorInfos.value = data.data.split('/n');
+                } else if (data.msg) {
+                    fanLocationErrorInfos.value = [data.msg];
+                }
+                if (data.code !== 500) {
+                    message.error(data.msg);
                 }
             }
         } catch (error) {
@@ -352,6 +358,7 @@
         () => fanFile.value.length,
         () => {
             if (!fanFile.value.length) {
+                console.log('没进来？');
                 // 用户删除风机文件，对应的风机坐标数据也要删除
                 fanPointFileData.value = [];
                 fanPointPolygonFileData.value = [];
@@ -399,6 +406,15 @@
     color: #7c8294;
     font-family: PingFangSC, PingFang SC;
     line-height: 20px;
+}
+.error-info-title {
+    font-size: 12px;
+    margin-top: 12px;
+    color: #7c8294;
+}
+.error-info-list {
+    font-size: 12px;
+    color: #f5222d;
 }
 </style>
 <!-- <style scoped lang="scss">
