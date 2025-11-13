@@ -16,6 +16,11 @@ function powerLaw(h, Vref, alpha, href) {
         Y.push(Math.log(d.speed / Vref));
       }
     });
+
+    // 只有一条或者两条数据,固定1/7
+    if (data.length <= 2) {
+      return 1 / 7;
+    }
   
     // 最小二乘法回归 α
     const n = X.length;
