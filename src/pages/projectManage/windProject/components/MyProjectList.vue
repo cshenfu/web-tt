@@ -108,7 +108,11 @@
                         >
                             查看结果
                         </span>
-                        <span class="operation-btn-item" @click="goToAdjust(record)">
+                        <span class="operation-btn-item" v-softDog="{
+                            callback: goToAdjust,
+                            params: record,
+                            packageType: PACKAGE_TYPE_TT[route.query.fromType],
+                        }">
                             调整
                         </span>
                     </template>
@@ -165,6 +169,7 @@
     import { getProjectListIsCheck } from '@/api/modules/home.js';
     import usePublicDataStore from '@/pinia/modules/public';
     import { PROJECT_ITEMTYPE } from '../project';
+    import { isWithinDateRange } from '@/utils/isWithinDateRange.js';
     const windowHeight = ref(window.innerHeight);
     const publicDataStore = usePublicDataStore();
     const ossUpload = useOssUpload();
@@ -288,13 +293,30 @@
         });
     };
     // 调整
-    const goToAdjust = (record) => {
-        sessionStorage.setItem('projectId', record.id);
-        router.push({
-            path: '/roadPlan/home',
-            query: {
-                fromType: 'roadPlan'
-            },
+    const goToAdjust = async(record) => {
+        if (isWithinDateRange()) {
+            return;
+        }
+        let { checkPackage } = await useProjectHandle();
+        // 验证此项目是否可以调整
+        const res = await getProjectListIsCheck(record.id);
+        if (res.code !== 200 || !res.data) {
+            message.warning('目前存在该项目其他版本计算，暂不能调整！');
+            return false;
+        }
+        checkPackage(PACKAGE_TYPE_TT[route.query.fromType], true).then(res => {
+            if (res.isEffective) {
+                sessionStorage.setItem('projectId', record.id);
+                if (route.query.fromType === 'roadPlan') {
+                    router.push({
+                        path: '/roadPlan/home',
+                        query: {
+                            fromType: 'roadPlan',
+                            type: 'edit'
+                        },
+                    })
+                }
+            }
         })
     }
 
