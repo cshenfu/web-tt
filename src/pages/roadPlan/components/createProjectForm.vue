@@ -326,7 +326,7 @@
         }
     };
     // kml文件预处理
-    const proFormatKMLFile = async (file, name) => {
+    const proFormatKMLFileForLine = async (file, name) => {
         let kmlResultData = null;
         const handleKmlFileData = (kmlResultData) => {
             // 文件存在有效数据，进行下面特殊格式处理
@@ -362,7 +362,7 @@
             );
             console.log(kmlFileIndex);
             if (kmlFileIndex == -1) {
-                fanPointLoading.value = false;
+                // fanPointLoading.value = false;
                 message.error('导入数据需为单个数据，请重新上传！');
                 return false;
             }
@@ -403,15 +403,11 @@
                 const kmlText = e.target.result;
                 kmlResultData = formatKMLFileEvent(kmlText);
                 console.log(kmlResultData);
-                if (
-                    (kmlResultData.polygonData && kmlResultData.polygonData.length) ||
-                    (kmlResultData.pointData && kmlResultData.pointData.length)
-                ) {
+                if (kmlResultData.lineData && kmlResultData.lineData.length) {
                     handleKmlFileData(kmlResultData);
                 } else {
-                    fanPointLoading.value = false;
+                    // fanPointLoading.value = false;
                     message.error('导入数据需为单个或多个封闭区域(点)数据，请重新上传！');
-                    fanLocationRef.value.deleteItem();
                 }
             };
             reader.readAsText(file);
@@ -473,7 +469,7 @@
                         const ext = val[i]['files'][j]['ext'];
                         if (ext.includes('kml') || ext.includes('kmz') || ext.includes('ovkml')) {
                             val[i]['files'][j]['file'] &&
-                                proFormatKMLFile(val[i]['files'][j]['file'], val[i]['baseName']);
+                                proFormatKMLFileForLine(val[i]['files'][j]['file'], val[i]['baseName']);
                         }
                         if (ext.includes('shp')) {
                             shpFile = val[i]['files'][j]['file'];
@@ -487,11 +483,17 @@
                     }
                     if (shpFile && dbfFile && shxFile && prjFile) {
                         console.log(val[i]);
-                        const shapefileData = [];
+                        let shapefileData = [];
                         const processShapefile = (shpBuffer, dbfBuffer, shxFile, prjFile) => {
                             // 渲染线数据到地图上
-                            const showDisplayResults = () => {
+                            const showDisplayResults = async () => {
                                 console.log('最后读出来的shp文件数据', shapefileData);
+                                if (shapefileData.length) {
+                                    // 过滤掉GridLine数据
+                                    shapefileData = shapefileData.filter(
+                                        (item) => item['properties']['LAYER'] !== 'GridLine',
+                                    );
+                                }
                                 let notLineDataKey = false;
                                 const formatRenderMapData = [];
                                 for (let h = 0; h < shapefileData.length; h++) {
@@ -499,7 +501,10 @@
                                     if (element['geometry']['type'] !== 'LineString') {
                                         notLineDataKey = true;
                                     }
-                                    formatRenderMapData.push(element['geometry']['coordinates']);
+                                    element['properties']['LAYER'] !== 'Grid Line' &&
+                                        formatRenderMapData.push(
+                                            element['geometry']['coordinates'],
+                                        );
                                 }
                                 if (notLineDataKey) {
                                     if (formState.value.hasRoadDataJson.length) {
@@ -515,11 +520,41 @@
                                     );
                                     return false;
                                 }
-                                formatRenderMapData.length &&
+                                if (formatRenderMapData.length) {
+                                    let shpMapData = [];
+                                    console.log(formatRenderMapData);
+                                    let isChina2000 = false;
+                                    for (let n = 0; n < formatRenderMapData.length; n++) {
+                                        const nElement = formatRenderMapData[n];
+                                        if (nElement[0][1] > 100) {
+                                            isChina2000 = true;
+                                            // 代表是大地坐标，需要转换成经纬度
+                                            const nFormatElement = await formatLatLng(
+                                                nElement,
+                                                'lng',
+                                                'lat',
+                                            );
+                                            console.log(nFormatElement);
+                                            const nFormatElementResult = [];
+                                            for (let m = 0; m < nFormatElement.length; m++) {
+                                                const mElement = nFormatElement[m];
+                                                nFormatElementResult.push([
+                                                    mElement['lng'] * 1,
+                                                    mElement['lat'] * 1,
+                                                ]);
+                                            }
+                                            console.log(nFormatElementResult);
+                                            shpMapData.push(nFormatElementResult);
+                                        }
+                                    }
+                                    if (!isChina2000) {
+                                        shpMapData = formatRenderMapData;
+                                    }
                                     eventBus.emit('uploadLine', {
-                                        data: formatRenderMapData,
+                                        data: shpMapData,
                                         name: val[i]['baseName'],
                                     });
+                                }
                             };
                             shapefile
                                 .open(shpBuffer, dbfBuffer, shxFile, prjFile)
@@ -842,9 +877,9 @@
 
         // 校验场区已有道路数据
         if (formState.value.isHasRoad) {
-            const emptyData = formState.value.hasRoadDataJson.filter(ele => !ele.roadWidth)
+            const emptyData = formState.value.hasRoadDataJson.filter((ele) => !ele.roadWidth);
             if (emptyData.length) {
-                message.error(`请填写${emptyData[0]['baseName']}文件所对应的道路宽度！`)
+                message.error(`请填写${emptyData[0]['baseName']}文件所对应的道路宽度！`);
                 return false;
             }
         }
@@ -881,12 +916,10 @@
         return dayjs(new Date()).format('YYYYMMDDHHmmss').toString() + createRandom(6);
     };
 
-
     // 根据id获取项目信息
-    const getProjectInfo = async () => { 
+    const getProjectInfo = async () => {
         let id = sessionStorage.getItem('projectID');
     };
-
 
     onMounted(() => {
         if (sessionStorage.getItem('customerInfo')) {

@@ -79,7 +79,8 @@
                         >{{ group.errorMessage }}
                     </div>
                     <div class="road-width-input" v-if="props.isForRoadWidth">
-                       <span>路宽</span> <a-input-number v-model:value="group.roadWidth" placeholder="请输入" style="width: 120px" :controls="false" addon-after="m"></a-input-number>
+                       <span>路宽</span>
+                       <a-input-number @blur="changeRoadWidth" v-model:value="group.roadWidth" placeholder="请输入" style="width: 120px" :controls="false" addon-after="m"></a-input-number>
                     </div>
                 </li>
             </ul>
@@ -92,6 +93,7 @@
     import { message } from 'ant-design-vue';
     import { useOssUpload } from '../../ossClient/modifytUpload';
     import eventBus from '@/utils/eventBus';
+import { file } from 'jszip';
     const props = defineProps({
         maxGroupNum: {
             type: Number,
@@ -263,15 +265,20 @@
     // 将分组数据组装成数组
     const organizeFiles = () => {
         console.log(tempFileGroups);
-        fileGroups.value = [];
+        // fileGroups.value = [];
         Object.keys(tempFileGroups).forEach((baseName) => {
+            const findIndex = fileGroups.value.findIndex((group) => group.baseName === baseName);
+            console.log(findIndex);
             const groupFiles = tempFileGroups[baseName];
-            fileGroups.value.push({
-                baseName,
-                files: groupFiles,
-                errorMessage: null,
-                roadWidth: null
-            });
+            console.log(groupFiles);
+            if (findIndex == -1) {
+                fileGroups.value.push({
+                    baseName,
+                    files: groupFiles,
+                    errorMessage: null,
+                    roadWidth: null
+                });
+            }
         });
         // console.log('分组之后',fileGroups.value);
     };
@@ -355,10 +362,16 @@
         });
     };
 
+    // 更新路宽
+    const changeRoadWidth = () => {
+        console.log(fileGroups.value);
+    }
+
     // 删除组中的数据
     const removeGroup = (index) => {
         const baseName = fileGroups.value[index].baseName;
         delete tempFileGroups[baseName];
+        fileGroups.value.splice(index, 1);
         console.log(tempFileGroups);
         for (const key in tempFileGroups) {
             if (Object.hasOwnProperty.call(tempFileGroups, key)) {
@@ -372,7 +385,7 @@
             // 如果需要渲染地图，需要把已经渲染到地图上的数据从地图上删除
             eventBus.emit('uploadLine', {data: [], name: baseName})
         }
-        organizeFiles();
+        // organizeFiles();
         emits('getCheckData', fileGroups.value, props.isNeedRenderToMap);
     };
 
@@ -586,6 +599,9 @@
                 }
             }
         }
+    }
+    :deep(.road-width-input .ant-input-number-input) {
+        font-size: 12px;
     }
 
     /* Add any component-specific styles here */
