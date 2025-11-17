@@ -79,7 +79,7 @@
                         >{{ group.errorMessage }}
                     </div>
                     <div class="road-width-input" v-if="props.isForRoadWidth">
-                       <span>路宽</span> <a-input-number placeholder="请输入" style="width: 120px" :controls="false" addon-after="m"></a-input-number>
+                       <span>路宽</span> <a-input-number v-model:value="group.roadWidth" placeholder="请输入" style="width: 120px" :controls="false" addon-after="m"></a-input-number>
                     </div>
                 </li>
             </ul>
@@ -188,6 +188,7 @@
             ext, // 文件类型
             uploadProgress: { percent: 0, status: 'active' }, //上传进度条
             filePath: null, // obs 文件存储路径
+            roadWidth: null
         });
         organizeFiles();
 
@@ -269,6 +270,7 @@
                 baseName,
                 files: groupFiles,
                 errorMessage: null,
+                roadWidth: null
             });
         });
         // console.log('分组之后',fileGroups.value);
@@ -308,7 +310,7 @@
             resolve(uploadPromises);
         });
     };
-    // 初始化上传obs方法
+    // 初始化上传oss方法
     const uploadAllFile = async (file, baseName) => {
         let ossUpload = useOssUpload();
         return new Promise(async (resolve, reject) => {

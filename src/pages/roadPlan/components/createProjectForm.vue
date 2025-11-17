@@ -172,7 +172,7 @@
                         :isForRoadWidth="true"
                         :descTip="'说明：支持kmz/kml/ovkml/shp格式数据，shp格式数据必须包含.shp/.shx/.prj/.dbf文件，最多上传5个文件。道路数据需为中心线类型数据'"
                         @getCheckData="
-                            (val) => getCheckAvoidData(val, 'avoidAreasDataJson', true, 'roadLine')
+                            (val) => getCheckAvoidData(val, 'hasRoadDataJson', true, 'roadLine')
                         "
                     ></uploadFolder>
                 </a-form-item>
@@ -838,6 +838,15 @@
             console.log('验证通过');
         } else {
             return false;
+        }
+
+        // 校验场区已有道路数据
+        if (formState.value.isHasRoad) {
+            const emptyData = formState.value.hasRoadDataJson.filter(ele => !ele.roadWidth)
+            if (emptyData.length) {
+                message.error(`请填写${emptyData[0]['baseName']}文件所对应的道路宽度！`)
+                return false;
+            }
         }
 
         let data = {
