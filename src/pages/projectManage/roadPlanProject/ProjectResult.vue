@@ -12,7 +12,9 @@
                     </span>
                     <span style="margin-right: auto"> 项目名称：{{ projectName }}</span>
                     <div class="group-button">
-                        <!-- <a-button @click="pdfPreview"> 报告预览</a-button> -->
+                        <a-button>下载图纸DWG</a-button>
+                        <a-button>下载报告Word</a-button>
+                        <a-button @click="pdfPreview"> 报告预览</a-button>
                     </div>
                     <div class="tdmap-control">
                         <span @click="tdMapNewRef.zoomMap(1)">
@@ -27,12 +29,14 @@
                     </div>
                 </header>
                 <div class="result-content-body">
-                    本项目地形为{{ projectSummary.terrainTypeStr }}地形，测风塔共{{
+                    <!-- 本项目地形为{{ projectSummary.terrainTypeStr }}地形，测风塔共{{
                         projectSummary.towerNum
                     }}个，海拔分布在{{ projectSummary.elevationRange }}m，{{
                         projectSummary.windTowerTimeRepresentativeAnalysis
                     }}
-                    测风塔主要分析信息如下：
+                    测风塔主要分析信息如下： -->
+                    本项目地形为山地，通过新建场区道路、改扩建场区原有道路，到达风电机组机位处。新建进站道路长0.06km，新建场内道路长约44.8km，
+                    路基宽度5.0m，路面宽度4.5m，扩建场内道路长约0.9km，路基宽度5.0m，路面宽度4.5m。主要工程量如下：
                 </div>
                 <masterDataEle :masterData="masterData"></masterDataEle>
             </div>

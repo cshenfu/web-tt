@@ -103,7 +103,7 @@
                     <template v-if="route.query.fromType == 'roadPlan'">
                         <span
                             class="operation-btn-item"
-                            @click="goToResult(record)"
+                            @click="goToRoadPlanResult(record)"
                             v-if="record.projectStatus == 5"
                         >
                             查看结果
@@ -287,6 +287,17 @@
         sessionStorage.setItem('projectName', record.projectName);
         router.push({
             path: '/anemometer/project/result',
+            query: {
+                id: record.id
+            },
+        });
+    };
+    // 道路规划查看结果
+    const goToRoadPlanResult = (record) => {
+        sessionStorage.setItem('projectId', record.id);
+        sessionStorage.setItem('projectName', record.projectName);
+        router.push({
+            path: '/roadPlan/project/result',
             query: {
                 id: record.id
             },
