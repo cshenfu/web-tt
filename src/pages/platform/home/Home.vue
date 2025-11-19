@@ -68,6 +68,7 @@
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import eventBus from '@/utils/eventBus';
+    import { isWithinDateRange } from '@/utils/isWithinDateRange.js';
     const route = useRoute();
     const router = useRouter();
     const TipsDialogVisible = ref(false);
@@ -131,6 +132,9 @@
         gtag('event', 'create_project', {
             user_info_id: sessionStorage.getItem('userId'),
         });
+        if (isWithinDateRange()) {
+            return false;
+        }
         if (type) {
             // 进入前验证用户服务是否失效，失效给出相应提示
             const params = {
