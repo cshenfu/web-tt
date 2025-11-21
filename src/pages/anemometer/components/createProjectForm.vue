@@ -688,6 +688,7 @@
             ...transformObjToString(formState.value),
             projectName: checkProjectName(formState.value.projectName),
             preferHubHeight: formState.value.preferHubHeight,
+            calclationHubHeight: formState.value.calclationHubHeight.split(',') || [],
             itemType: PACKAGE_TYPE_TT['anemometer'],
             obsPath: obsFilePath.value,
             cftPointList: JSON.stringify(pointList.value),
