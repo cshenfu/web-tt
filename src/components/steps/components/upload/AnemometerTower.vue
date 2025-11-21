@@ -333,6 +333,7 @@
             anemometerTowerImg.value[index].updateImgData(childrenIndex);
         });
     };
+    
     // 根据文件类型显示图标
     const getFileIcon = (val) => {
         let name = val.fileName || val.name;
