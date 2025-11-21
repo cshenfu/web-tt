@@ -48,7 +48,8 @@ const checkPackage = async (val) => {
     let obj = {
         isEffective: true,
         messageType:4,
-        TipsDialogVisible:false
+        TipsDialogVisible:false,
+        isTry: 1
     };
     await checkPackageEffective({
         companyId: sessionStorage.getItem('userId'),
@@ -57,6 +58,7 @@ const checkPackage = async (val) => {
         console.log(res);
         if (res.code == 200) {
             sessionStorage.setItem('isInitiate', res.data.isInitiate);
+            obj.isTry = res.data.isTry;
             if (res.data.isInitiate) {
                 // 可以去创建模板
                 obj.isEffective = true;

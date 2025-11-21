@@ -38,7 +38,8 @@
             let { checkPackage } = await useProjectHandle();
             // 试用用户无法使用下载功能
             checkPackage(PACKAGE_TYPE_TT['anemometer'], true).then((res) => {
-                if (res.isEffective) {
+                console.log(res, 'res');
+                if (res.isEffective || !res.isTry) {
                     item &&
                         ossUpload.getFileUrl(item.data).then((res) => {
                             window.open(res);
