@@ -173,4 +173,12 @@ export const routes = [{
             title: '项目预览',
         },
     },
+    {
+        path: '/wordPreview',
+        name: 'wordPreview',
+        component: () => import('@/pages/wordPreview/wordPreview.vue'),
+        meta: {
+            title: '项目预览',
+        },
+    },
 ];

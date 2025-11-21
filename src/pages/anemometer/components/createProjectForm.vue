@@ -27,10 +27,18 @@
                     @upAnemomentTowerFiles="getAnemomentTowerFiles"
                 ></AnemometerTower>
             </a-form-item>
-            <a-form-item label="推算轮毂高度" name="preferHubHeight">
+            <a-form-item label="选定轮毂高度" name="preferHubHeight">
                 <a-input
                     v-model:value="formState.preferHubHeight"
                     placeholder="请输入，最大支持到200m"
+                    autocomplete="off"
+                    suffix="m"
+                />
+            </a-form-item>
+            <a-form-item label="推算轮毂高度" name="calclationHubHeight">
+                <a-input
+                    v-model:value="formState.calclationHubHeight"
+                    placeholder="请输入，最大支持到200m。多个轮毂高度用英文逗号隔开"
                     autocomplete="off"
                     suffix="m"
                 />
@@ -327,6 +335,39 @@
             }
         }
     };
+    const validatorCalclationHubHeight = (rule, value, callback) => {
+        const processString = (str) => {
+            return str
+                // 去除所有空格
+                .replace(/\s+/g, '')
+                // 中英文逗号统一为英文逗号
+                .replace(/，/g, ',')
+                // 提取数字（包括小数）
+                .match(/\d*\.?\d+/g)
+                ?.filter(num => num !== '')
+                .join(',') || '';
+        }
+        let formatValue = value ? processString(value) : '';
+        if (formatValue) {
+            const formatValueArr = formatValue.split(',');
+            for( let index = formatValueArr.length - 1; index >= 0; index--) {
+                formatValueArr[index] = Number(formatValueArr[index]);
+                if (isNaN(formatValueArr[index]) || formatValueArr[index] < 50 || formatValueArr[index] > 200) {
+                    formatValueArr.splice(index, 1);
+                }
+            }
+            if (formatValueArr.length) {
+                formState.value.calclationHubHeight = formatValueArr.join(',');
+                return Promise.resolve();
+            } else {
+                formState.value.calclationHubHeight = '';
+                return Promise.reject('推算轮毂高度范围在50~200之间，请重新输入');
+            }            
+        } else {
+            formState.value.calclationHubHeight = '';
+            return Promise.reject('请输入推算轮毂高度，多个轮毂高度请用英文逗号隔开');
+        }
+    }
     const checkIsMesoscaleFile = (_rule, value, callback) => {
         console.log(value, 'value', _rule);
         if (value) {
@@ -355,6 +396,14 @@
                 trigger: 'blur',
                 validator: validatorPreferHubHeight,
             },
+        ],
+        calclationHubHeight: [
+            {
+                required: true,
+                trigger: 'blur',
+                validator: validatorCalclationHubHeight,
+
+            }
         ],
         isAnemometerTowerData: [
             {
