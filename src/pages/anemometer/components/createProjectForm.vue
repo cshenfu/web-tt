@@ -27,6 +27,15 @@
                     @upAnemomentTowerFiles="getAnemomentTowerFiles"
                 ></AnemometerTower>
             </a-form-item>
+            <a-form-item label="推算轮毂高度" name="calclationHubHeight">
+                <a-input
+                    v-model:value="formState.calclationHubHeight"
+                    placeholder="请输入，最大支持到200m"
+                    autocomplete="off"
+                    suffix="m"
+                />
+                <p class="tip">支持多个输入，已逗号隔开(如100,110),可分别生成对应高度的测风塔文件数据</p>
+            </a-form-item>
             <a-form-item label="选定轮毂高度" name="preferHubHeight">
                 <a-input
                     v-model:value="formState.preferHubHeight"
@@ -34,14 +43,7 @@
                     autocomplete="off"
                     suffix="m"
                 />
-            </a-form-item>
-            <a-form-item label="推算轮毂高度" name="calclationHubHeight">
-                <a-input
-                    v-model:value="formState.calclationHubHeight"
-                    placeholder="请输入，最大支持到200m。多个轮毂高度用英文逗号隔开"
-                    autocomplete="off"
-                    suffix="m"
-                />
+                <p class="tip">支持单个输入，会依据选定轮毂高度生成测风塔分析报告</p>
             </a-form-item>
             <a-form-item ref="name" name="isWeatherStationData">
                 <template v-slot:label>
@@ -349,7 +351,7 @@
         }
         let formatValue = value ? processString(value) : '';
         if (formatValue) {
-            const formatValueArr = formatValue.split(',');
+            let formatValueArr = formatValue.split(',');
             for( let index = formatValueArr.length - 1; index >= 0; index--) {
                 formatValueArr[index] = Number(formatValueArr[index]);
                 if (isNaN(formatValueArr[index]) || formatValueArr[index] < 50 || formatValueArr[index] > 200) {
@@ -357,6 +359,12 @@
                 }
             }
             if (formatValueArr.length) {
+                // 数组去重
+                formatValueArr = [...new Set(formatValueArr)];
+                // 数组长度大于5只要前五个
+                if (formatValueArr.length > 5) {
+                    formatValueArr.splice(5, formatValueArr.length - 5);
+                }
                 formState.value.calclationHubHeight = formatValueArr.join(',');
                 return Promise.resolve();
             } else {
@@ -402,7 +410,6 @@
                 required: true,
                 trigger: 'blur',
                 validator: validatorCalclationHubHeight,
-
             }
         ],
         isAnemometerTowerData: [
