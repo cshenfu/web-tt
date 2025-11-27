@@ -173,7 +173,7 @@ import { file } from 'jszip';
             }
         }
 
-        const isLt50M = file.size / 1024 / 1024 < 50;
+        const isLt50M = file.size / 1024 / 1024 < 500;
         if (!isLt50M) {
             delete tempFileGroups[baseName];
             message.warning('文件大小不能超过 50MB');

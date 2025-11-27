@@ -498,13 +498,14 @@
                                 const formatRenderMapData = [];
                                 for (let h = 0; h < shapefileData.length; h++) {
                                     const element = shapefileData[h];
-                                    if (element['geometry']['type'] !== 'LineString') {
+                                    if (element['geometry']['type'] !== 'LineString' && element['geometry']['type'] !== 'MultiLineString') {
                                         notLineDataKey = true;
-                                    }
-                                    element['properties']['LAYER'] !== 'Grid Line' &&
+                                    } else {
+                                        element['properties']['LAYER'] !== 'Grid Line' &&
                                         formatRenderMapData.push(
                                             element['geometry']['coordinates'],
                                         );
+                                    }
                                 }
                                 if (notLineDataKey) {
                                     if (formState.value.hasRoadDataJson.length) {
@@ -524,6 +525,12 @@
                                     let shpMapData = [];
                                     console.log(formatRenderMapData);
                                     let isChina2000 = false;
+                                    if (formatRenderMapData.length) {
+                                        if (!(formatRenderMapData[0][0][0] / 10000000 > 1 || formatRenderMapData[0][0][0] < 180)) {
+                                            message.error('请上传标准坐标系数据！');
+                                            return false;
+                                        }
+                                    }
                                     for (let n = 0; n < formatRenderMapData.length; n++) {
                                         const nElement = formatRenderMapData[n];
                                         if (nElement[0][1] > 100) {
