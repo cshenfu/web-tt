@@ -27,9 +27,9 @@
                     @upAnemomentTowerFiles="getAnemomentTowerFiles"
                 ></AnemometerTower>
             </a-form-item>
-            <a-form-item label="推算轮毂高度" name="calclationHubHeight">
+            <a-form-item label="推算轮毂高度" name="calculatePreferHubHeight">
                 <a-input
-                    v-model:value="formState.calclationHubHeight"
+                    v-model:value="formState.calculatePreferHubHeight"
                     placeholder="请输入，最大支持到200m"
                     autocomplete="off"
                     suffix="m"
@@ -337,17 +337,25 @@
             }
         }
     };
-    const validatorCalclationHubHeight = (rule, value, callback) => {
+    const validatorcalculatePreferHubHeight = (rule, value, callback) => {
         const processString = (str) => {
+            // return str
+            //     // 去除所有空格
+            //     .replace(/\s+/g, '')
+            //     // 中英文逗号统一为英文逗号
+            //     .replace(/，/g, ',')
+            //     // 提取数字（包括小数）
+            //     .match(/\d*\.?\d+/g)
+            //     ?.filter(num => num !== '')
+            //     .join(',') || '';
             return str
-                // 去除所有空格
-                .replace(/\s+/g, '')
-                // 中英文逗号统一为英文逗号
-                .replace(/，/g, ',')
-                // 提取数字（包括小数）
-                .match(/\d*\.?\d+/g)
-                ?.filter(num => num !== '')
-                .join(',') || '';
+            // 1. 去除所有空格
+            .replace(/\s+/g, '')
+            // 2. 中英文逗号统一为英文逗号
+            .replace(/，/g, ',')
+            // 3. 提取数字并用英文逗号分隔
+            .match(/\d+/g)
+            ?.join(',') || '';
         }
         let formatValue = value ? processString(value) : '';
         if (formatValue) {
@@ -365,14 +373,14 @@
                 if (formatValueArr.length > 5) {
                     formatValueArr.splice(5, formatValueArr.length - 5);
                 }
-                formState.value.calclationHubHeight = formatValueArr.join(',');
+                formState.value.calculatePreferHubHeight = formatValueArr.join(',');
                 return Promise.resolve();
             } else {
-                formState.value.calclationHubHeight = '';
+                formState.value.calculatePreferHubHeight = '';
                 return Promise.reject('推算轮毂高度范围在50~200之间，请重新输入');
             }            
         } else {
-            formState.value.calclationHubHeight = '';
+            formState.value.calculatePreferHubHeight = '';
             return Promise.reject('请输入推算轮毂高度，多个轮毂高度请用英文逗号隔开');
         }
     }
@@ -405,11 +413,11 @@
                 validator: validatorPreferHubHeight,
             },
         ],
-        calclationHubHeight: [
+        calculatePreferHubHeight: [
             {
                 required: true,
                 trigger: 'blur',
-                validator: validatorCalclationHubHeight,
+                validator: validatorcalculatePreferHubHeight,
             }
         ],
         isAnemometerTowerData: [
@@ -695,7 +703,7 @@
             ...transformObjToString(formState.value),
             projectName: checkProjectName(formState.value.projectName),
             preferHubHeight: formState.value.preferHubHeight,
-            calclationHubHeight: formState.value.calclationHubHeight.split(',') || [],
+            calculatePreferHubHeight: formState.value.calculatePreferHubHeight,
             itemType: PACKAGE_TYPE_TT['anemometer'],
             obsPath: obsFilePath.value,
             cftPointList: JSON.stringify(pointList.value),
