@@ -27,13 +27,23 @@
                     @upAnemomentTowerFiles="getAnemomentTowerFiles"
                 ></AnemometerTower>
             </a-form-item>
-            <a-form-item label="推算轮毂高度" name="preferHubHeight">
+            <a-form-item label="推算轮毂高度" name="calculatePreferHubHeight">
+                <a-input
+                    v-model:value="formState.calculatePreferHubHeight"
+                    placeholder="请输入，最大支持到200m"
+                    autocomplete="off"
+                    suffix="m"
+                />
+                <p class="tip">支持多个输入，已逗号隔开(如100,110),可分别生成对应高度的测风塔文件数据</p>
+            </a-form-item>
+            <a-form-item label="选定轮毂高度" name="preferHubHeight">
                 <a-input
                     v-model:value="formState.preferHubHeight"
                     placeholder="请输入，最大支持到200m"
                     autocomplete="off"
                     suffix="m"
                 />
+                <p class="tip">支持单个输入，会依据选定轮毂高度生成测风塔分析报告</p>
             </a-form-item>
             <a-form-item ref="name" name="isWeatherStationData">
                 <template v-slot:label>
@@ -327,6 +337,53 @@
             }
         }
     };
+    const validatorcalculatePreferHubHeight = (rule, value, callback) => {
+        const processString = (str) => {
+            // return str
+            //     // 去除所有空格
+            //     .replace(/\s+/g, '')
+            //     // 中英文逗号统一为英文逗号
+            //     .replace(/，/g, ',')
+            //     // 提取数字（包括小数）
+            //     .match(/\d*\.?\d+/g)
+            //     ?.filter(num => num !== '')
+            //     .join(',') || '';
+            return str
+            // 1. 去除所有空格
+            .replace(/\s+/g, '')
+            // 2. 中英文逗号统一为英文逗号
+            .replace(/，/g, ',')
+            // 3. 提取数字并用英文逗号分隔
+            .match(/\d+/g)
+            ?.join(',') || '';
+        }
+        let formatValue = value ? processString(value) : '';
+        if (formatValue) {
+            let formatValueArr = formatValue.split(',');
+            for( let index = formatValueArr.length - 1; index >= 0; index--) {
+                formatValueArr[index] = Number(formatValueArr[index]);
+                if (isNaN(formatValueArr[index]) || formatValueArr[index] < 50 || formatValueArr[index] > 200) {
+                    formatValueArr.splice(index, 1);
+                }
+            }
+            if (formatValueArr.length) {
+                // 数组去重
+                formatValueArr = [...new Set(formatValueArr)];
+                // 数组长度大于5只要前五个
+                if (formatValueArr.length > 5) {
+                    formatValueArr.splice(5, formatValueArr.length - 5);
+                }
+                formState.value.calculatePreferHubHeight = formatValueArr.join(',');
+                return Promise.resolve();
+            } else {
+                formState.value.calculatePreferHubHeight = '';
+                return Promise.reject('推算轮毂高度范围在50~200之间，请重新输入');
+            }            
+        } else {
+            formState.value.calculatePreferHubHeight = '';
+            return Promise.reject('请输入推算轮毂高度，多个轮毂高度请用英文逗号隔开');
+        }
+    }
     const checkIsMesoscaleFile = (_rule, value, callback) => {
         console.log(value, 'value', _rule);
         if (value) {
@@ -355,6 +412,13 @@
                 trigger: 'blur',
                 validator: validatorPreferHubHeight,
             },
+        ],
+        calculatePreferHubHeight: [
+            {
+                required: true,
+                trigger: 'blur',
+                validator: validatorcalculatePreferHubHeight,
+            }
         ],
         isAnemometerTowerData: [
             {
@@ -639,6 +703,7 @@
             ...transformObjToString(formState.value),
             projectName: checkProjectName(formState.value.projectName),
             preferHubHeight: formState.value.preferHubHeight,
+            calculatePreferHubHeight: formState.value.calculatePreferHubHeight,
             itemType: PACKAGE_TYPE_TT['anemometer'],
             obsPath: obsFilePath.value,
             cftPointList: JSON.stringify(pointList.value),
