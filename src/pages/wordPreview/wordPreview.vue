@@ -1,3 +1,30 @@
+<template>
+    <!-- viewer.properties: 该文件已放置本地，使用相对路径引入，亦可放置cdn上，使用网络路径引入 -->
+    <!-- <link rel="resource" type="application/l10n" href="/assets/viewer.properties" /> -->
+    <!-- <link rel="resource" type="application/l10n" :href="pdfViewConfigurationPath" /> -->
+    <header class="pdf-header">
+        <div class="head-logo">
+            <img src="@/assets/img/login/login-logo.png" alt="" />
+            <img style="height: 24px; margin-left: 12px" src="@/assets/img/head/guoqi.png" alt="" />
+        </div>
+    </header>
+    <WaterMark v-if="isShowWaterMark" style="position: fixed;" :text="'五环绿能 天同平台'" :fontSize="28" />
+    <vue-office-docx
+        :src="wordUrl"
+        style="position: fixed;top: 50px;bottom: 0;left: 0;right: 0;"
+        @error="errorHandler"
+        @rendered="renderedHandler"
+    ></vue-office-docx>
+    <div class="loading-content" v-if="isLoading">
+        <a-spin size="large" />
+    </div>
+
+    <!-- <template #viewer-prepend>
+      <span @click="$emit('closePdf')" :id="'cursorHandToolId'">
+          <iconpark-icon class="close-icon" name="cha"></iconpark-icon>
+      </span>
+    </template> -->
+</template>
 <script setup>
     import { computed, ref, reactive, onBeforeMount, onMounted } from 'vue';
     import WaterMark from '@/components/waterMark/WaterMark.vue';
@@ -52,33 +79,6 @@
         console.log('关闭预览');
     };
 </script>
-<template>
-    <!-- viewer.properties: 该文件已放置本地，使用相对路径引入，亦可放置cdn上，使用网络路径引入 -->
-    <!-- <link rel="resource" type="application/l10n" href="/assets/viewer.properties" /> -->
-    <link rel="resource" type="application/l10n" :href="pdfViewConfigurationPath" />
-    <header class="pdf-header">
-        <div class="head-logo">
-            <img src="@/assets/img/login/login-logo.png" alt="" />
-            <img style="height: 24px; margin-left: 12px" src="@/assets/img/head/guoqi.png" alt="" />
-        </div>
-    </header>
-    <WaterMark v-if="isShowWaterMark" style="position: fixed;" :text="'五环绿能 天同平台'" :fontSize="28" />
-    <vue-office-docx
-        :src="wordUrl"
-        style="position: fixed;top: 50px;bottom: 0;left: 0;right: 0;"
-        @error="errorHandler"
-        @rendered="renderedHandler"
-    ></vue-office-docx>
-    <div class="loading-content" v-if="isLoading">
-        <a-spin size="large" />
-    </div>
-
-    <!-- <template #viewer-prepend>
-      <span @click="$emit('closePdf')" :id="'cursorHandToolId'">
-          <iconpark-icon class="close-icon" name="cha"></iconpark-icon>
-      </span>
-    </template> -->
-</template>
 <style lang="less" scoped>
     .loading-content {
         position: fixed;
