@@ -20,6 +20,9 @@
     gtag('config', 'G-WMS6C8SKP0', {
       'user_id': sessionStorage.getItem('userId') ? sessionStorage.getItem('userId') : ''
     });
+    window.addEventListener('error', (e) => {
+      console.error('全局错误:', e.message, e.filename, e.lineno)
+    })
   </script>
   <!-- Google Tag Manager -->
   <script>
