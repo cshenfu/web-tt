@@ -2,7 +2,7 @@
   <div class="table-list">
     <a-table
       :loading="loading"
-      :scroll="{y:height,x:width}"
+      :scroll="{y:height}"
       ref="tableList"
       :dataSource="tableData"
       :columns="tableColumn"
@@ -48,7 +48,7 @@ const props = defineProps({
   },
   height: {
     type: Number,
-    default: window.innerHeight - 350
+    default: 800
   },
   // 表格数据
   tableData: {
