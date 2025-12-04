@@ -148,5 +148,9 @@ module.exports = defineConfig({
             },
 
         },
+    },
+    optimizeDeps: {
+        include: ['vue'],
+        exclude: ['vue-demi'],
     }
 });
