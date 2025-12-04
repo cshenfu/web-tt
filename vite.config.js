@@ -121,6 +121,7 @@ module.exports = defineConfig({
                     return;
                 warn(warning);
             },
+            external: ['vue-demi'],
             output: {
                 manualChunks(id) {
                     if (id.includes('node_modules')) {
@@ -145,6 +146,7 @@ module.exports = defineConfig({
                 // entryFileNames: 'js/[name].js',
                 // assetFileNames: '[ext]/[name].[ext]',
             },
+
         },
     }
 });
