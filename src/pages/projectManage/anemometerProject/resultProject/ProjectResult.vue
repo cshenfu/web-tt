@@ -12,7 +12,7 @@
                     </span>
                     <span style="margin-right: auto"> 项目名称：{{ projectName }}</span>
                     <div class="group-button">
-                        <a-button @click="pdfPreview"> 报告预览</a-button>
+                        <!-- <a-button @click="pdfPreview"> 报告预览</a-button> -->
                     </div>
                     <div class="tdmap-control">
                         <span @click="tdMapNewRef.zoomMap(1)">
