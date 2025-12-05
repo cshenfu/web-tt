@@ -1,0 +1,185 @@
+$font-weight-color: #293462;
+$font-normal-color: #5C6170;
+$primary-color: var(--theme);
+$primary-gradation-color: var(--themeGradation);
+
+.head-component {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 50px;
+    // background: #FFFFFF;
+    // box-shadow: 0px 2px 8px 0px rgba(201, 201, 201, 0.5);
+
+    .head-logo {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        margin-left: 24px;
+
+        img {
+            height: 34px;
+        }
+
+        &>span {
+            color: $font-weight-color;
+            font-size: 14px;
+            font-weight: 600;
+            position: relative;
+            flex: none;
+            max-width: 180px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            padding-left: 18px;
+
+            &::after {
+                content: '';
+                position: absolute;
+                width: 4px;
+                height: 4px;
+                border-radius: 100%;
+                top: 0;
+                bottom: 0;
+                margin: auto;
+                left: 8px;
+                background: $font-weight-color;
+            }
+        }
+
+        .platform-template {
+            position: relative;
+            margin-left: 12px;
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            img {
+                &.platform-template-image {
+                    height: 14px;
+                    margin-left: 12px;
+                    margin-right: 8px;
+                }
+            }
+            iconpark-icon{
+                &.platform-template-iconpark-active{
+                    transform: rotate(180deg);
+                }
+            }
+            
+        }
+    }
+
+    .head-menu {
+        flex: none;
+        width: 400px;
+        height: 100%;
+        color: $font-normal-color;
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+
+        span {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin: 0 20px;
+            cursor: pointer;
+            color: #5C6170;
+            font-weight: bold;
+
+            &.disabled {
+                cursor: not-allowed;
+            }
+
+            &.active {
+                color: $primary-color;
+
+                &::after {
+                    content: '';
+                    position: absolute;
+                    bottom: 0;
+                    left: 0;
+                    right: 0;
+                    margin: auto;
+                    width: 40px;
+                    height: 4px;
+                    border-radius: 2px;
+                    background: $primary-gradation-color;
+                }
+            }
+
+            .wind-head,
+            .light-head {
+                width: 46px;
+                height: 14px;
+
+                img {
+                    width: 46px;
+                    height: 14px;
+                    // width: 100%;
+                    // height: 100%;
+                }
+            }
+
+            .light-head {
+                width: 44px;
+                position: relative;
+
+                .light-pop {
+                    display: none;
+                    width: 279px;
+                    height: 168px;
+                    position: absolute;
+                    top: 26px;
+                    left: 0px;
+                }
+
+                &:hover {
+                    .light-pop {
+                        display: block;
+                    }
+                }
+            }
+
+            .ment-icon {
+                position: absolute;
+                width: 28px !important;
+                height: 12px !important;
+                top: 10px;
+                right: -20px;
+                z-index: 9;
+            }
+        }
+    }
+
+    .head-user {
+        flex: 1;
+        display: flex;
+        justify-content: flex-end;
+        margin-right: 24px;
+
+        .ant-dropdown-link {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+
+            span {
+                margin-right: 8px;
+                font-size: 14px;
+                font-weight: bold;
+            }
+        }
+    }
+}
+
+@media screen and (max-width: 1280px) {
+    .head-user {
+        .name {
+            max-width: 80px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    }
+}
