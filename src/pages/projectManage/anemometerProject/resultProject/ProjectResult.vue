@@ -12,7 +12,7 @@
                     </span>
                     <span style="margin-right: auto"> 项目名称：{{ projectName }}</span>
                     <div class="group-button">
-                        <!-- <a-button @click="pdfPreview"> 报告预览</a-button> -->
+                        <a-button style="padding: 8px 32px" @click="pdfPreview"> 报告预览</a-button>
                     </div>
                     <div class="tdmap-control">
                         <span @click="tdMapNewRef.zoomMap(1)">
@@ -213,11 +213,17 @@
     // 报告在线预览pdf
     const pdfPreview = () => {
         const index = masterData.value.findIndex((ele) => ele.dataIndex == 'pdfReportPath');
-        if (index > -1 && masterData.value[index].data) {
-            sessionStorage.setItem('pdfReportObjectKey', masterData.value[index].data || '');
-            window.open(location.origin + '/pdfPreview');
+        const wordIndex = masterData.value.findIndex((ele) => ele.dataIndex == 'wordReportPath');
+        if (index > -1 && masterData.value[index].data || wordIndex > -1 && masterData.value[wordIndex].data) {
+            if (index > -1) {
+                sessionStorage.setItem('pdfReportObjectKey', masterData.value[index].data || '');
+                window.open(location.origin + '/pdfPreview');
+            } else {
+                sessionStorage.setItem('wordReportObjectKey', masterData.value[wordIndex].data || '');
+                window.open(location.origin + '/wordPreview');
+            }
         } else {
-            message.error('暂无PDF报告可预览！');
+            message.error('暂无报告可预览！');
         }
         // const fields = ['label', 'lng', 'lat'];
         // const headers = ['标签', 'X', 'Y'];

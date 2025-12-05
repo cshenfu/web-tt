@@ -29,6 +29,7 @@
     "cesium": "^1.127.0",
     "dayjs": "^1.11.10",
     "disable-devtool": "^0.3.8",
+    "docx-preview": "^0.3.7",
     "echarts": "^5.4.3",
     "esdk-obs-browserjs": "^3.20.7",
     "file-saver": "^2.0.5",

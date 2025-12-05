@@ -84,5 +84,7 @@
 <style scoped lang="scss">
 .watermark-container {
     height: 100vh;
+    position: fixed;
+    z-index: 9999;
 }
 </style>

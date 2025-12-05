@@ -2,18 +2,21 @@
     <div class="master-data-template">
         <ul class="flex-column" v-if="props.masterData.length">
             <li v-for="(item, index) in props.masterData">
-                <span v-html="item.name" style="display: flex;align-items: center"></span>
+                <span v-html="item.name" style="display: flex; align-items: center"></span>
                 <span
                     v-if="item.isDownLoad"
-                    style="cursor: pointer; display: flex; align-items: center;color: #0389EA;"
-                    @click="handleDownload(item)"
-                >
-                    <iconpark-icon
-                        name="xiazai"
-                        style="color: #0389EA; margin-right: 8px"
-                    ></iconpark-icon
-                    >点击下载</span
-                >
+                    style="cursor: pointer; display: flex; align-items: center; color: #0389ea"
+                    ><i @click="handleDownload(item)">
+                        <iconpark-icon
+                            name="xiazai"
+                            style="color: #0389ea; margin-right: 8px"
+                        ></iconpark-icon
+                        >点击下载</i
+                    >
+                    <i v-if="item.dataIndex == 'wordReportPath'" @click="wordPreview(item)"
+                        ><eye-outlined style="margin-right: 8px;" />点击预览</i
+                    >
+                </span>
                 <span v-else v-html="item.data"></span>
             </li>
         </ul>
@@ -22,8 +25,9 @@
 <script setup>
     import { message } from 'ant-design-vue';
     import { useProjectHandle } from '../../../windProject/useProject.js';
-    import { PACKAGE_TYPE_TT} from '@/assets/js/static.js'
+    import { PACKAGE_TYPE_TT } from '@/assets/js/static.js';
     import { useOssUpload } from '@/components/ossClient/modifytUpload.js';
+    import { EyeOutlined } from '@ant-design/icons-vue';
     const ossUpload = useOssUpload();
     const props = defineProps({
         masterData: {
@@ -32,7 +36,7 @@
         },
     });
     // 下载报告
-    const handleDownload = async(item) => {
+    const handleDownload = async (item) => {
         console.log(item.data, '下载链接');
         if (item.data) {
             let { checkPackage } = await useProjectHandle();
@@ -46,6 +50,16 @@
                         });
                 }
             });
+        } else {
+            message.error('暂无生成报告');
+        }
+    };
+    // 预览报告
+    const wordPreview = (item) => {
+        console.log(item);
+        if (item.data) {
+            sessionStorage.setItem('wordReportObjectKey', item.data || '');
+            window.open(location.origin + '/wordPreview');
         } else {
             message.error('暂无生成报告');
         }
@@ -69,7 +83,7 @@
                 display: flex;
                 align-items: stretch;
                 border-bottom: 1px solid rgba(0, 0, 0, 0.2);
-                span {
+                >span {
                     // color: $primary-color;
                     line-height: 16px;
                     font-size: 14px;
@@ -81,6 +95,10 @@
                         flex: none;
                         width: 200px;
                         border-right: 1px solid rgba(0, 0, 0, 0.2);
+                    }
+                    i {
+                        font-style: normal;
+                        margin-right: 24px;
                     }
                 }
             }
