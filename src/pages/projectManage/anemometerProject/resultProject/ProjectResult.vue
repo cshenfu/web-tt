@@ -12,7 +12,7 @@
                     </span>
                     <span style="margin-right: auto"> 项目名称：{{ projectName }}</span>
                     <div class="group-button">
-                        <a-button @click="pdfPreview"> 报告预览</a-button>
+                        <a-button style="padding: 8px 32px" @click="pdfPreview"> 报告预览</a-button>
                     </div>
                     <div class="tdmap-control">
                         <span @click="tdMapNewRef.zoomMap(1)">
@@ -223,7 +223,7 @@
                 window.open(location.origin + '/wordPreview');
             }
         } else {
-            message.error('暂无PDF报告可预览！');
+            message.error('暂无报告可预览！');
         }
         // const fields = ['label', 'lng', 'lat'];
         // const headers = ['标签', 'X', 'Y'];
