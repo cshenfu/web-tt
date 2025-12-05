@@ -12,7 +12,7 @@
     dayjs.locale('zh-cn');
     const publicDataStore = usePublicDataStore();
     onMounted(() => {
-        // isDisabledDevtool();
+        isDisabledDevtool();
     });
     watch(
         () => publicDataStore.headActiveKey,

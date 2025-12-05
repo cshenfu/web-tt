@@ -11,7 +11,7 @@
     import { setThemeVariables, themes } from '@/utils/theme.js';
     onMounted(() => {
         setThemeVariables(themes.dark);
-        // checkLogIsOpen();
+        checkLogIsOpen();
         // document.addEventListener('keydown', function(event){
         //   return 123 != event.keyCode || (event.returnValue = false)
         // });
