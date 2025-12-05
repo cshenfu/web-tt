@@ -26,59 +26,84 @@
     </template> -->
 </template>
 <script setup>
-    import { computed, ref, reactive, onBeforeMount, onMounted } from 'vue';
-    import WaterMark from '@/components/waterMark/WaterMark.vue';
-    import { useOssUpload } from '@/components/ossClient/modifytUpload.js';
-    import { guideReportPath, pdfViewConfigurationPath } from '@/assets/js/static.js';
-    import VueOfficeDocx from '@vue-office/docx';
-    //引入相关样式
-    import '@vue-office/docx/lib/index.css';
-    const isLoading = ref(false);
-    const isShowWaterMark = ref(false);
-    const wordUrl = ref('');
-    onBeforeMount(() => {
-        if (sessionStorage.getItem('wordReportObjectKey')) {
-            isLoading.value = true;
-            const ossUpload = useOssUpload();
-            // 根据短路径换成长路经
-            // const path = decodeURIComponent('template/%E5%8D%8E%E8%83%BD%E6%96%B0%E8%83%BD%E6%BA%90%E5%B1%B1%E8%A5%BF%E5%88%86%E5%85%AC%E5%8F%B8%E5%A4%A9%E9%95%87%E6%89%A9%E5%AE%B9%E9%A3%8E%E7%94%B5%E9%A1%B9%E7%9B%AE%E5%8F%AF%E7%A0%94%E6%8A%A5%E5%91%8A%EF%BC%88%E5%A4%96%E5%AE%A1%E4%BF%AE%E6%94%B9%E7%89%88%EF%BC%89.pdf')
-            const path = decodeURIComponent(sessionStorage.getItem('wordReportObjectKey'));
-            ossUpload.getFileUrl(path).then((res) => {
-                console.log('wordUrl', res);
-                wordUrl.value = res;
-            });
-        } else {
-            wordUrl.value = guideReportPath;
-        }
-    });
-    const renderedHandler = () => {
-        console.log('渲染完成');
-        isLoading.value = false;
-        isShowWaterMark.value = true;
-    };
-    const errorHandler = () => {
-        console.log('渲染失败');
-        isLoading.value = false;
-    };
-    onMounted(() => {});
-    // emitted only once when Pdfjs library is binded to vue component
-    // Can be used to set Pdfjs config before pdf document opening.
-    // function afterCreated (pdfApp: any) {
-    //   console.log('afterCreated pdfApp:', pdfApp)
+    // import { computed, ref, reactive, onBeforeMount, onMounted } from 'vue';
+    // import WaterMark from '@/components/waterMark/WaterMark.vue';
+    // import { useOssUpload } from '@/components/ossClient/modifytUpload.js';
+    // import { guideReportPath, pdfViewConfigurationPath } from '@/assets/js/static.js';
+    // import VueOfficeDocx from '@vue-office/docx';
+    // //引入相关样式
+    // import '@vue-office/docx/lib/index.css';
+    // const isLoading = ref(false);
+    // const isShowWaterMark = ref(false);
+    // const wordUrl = ref('');
+    // onBeforeMount(() => {
+    //     if (sessionStorage.getItem('wordReportObjectKey')) {
+    //         isLoading.value = true;
+    //         const ossUpload = useOssUpload();
+    //         // 根据短路径换成长路经
+    //         // const path = decodeURIComponent('template/%E5%8D%8E%E8%83%BD%E6%96%B0%E8%83%BD%E6%BA%90%E5%B1%B1%E8%A5%BF%E5%88%86%E5%85%AC%E5%8F%B8%E5%A4%A9%E9%95%87%E6%89%A9%E5%AE%B9%E9%A3%8E%E7%94%B5%E9%A1%B9%E7%9B%AE%E5%8F%AF%E7%A0%94%E6%8A%A5%E5%91%8A%EF%BC%88%E5%A4%96%E5%AE%A1%E4%BF%AE%E6%94%B9%E7%89%88%EF%BC%89.pdf')
+    //         const path = decodeURIComponent(sessionStorage.getItem('wordReportObjectKey'));
+    //         ossUpload.getFileUrl(path).then((res) => {
+    //             console.log('wordUrl', res);
+    //             wordUrl.value = res;
+    //         });
+    //     } else {
+    //         wordUrl.value = guideReportPath;
+    //     }
+    // });
+    // const renderedHandler = () => {
+    //     console.log('渲染完成');
+    //     isLoading.value = false;
+    //     isShowWaterMark.value = true;
+    // };
+    // const errorHandler = () => {
+    //     console.log('渲染失败');
+    //     isLoading.value = false;
+    // };
+    // onMounted(() => {});
+    // // emitted only once when Pdfjs library is binded to vue component
+    // // Can be used to set Pdfjs config before pdf document opening.
+    // // function afterCreated (pdfApp: any) {
+    // //   console.log('afterCreated pdfApp:', pdfApp)
+    // // }
+    // // emitted when pdf is opened but pages are not rendered
+    // // function openHandler (pdfApp: any) {
+    // //   console.log('open pdfApp:', pdfApp)
+    // // }
+    // const emit = defineEmits(['loaded']);
+    // // emitted when pdf document pages are rendered. Can be used to set default pages scale
+    // function pagesRendered(pdfApp) {
+    //     emit('loaded', pdfApp);
     // }
-    // emitted when pdf is opened but pages are not rendered
-    // function openHandler (pdfApp: any) {
-    //   console.log('open pdfApp:', pdfApp)
-    // }
-    const emit = defineEmits(['loaded']);
-    // emitted when pdf document pages are rendered. Can be used to set default pages scale
-    function pagesRendered(pdfApp) {
-        emit('loaded', pdfApp);
-    }
-    const closePdf = () => {
-        console.log('关闭预览');
-    };
+    // const closePdf = () => {
+    //     console.log('关闭预览');
+    // };
 </script>
+<template>
+    <!-- <link rel="resource" type="application/l10n" :href="pdfViewConfigurationPath" />
+    <header class="pdf-header">
+        <div class="head-logo">
+            <img src="@/assets/img/login/login-logo.png" alt="" />
+            <img style="height: 24px; margin-left: 12px" src="@/assets/img/head/guoqi.png" alt="" />
+        </div>
+    </header>
+    <WaterMark v-if="isShowWaterMark" style="position: fixed;" :text="'五环绿能 天同平台'" :fontSize="28" />
+    <vue-office-docx
+        :src="wordUrl"
+        style="position: fixed;top: 50px;bottom: 0;left: 0;right: 0;"
+        @error="errorHandler"
+        @rendered="renderedHandler"
+    ></vue-office-docx>
+    <div class="loading-content" v-if="isLoading">
+        <a-spin size="large" />
+    </div> -->
+
+    <!-- <template #viewer-prepend>
+      <span @click="$emit('closePdf')" :id="'cursorHandToolId'">
+          <iconpark-icon class="close-icon" name="cha"></iconpark-icon>
+      </span>
+    </template> -->
+</template>
 <style lang="less" scoped>
     .loading-content {
         position: fixed;
