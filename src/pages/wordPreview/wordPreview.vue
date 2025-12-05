@@ -1,8 +1,5 @@
 <template>
-    <!-- viewer.properties: 该文件已放置本地，使用相对路径引入，亦可放置cdn上，使用网络路径引入 -->
-    <!-- <link rel="resource" type="application/l10n" href="/assets/viewer.properties" /> -->
-    <!-- <link rel="resource" type="application/l10n" :href="pdfViewConfigurationPath" /> -->
-    <header class="pdf-header">
+    <!-- <header class="pdf-header">
         <div class="head-logo">
             <img src="@/assets/img/login/login-logo.png" alt="" />
             <img style="height: 24px; margin-left: 12px" src="@/assets/img/head/guoqi.png" alt="" />
@@ -17,7 +14,7 @@
     ></vue-office-docx>
     <div class="loading-content" v-if="isLoading">
         <a-spin size="large" />
-    </div>
+    </div> -->
 
     <!-- <template #viewer-prepend>
       <span @click="$emit('closePdf')" :id="'cursorHandToolId'">
