@@ -51,31 +51,88 @@
         >div{
             margin-right: 40px;
         }
-        h2 {
-            width: 80px;
-            height: 10px;
-            background: #D0E2CF;
-            margin: 60px 0 46px 0;
-            position: relative;
-            margin-right: auto;
-            &::after {
-                content: '用户登录';
-                height: 18px;
+        .login-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            h2 {
+                float: left;
                 width: 80px;
-                height: 18px;
-                font-size: 18px;
-                font-family:
-                    PingFangSC,
-                    PingFang SC;
-                font-weight: 600;
-                color: #363c4c;
-                line-height: 18px;
-                position: absolute;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                top: -13px;
+                height: 10px;
+                margin: 60px 0 46px 0;
+                position: relative;
+                cursor: pointer;
+                text-align: center;
+                &.active {
+                    background: #D0E2CF;
+                }
+                &::after {
+                    content: '企业登录';
+                    height: 18px;
+                    width: 80px;
+                    height: 18px;
+                    font-size: 18px;
+                    font-family:
+                        PingFangSC,
+                        PingFang SC;
+                    font-weight: 600;
+                    color: #363c4c;
+                    line-height: 18px;
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    top: -13px;
+                }
             }
+            h4 {
+                width: 80px;
+                height: 10px;
+                margin: 60px 0 46px 0;
+                position: relative;
+                margin-left: 48px;
+                cursor: pointer;
+                text-align: center;
+                &.active {
+                    background: #D0E2CF;
+                }
+                &::after {
+                    content: '个人登录';
+                    height: 18px;
+                    width: 80px;
+                    height: 18px;
+                    font-size: 18px;
+                    font-family:
+                        PingFangSC,
+                        PingFang SC;
+                    font-weight: 600;
+                    color: #363c4c;
+                    line-height: 18px;
+                    position: absolute;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    top: -13px;
+                }
+            }
+        }
+        .wx-login-content {
+            width: 380px;
+            height: 302px;
+            text-align: center;
+            div {
+                margin: 0 auto;
+            }
+            p {
+                margin: 24px 0;
+                i {
+                    font-style: normal;
+                    color: #0389ea;
+                    font-weight: 500;
+                }
+            }
+            
         }
         .login-form-title{
             margin-bottom: 10px;
@@ -109,7 +166,7 @@
             border-width: 2px;
             box-shadow: none;
             &:hover{
-                border-color: #0389EA;
+                border-color: #0389ea;
                 background: #ffffff;
             }
             .ant-input{
@@ -119,7 +176,7 @@
             }
         }
         :deep(.ant-input-affix-wrapper-focused) {
-            border-color: #0389EA;
+            border-color: #0389ea;
             background: #ffffff;
         } 
         :deep(.ant-input-affix-wrapper-status-error) {
@@ -170,10 +227,21 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        color: #0389EA;
+        color: #0389ea;
         margin-top: 16px;
         span{
             cursor: pointer;
         }
     }
+}
+.loading-template {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(255, 255, 255, 0.8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }

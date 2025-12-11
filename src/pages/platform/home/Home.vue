@@ -13,8 +13,9 @@
             <a-col :span="8">
                 <div class="gutter-box">
                     <div class="gutter-box-header">
-                        <img src="@/assets/img/index/wind-tool-icon.png" alt="">
-                        风电设计工具套件 </div>
+                        <img src="@/assets/img/index/wind-tool-icon.png" alt="" />
+                        风电设计工具套件
+                    </div>
                     <a-row justify="space-between" :gutter="16">
                         <a-col :span="12" v-for="item in windTool">
                             <div
@@ -29,7 +30,9 @@
             </a-col>
             <a-col :span="8"
                 ><div class="gutter-box">
-                    <div class="gutter-box-header"> <img src="@/assets/img/index/light-tool-icon.png" alt="">光伏设计工具套件 </div>
+                    <div class="gutter-box-header">
+                        <img src="@/assets/img/index/light-tool-icon.png" alt="" />光伏设计工具套件
+                    </div>
                     <a-row justify="space-between" :gutter="16">
                         <a-col :span="12" v-for="item in lightTool">
                             <div
@@ -43,7 +46,9 @@
             </a-col>
             <a-col :span="8">
                 <div class="gutter-box gutter-box-flex-column">
-                    <div class="gutter-box-header"> <img src="@/assets/img/index/weather-tool-icon.png" alt="">气象精灵平台 </div>
+                    <div class="gutter-box-header">
+                        <img src="@/assets/img/index/weather-tool-icon.png" alt="" />气象精灵平台
+                    </div>
                     <div class="gutter-box-desc">
                         气象精灵平台是一款面向风电场选址与资源评估场景打造的智能化气象数据服务工具，充分融合最新的AI模型能力与行业专业算法，为新能源项目提供精准、高效的风资源支撑。主要功能包括风资源图谱，提供气象精灵数据、ERA5中尺度数据下载服务。
                     </div>
@@ -59,7 +64,11 @@
         :messageType="messageType"
         @changeShowKey="TipsDialogVisible = false"
     ></projectPackage>
-    <img style="position: fixed; bottom: 48px;left: 50%;height: 24px;margin-left: -20px;" src="@/assets/img/head/guoqi.png" alt="" />
+    <img
+        style="position: fixed; bottom: 48px; left: 50%; height: 24px; margin-left: -20px"
+        src="@/assets/img/head/guoqi.png"
+        alt=""
+    />
 </template>
 <script setup>
     import { ref, computed, watch, onMounted, onBeforeMount } from 'vue';
@@ -160,7 +169,6 @@
         } else {
             path && router.push({ path: path, query: {fromType: fromType} });
         }
-        
     };
     onBeforeMount(() => {
         window.addEventListener('message', (e) => {
@@ -173,14 +181,28 @@
                         sessionStorage.setItem(key, element);
                     }
                 }
-                eventBus.emit('updateUserInfo', sessionStorage.getItem('userName'))
+                eventBus.emit('updateUserInfo', sessionStorage.getItem('userName'));
             }
         });
         if (route.query.origin) {
             console.log('五环平台过来的');
             window.opener.postMessage('weather', '*');
         }
-    })
+        if (route.query.info) {
+            const sessionStorageData = JSON.parse(route.query.info);
+            for (const key in sessionStorageData) {
+                if (Object.hasOwnProperty.call(sessionStorageData, key)) {
+                    const element = sessionStorageData[key];
+                    sessionStorage.setItem(key, element);
+                }
+            }
+            router.replace({
+                path: router.currentRoute.value.fullPath,
+                query: {},
+            })
+            eventBus.emit('updateUserInfo', sessionStorage.getItem('userName'));
+        }
+    });
 </script>
 <style scoped lang="scss">
     .platform-banner {
@@ -229,7 +251,7 @@
             color: #363b4d;
             display: flex;
             align-items: center;
-            img{
+            img {
                 height: 44px;
                 margin-right: 14px;
             }
