@@ -534,7 +534,7 @@
         // });
         // 加载矢量切片数据
         resourceProvide = new Cesium.WebMapTileServiceImageryProvider({
-            url: 'https://windmap.wh-ge.com/geoserver/wind/gwc/service/wmts/rest/wind:speed/{TileMatrixSet}/{TileMatrixSet}:{TileMatrix}/{TileRow}/{TileCol}?format=image/png&alpha=0.1',
+            url: 'https://gis.wh-ge.com/whln-map-service/wind/gwc/service/wmts/rest/wind:speed/{TileMatrixSet}/{TileMatrixSet}:{TileMatrix}/{TileRow}/{TileCol}?format=image/png&alpha=0.1',
             // url: 'http://39.105.37.215:8080/geoserver/wind/gwc/service/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=wind:speed&STYLE=&TILEMATRIXSET=EPSG:4326&FORMAT=image/png&TILEMATRIX=EPSG:4326:{TileMatrix}&TILEROW={TileRow}&TILECOL={TileCol}',
             layer: 'wind:speed',
             format: 'image/png',

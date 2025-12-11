@@ -4,7 +4,7 @@
         <Head class="fix-top"></Head>
         <!-- </a-affix> -->
         <a-layout class="content-box">
-            <left-menu  v-if='showLeftmenu'></left-menu>
+            <left-menu v-if='showLeftmenu'></left-menu>
             <a-layout-content class="right-box">
                 <router-view></router-view>
             </a-layout-content>
@@ -21,7 +21,9 @@
     const route = useRoute()
     const showLeftmenu =  ref(true)
     watch(()=>route.path, (val) => {
-        showLeftmenu.value =  !route.meta?.isShowLeftMenu? true : false;
+        console.log('route.path',val)
+        console.log(route.meta)
+        showLeftmenu.value =  route.meta?.leftMenu ? true : false;
     },{immediate:true})
 </script>
 

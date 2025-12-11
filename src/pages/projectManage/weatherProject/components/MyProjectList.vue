@@ -1,5 +1,6 @@
 <template>
     <div class="my-project-list">
+        <h3>我的下载</h3>
         <project-search-bar ref="projectSearchBarRef" @search="handleSearch"></project-search-bar>
         <table-list
             class="project-table"
@@ -375,6 +376,11 @@
     $primary-color: var(--theme);
 
     .my-project-list {
+        >h3 {
+            font-weight: bold;
+            margin-top: 8px;
+            margin-bottom: 20px;
+        }
         .history-num {
             display: flex;
             align-items: center;

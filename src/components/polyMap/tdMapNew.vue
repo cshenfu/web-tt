@@ -357,12 +357,18 @@
     };
 
     // 添加线(要求二维数据)
-    const addLine = async (lineData) => {
+    const addLine = async (lineData, key, name) => {
         const allMarkers = map.getOverlays();
         allMarkers.length &&
             allMarkers.forEach((item) => {
-                if (item.options && item.options.type === 'line') {
-                    map.removeOverLay(item);
+                if (key) {
+                    if (item.options && item.options.customKey === name) {
+                        map.removeOverLay(item);
+                    }
+                } else {
+                    if (item.options && item.options.type === 'line') {
+                        map.removeOverLay(item);
+                    }
                 }
             });
         for (let i = 0; i < lineData.length; i++) {
@@ -374,16 +380,18 @@
                 subLinePoints.push(sublnglat);
             }
             let line = new T.Polyline(subLinePoints, {
-                color: publicDataStore.headActiveKey == 'light' ? '#FF8411' : '#24D28F',
+                color: '#FF8411',
                 weight: 2,
                 opacity: 1,
-                fillColor: publicDataStore.headActiveKey == 'light' ? '#FF8411' : '#24D28F',
+                fillColor: '#FF8411',
                 fillOpacity: 0.1,
                 type: 'line',
+                customKey: name
             });
             map.addOverLay(line);
         }
-        zoom.value = 15;
+        console.log(lineData);
+        zoom.value = 14;
         lineData.length &&
             map.centerAndZoom(new T.LngLat(lineData[0][0][0], lineData[0][0][1]), zoom.value);
     };
@@ -497,9 +505,9 @@
                 console.log('事件传过来更新显示隐藏装填type', type);
                 type && controlShowHidden({ type, isShow });
             });
-            eventBus.on('uploadLine', (data) => {
+            eventBus.on('uploadLine', ({data, name}) => {
                 console.log('事件传过来的line数据');
-                data && addLine(data);
+                data && addLine(data, 'line', name);
             });
             eventBus.on('uploadFanPolygon', (data) => {
                 console.log(data, '事件传过来的风机多边形data');

@@ -39,6 +39,29 @@ const MY_TABLE_LIST_CLOUMN = [
         fixed: 'right',
     },
 ];
+// 风电——AI道路规划表头
+const MY_TABLE_LIST_ROAD_CLOUMN = [{
+    title: '项目编号',
+    dataIndex: 'projectCode'
+}, {
+    title: '项目名称',
+    dataIndex: 'projectName'
+}, {
+    title: '项目区域',
+    scopedSlots: 'areaCode'
+}, {
+    title: '状态',
+    scopedSlots: 'projectStatus',
+}, {
+    title: '创建时间',
+    width: 170,
+    scopedSlots: 'createTime',
+}, {
+    title: '操作',
+    scopedSlots: 'operation',
+    width: 116,
+    fixed: 'right',
+}]
 // 风电一键可研表头-我的项目(分散式)
 const MY_TABLE_LIST_DISTRIBUTED_CLOUMN = [
     {
@@ -891,6 +914,7 @@ const applyConditionalStatus = (item, fields, condition) => {
 };
 export { 
     MY_TABLE_LIST_CLOUMN, 
+    MY_TABLE_LIST_ROAD_CLOUMN,
     MY_TABLE_LIST_DISTRIBUTED_CLOUMN,
     DRAFT_TABLE_LIST_CLOUMN,
     DRAFT_TABLE_LIST_DISTRIBUTED_CLOUMN, 

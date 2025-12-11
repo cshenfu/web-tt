@@ -1,9 +1,10 @@
 <template>
   <div class="my-package">
+    <h3 v-if="fromTypeTitle">{{ fromTypeTitle }}服务</h3>
     <template v-if="isHasBuy">
-      <ul class="my-package-tab">
+      <!-- <ul class="my-package-tab">
         <li v-for="(item,index) in tabLists" :key="index"  :class="tabIndex == item.value? 'tab-active' : ''" @click="chooseTab(item.value)">{{item.label}}</li>
-      </ul>
+      </ul> -->
       <div class="package-content">
         <div class="package-content-left">
           <div class="package-content-title">
@@ -50,7 +51,7 @@
           <li class="project-tabs-li" @click="choosePackageTabs(2)" :class="activeKey == 2 ? 'active' : ''">使用记录</li>
         </ul>
       </div>
-      <package-list v-if="isHasBuy" :itemType="tabIndex" :activeKey="activeKey"></package-list>
+      <package-list v-if="isHasBuy" :itemType="PACKAGE_TYPE_TT[route.query.fromType]" :activeKey="activeKey"></package-list>
     </template>
     <div class="empty-content" v-if="!isHasBuy">
       <img src="@/assets/img/empty.png" alt="">
@@ -60,7 +61,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, toRefs, onBeforeMount, onMounted, watchEffect, computed } from 'vue';
+import { ref, reactive, toRefs, onBeforeMount, onMounted, watch, computed } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import PackageList from './component/PackageList.vue';
 import dayjs from 'dayjs';
@@ -70,7 +71,7 @@ import { getDictionary } from '@/api/modules/base.js';
 import usePublicDataStore from '@/pinia/modules/public';
 import weatherVertical from '@/assets/img/weather-vertical.png';
 import lightVertical from '@/assets/img/light-vertical.png';
-import { PACKAGE_TYPE, PACKAGE_TYPE_TT } from '@/assets/js/static.js'
+import { PACKAGE_TYPE, PACKAGE_TYPE_TT, PACKAGE_TYPE_TT_LISTNAME } from '@/assets/js/static.js'
 const publicDataStore = usePublicDataStore()
 /**
 * 路由对象
@@ -79,11 +80,11 @@ const route = useRoute();
 const isHasBuy=ref(false);
 const tabIndex = ref(1);
 const memoList =ref([])
-const chooseTab = (index) => {
-  tabIndex.value = index;
-  memoList.value = valueToDataMap.get(index)
-  getCompanyPackageInfo();
-}
+// const chooseTab = (index) => {
+//   tabIndex.value = index;
+//   memoList.value = valueToDataMap.get(index)
+//   getCompanyPackageInfo();
+// }
 const activeKey = ref(1);
 const packageInfo = ref(null);
 const choosePackageTabs = (index) => {
@@ -96,8 +97,10 @@ const valueToDataMap = new Map([
   [PACKAGE_TYPE.proposal, MEMO_LIST.proposal],
   [PACKAGE_TYPE.lightDefault, MEMO_LIST.lightDefault],
   [PACKAGE_TYPE_TT.anemometer, MEMO_LIST.anemometer],
+  [PACKAGE_TYPE_TT.roadPlan, MEMO_LIST.anemometer],
   [PACKAGE_TYPE_TT.weatherDownload, MEMO_LIST.weatherDownload],
 ])
+const fromTypeTitle = ref('');
 const allPackageData = ref([])
 const tabLists = ref([])
 // 获取所有的套餐
@@ -109,7 +112,7 @@ const getAllPackageEvent = async() => {
       tabLists.value = allPackageData.value.filter(item => res.data.includes(item.value));
       if (tabLists.value.length) {
         tabIndex.value = tabLists.value[0]['value']
-        memoList.value = valueToDataMap.get(tabIndex.value)
+        memoList.value = valueToDataMap.get(PACKAGE_TYPE_TT[route.query.fromType])
       }
     }else {
       memoList.value = []
@@ -123,7 +126,7 @@ const router = useRouter();
 const getCompanyPackageInfo = () => {
   checkPackageEffective({
     companyId: sessionStorage.getItem('userId'),
-    itemType: tabIndex.value
+    itemType: PACKAGE_TYPE_TT[route.query.fromType]
   }).then(res => {
     if (res.code == 200) {
       isHasBuy.value = !(res.data.notInitiateType == 2)
@@ -137,9 +140,10 @@ const getCompanyPackageInfo = () => {
   })
 }
 const getPackageDetailInfoEvent = () => {
+  console.log(PACKAGE_TYPE_TT[route.query.fromType])
   getPackageDetailInfo({
     companyId: sessionStorage.getItem('userId'),
-    itemType: tabIndex.value
+    itemType: PACKAGE_TYPE_TT[route.query.fromType]
   }).then(res => {
     if (res.code == 200) {
       packageInfo.value = res.data;
@@ -167,16 +171,27 @@ const getAllPackageData = async ()=> {
 
   }
 }
+
+watch(() => route, () => {
+  if (route.query.fromType) {
+    fromTypeTitle.value = PACKAGE_TYPE_TT_LISTNAME[route.query.fromType] || '';
+    // tabIndex.value = PACKAGE_TYPE_TT[route.query.fromType] || 0;
+    // memoList.value = valueToDataMap.get(tabIndex.value)
+    getCompanyPackageInfo();
+  }
+}, {
+  immediate: true,
+  deep: true
+})
+
 onBeforeMount(async() => {
   await getAllPackageData()
   await getAllPackageEvent()
   //console.log('2.组件挂载页面之前执行----onBeforeMount')
-  tabLists.value.length && getCompanyPackageInfo();
+  // tabLists.value.length && getCompanyPackageInfo();
 })
 onMounted(() => {
   //console.log('3.-组件挂载到页面之后执行-------onMounted')
-})
-watchEffect(() => {
 })
 
 
@@ -192,9 +207,14 @@ $illustrate-color: #7C8294;
   background: #FFFFFF;
   box-shadow: 0px 0px 6px 6px rgba(235, 235, 235, 0.1);
   padding: 24px 0;
-  margin: 16px 0 0 16px;
+  margin: 8px 0 0 16px;
   border-radius: 16px 0 0 0;
   height: calc(100vh - 70px);
+  h3 {
+    margin-bottom: 16px;
+    margin-left: 24px;
+    font-weight: bold;
+  }
 
   .my-package-tab {
     display: flex;

@@ -1,13 +1,14 @@
 <template>
     <div class="my-project-list">
         <!-- <template v-if="dataList.length"> -->
+        <h3 v-if="fromTypeTitle">{{ fromTypeTitle }}项目</h3>
         <project-search-bar ref="projectSearchBarRef" @search="handleSearch"></project-search-bar>
         <table-list
             class="project-table"
             id="projectTable"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="MY_TABLE_LIST_CLOUMN"
+            :tableColumn="tableColumn[route.query.fromType]"
             :page="page"
             :height="windowHeight - 300"
             @changePage="changePage"
@@ -99,6 +100,22 @@
                     <span class="operation-btn-item" @click="goToProjectDetail(record)">
                         查看
                     </span>
+                    <template v-if="route.query.fromType == 'roadPlan'">
+                        <span
+                            class="operation-btn-item"
+                            @click="goToRoadPlanResult(record)"
+                            v-if="record.projectStatus == 5"
+                        >
+                            查看结果
+                        </span>
+                        <span class="operation-btn-item" v-softDog="{
+                            callback: goToAdjust,
+                            params: record,
+                            packageType: PACKAGE_TYPE_TT[route.query.fromType],
+                        }">
+                            调整
+                        </span>
+                    </template>
                     <span
                         class="operation-btn-item"
                         v-softDog="{
@@ -139,10 +156,10 @@
     import ProjectSearchBar from './ProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DeleteModalProject from '../../components/DeleteModalProject.vue';
-    import { MY_TABLE_LIST_CLOUMN, applyConditionalStatus } from '../project';
+    import { MY_TABLE_LIST_CLOUMN, MY_TABLE_LIST_ROAD_CLOUMN, applyConditionalStatus } from '../project';
     import { message, Modal } from 'ant-design-vue';
-    import { useRouter } from 'vue-router';
-    import { PACKAGE_TYPE, PACKAGE_TYPE_TT } from '@/assets/js/static.js';
+    import { useRouter, useRoute } from 'vue-router';
+    import { PACKAGE_TYPE, PACKAGE_TYPE_TT, PACKAGE_TYPE_TT_LISTNAME } from '@/assets/js/static.js';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
     import dayjs from 'dayjs';
     import { useProjectHandle } from '../useProject.js';
@@ -152,6 +169,7 @@
     import { getProjectListIsCheck } from '@/api/modules/home.js';
     import usePublicDataStore from '@/pinia/modules/public';
     import { PROJECT_ITEMTYPE } from '../project';
+    import { isWithinDateRange } from '@/utils/isWithinDateRange.js';
     const windowHeight = ref(window.innerHeight);
     const publicDataStore = usePublicDataStore();
     const ossUpload = useOssUpload();
@@ -164,9 +182,15 @@
             default: 0,
         },
     });
+    const tableColumn = {
+        'roadPlan': MY_TABLE_LIST_ROAD_CLOUMN,
+        'anemometer': MY_TABLE_LIST_CLOUMN
+    }
     const projectSearchBarRef = ref(null);
     const emits = defineEmits([]);
     const router = useRouter();
+    const route = useRoute();
+    const fromTypeTitle = ref('');
     const TipsDialogVisible = ref(false);
     const messageType = ref(4);
     // 一键优化参数变量
@@ -248,7 +272,7 @@
             'internalRateReturnAfterTax',
             'internalRateReturnBeforeTax',
         ];
-        await initDataList(searchCont.value, page, props.itemType).then((res) => {
+        await initDataList(searchCont.value, page, PACKAGE_TYPE_TT[route.query.fromType]).then((res) => {
             dataList.value = res.dataLists.value.map((item) => {
                 return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5);
             });
@@ -268,6 +292,44 @@
             },
         });
     };
+    // 道路规划查看结果
+    const goToRoadPlanResult = (record) => {
+        sessionStorage.setItem('projectId', record.id);
+        sessionStorage.setItem('projectName', record.projectName);
+        router.push({
+            path: '/roadPlan/project/result',
+            query: {
+                id: record.id
+            },
+        });
+    };
+    // 调整
+    const goToAdjust = async(record) => {
+        if (isWithinDateRange()) {
+            return;
+        }
+        let { checkPackage } = await useProjectHandle();
+        // 验证此项目是否可以调整
+        const res = await getProjectListIsCheck(record.id);
+        if (res.code !== 200 || !res.data) {
+            message.warning('目前存在该项目其他版本计算，暂不能调整！');
+            return false;
+        }
+        checkPackage(PACKAGE_TYPE_TT[route.query.fromType], true).then(res => {
+            if (res.isEffective) {
+                sessionStorage.setItem('projectId', record.id);
+                if (route.query.fromType === 'roadPlan') {
+                    router.push({
+                        path: '/roadPlan/home',
+                        query: {
+                            fromType: 'roadPlan',
+                            type: 'edit'
+                        },
+                    })
+                }
+            }
+        })
+    }
 
     // 删除
     const openDeleteModal = ref(false);
@@ -310,6 +372,15 @@
         });
     };
 
+    watch(() => route, () => {
+        if (route.query.fromType) {
+            fromTypeTitle.value = PACKAGE_TYPE_TT_LISTNAME[route.query.fromType] || '';
+        }
+    }, {
+        immediate: true,
+        deep: true
+    })
+
     onBeforeMount(() => {});
     onMounted(async () => {
     });
@@ -320,6 +391,11 @@
 
     .my-project-list {
         height: 100%;
+        h3 {
+            font-weight: bold;
+            margin-top: 8px;
+            margin-bottom: 20px;
+        }
         .history-num {
             display: flex;
             align-items: center;
