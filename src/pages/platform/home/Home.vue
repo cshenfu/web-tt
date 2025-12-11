@@ -104,7 +104,8 @@
             name: 'AI道路设计',
             path: '/roadPlan/home',
             itemType: PACKAGE_TYPE_TT['roadPlan'],
-            fromType: 'roadPlan'
+            fromType: 'roadPlan',
+            disabled: true,
         },
         {
             name: 'AI升压站选址',
