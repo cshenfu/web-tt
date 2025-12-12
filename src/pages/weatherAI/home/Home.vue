@@ -571,7 +571,8 @@
                     autoFocusButton: null,
                     onOk: () => {
                         router.push({
-                            path: '/platform/weatherDownload?fromType=weatherDownload',
+                            path: '/platform/weatherDownload',
+                            query: { fromType: 'weatherDownload' },
                         });
                     },
                 });
@@ -587,7 +588,8 @@
                         autoFocusButton: null,
                         onOk: () => {
                             router.push({
-                                path: '/platform/weatherDownload?fromType=weatherDownload',
+                                path: '/platform/weatherDownload',
+                                query: { fromType: 'weatherDownload' },
                             });
                         },
                     });
