@@ -21,7 +21,7 @@
                     <div class="progress-bar">
                         <div
                             class="progress-fill pulse"
-                            :style="{ width: (record.status == 1 ? addPendingEvent(record) : 100) + '%' }"
+                            :style="{ width: (record.status == 1 ? record.pending : 100) + '%' }"
                         ></div>
                     </div>
                     <!-- <div class="progress-bar">
@@ -120,7 +120,7 @@
 </template>
 
 <script setup>
-    import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed, h } from 'vue';
+    import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed, h, onUnmounted } from 'vue';
     import ProjectSearchBar from './ProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DropDownList from '@/components/tableList/components/DropDownList.vue';
@@ -244,12 +244,19 @@
                     return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5);
                 }) || [];
             hasPending.value = dataList.value.some((item) => item.status == 1);
-            if (!hasPending.value) {
+            if (hasPending.value) {
+                // 为所有状态为1的项目启动进度更新
+                dataList.value.forEach((item) => {
+                    if (item.status == 1) {
+                        addPendingEvent(item);
+                    }
+                });
+            } else {
                 if (hasPendingTime.value) {
                     clearTimeout(hasPendingTime.value);
                 }
                 if (animateTime.value) {
-                    clearTimeout(animateTime.value);
+                    clearInterval(animateTime.value);
                 }
             }
             console.log(hasPending.value, '是否有待处理项目');
@@ -318,28 +325,25 @@
     };
     const addPendingEvent = (record) => {
         const index = dataList.value.findIndex((item) => item.id == record.id);
-        const currentData = JSON.parse(JSON.stringify(dataList.value[index]));
-        if (record.status == 1 && record.pending) {
-            clearTimeout(animateTime.value);
-            if (index > -1 && currentData.pending) {
-                animateTime.value = setTimeout(() => {
-                    currentData.pending = currentData.pending + 1;
-                    dataList.value[index] = JSON.parse(JSON.stringify(currentData));
-                    if (currentData.pending >= 80) {
-                        clearTimeout(animateTime.value);
+        if (index > -1) {
+            const currentData = dataList.value[index];
+            if (currentData.status == 1 && currentData.pending) {
+                clearInterval(animateTime.value);
+                animateTime.value = setInterval(() => {
+                    if (dataList.value[index] && dataList.value[index].status == 1) {
+                        dataList.value[index].pending = Math.min(dataList.value[index].pending + 1, 80);
+                        if (dataList.value[index].pending >= 80) {
+                            clearInterval(animateTime.value);
+                        }
+                    } else {
+                        clearInterval(animateTime.value);
                     }
                 }, 1000);
-                return currentData.pending;
             } else {
-                return 100;
+                clearInterval(animateTime.value);
+                dataList.value[index].status = 2;
+                dataList.value[index].pending = null;
             }
-        } else {
-            console.log(record);
-            clearTimeout(animateTime.value);
-            currentData['status'] = 2;
-            currentData['pending'] = null;
-            dataList.value[index] = JSON.parse(JSON.stringify(currentData));
-            return 100;
         }
     };
 
@@ -353,6 +357,14 @@
 
     onBeforeMount(() => {});
     onMounted(async () => {});
+    onUnmounted(() => {
+        if (hasPendingTime.value) {
+            clearTimeout(hasPendingTime.value);
+        }
+        if (animateTime.value) {
+            clearInterval(animateTime.value);
+        }
+    });
     watch(
         () => props.itemType,
         () => {
