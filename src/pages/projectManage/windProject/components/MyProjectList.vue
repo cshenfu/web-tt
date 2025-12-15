@@ -8,7 +8,7 @@
             id="projectTable"
             :loading="loading"
             :tableData="dataList"
-            :tableColumn="tableColumn[route.query.fromType]"
+            :tableColumn="tableColumn[route.query.fromType] || MY_TABLE_LIST_CLOUMN"
             :page="page"
             :height="windowHeight - 300"
             @changePage="changePage"
