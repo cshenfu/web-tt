@@ -752,7 +752,10 @@
             data.eachHeightSpeed = '[]';
         }
         console.log(formState.value.weatherStationFile, '提交数据', data);
-        // return false;
+        if (!data.calculatePreferHubHeight) {
+            message.error('请输入推算轮毂高度数据！');
+            return false;
+        }
         // 提交数据至后台
         submitFormData(data, 'next');
     });
