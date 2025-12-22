@@ -1,9 +1,13 @@
 <template>
     <div class="my-project-list">
-        <!-- <template v-if="dataList.length"> -->
         <h3 v-if="fromTypeTitle">{{ fromTypeTitle }}项目</h3>
-        <project-search-bar ref="projectSearchBarRef" @search="handleSearch"></project-search-bar>
+        <project-search-bar
+            v-if="showTable"
+            ref="projectSearchBarRef"
+            @search="handleSearch"
+        ></project-search-bar>
         <table-list
+            v-if="showTable"
             class="project-table"
             id="projectTable"
             :loading="loading"
@@ -108,11 +112,14 @@
                         >
                             查看结果
                         </span>
-                        <span class="operation-btn-item" v-softDog="{
-                            callback: goToAdjust,
-                            params: record,
-                            packageType: PACKAGE_TYPE_TT[route.query.fromType],
-                        }">
+                        <span
+                            class="operation-btn-item"
+                            v-softDog="{
+                                callback: goToAdjust,
+                                params: record,
+                                packageType: PACKAGE_TYPE_TT[route.query.fromType],
+                            }"
+                        >
                             调整
                         </span>
                     </template>
@@ -130,11 +137,11 @@
                 </div>
             </template>
         </table-list>
-        <!-- </template> -->
-        <!-- <div v-else class="empty-img-wrap">
+        <div v-if="!showTable" class="empty-img-wrap">
             <img src="@/assets/img/index/empty-home.png" class="empty-img" alt="" />
-            <p>您最近暂无创建项目</p>
-        </div> -->
+            <p style="margin-bottom: 16px;">您最近暂无创建项目</p>
+            <a-button type="primary" @click="goJumpCreate">前去创建</a-button>
+        </div>
         <!-- 删除项目 -->
         <delete-modal-project
             ref="openDeleteModalRef"
@@ -152,11 +159,15 @@
 </template>
 
 <script setup>
-    import { ref, reactive, nextTick, onBeforeMount, onMounted, watch, computed, h } from 'vue';
+    import { ref, nextTick, onBeforeMount, onMounted, watch, computed, h } from 'vue';
     import ProjectSearchBar from './ProjectSearchBar.vue';
     import TableList from '@/components/tableList/TableList.vue';
     import DeleteModalProject from '../../components/DeleteModalProject.vue';
-    import { MY_TABLE_LIST_CLOUMN, MY_TABLE_LIST_ROAD_CLOUMN, applyConditionalStatus } from '../project';
+    import {
+        MY_TABLE_LIST_CLOUMN,
+        MY_TABLE_LIST_ROAD_CLOUMN,
+        applyConditionalStatus,
+    } from '../project';
     import { message, Modal } from 'ant-design-vue';
     import { useRouter, useRoute } from 'vue-router';
     import { PACKAGE_TYPE, PACKAGE_TYPE_TT, PACKAGE_TYPE_TT_LISTNAME } from '@/assets/js/static.js';
@@ -183,9 +194,9 @@
         },
     });
     const tableColumn = {
-        'roadPlan': MY_TABLE_LIST_ROAD_CLOUMN,
-        'anemometer': MY_TABLE_LIST_CLOUMN
-    }
+        roadPlan: MY_TABLE_LIST_ROAD_CLOUMN,
+        anemometer: MY_TABLE_LIST_CLOUMN,
+    };
     const projectSearchBarRef = ref(null);
     const emits = defineEmits([]);
     const router = useRouter();
@@ -243,6 +254,7 @@
     const searchCont = ref({});
     const chooseListDetil = ref({});
     const dataList = ref([]);
+    const showTable = ref(false);
     const page = ref({
         pageNo: 1,
         pageSize: 10,
@@ -272,13 +284,16 @@
             'internalRateReturnAfterTax',
             'internalRateReturnBeforeTax',
         ];
-        await initDataList(searchCont.value, page, PACKAGE_TYPE_TT[route.query.fromType]).then((res) => {
-            dataList.value = res.dataLists.value.map((item) => {
-                return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5);
-            });
-            page.value.totalNum = res.total.value;
-            loading.value = res.loading.value;
-        });
+        await initDataList(searchCont.value, page, PACKAGE_TYPE_TT[route.query.fromType]).then(
+            (res) => {
+                dataList.value = res.dataLists.value.map((item) => {
+                    return applyConditionalStatus(item, fieldsToCheck, item.projectStatus == 5);
+                });
+                page.value.totalNum = res.total.value;
+                showTable.value = !!res.total.value;
+                loading.value = res.loading.value;
+            },
+        );
     };
     // 查看项目
     const goToProjectDetail = (record) => {
@@ -288,7 +303,7 @@
         router.push({
             path: '/anemometer/project/result',
             query: {
-                id: record.id
+                id: record.id,
             },
         });
     };
@@ -299,12 +314,43 @@
         router.push({
             path: '/roadPlan/project/result',
             query: {
-                id: record.id
+                id: record.id,
             },
         });
     };
+    // 前去创建项目
+    const goJumpCreate = async () => {
+        if (isWithinDateRange()) {
+            return;
+        }
+        // 进入前验证用户服务是否失效，失效给出相应提示
+        const params = {
+            companyId: sessionStorage.getItem('userId'),
+            itemType: PACKAGE_TYPE_TT[route.query.fromType] || 101, // 字符串类型 1风电可研 2AI找风资源
+        };
+        const data = await checkPackageEffective(
+            params,
+            PACKAGE_TYPE_TT[route.query.fromType] || 101,
+        );
+        if (data && data.code == 200) {
+            sessionStorage.setItem('isInitiate', data.data.isInitiate);
+            if (data.data.isInitiate) {
+                router.push({
+                    path: '/anemometer/home',
+                    query: {
+                        fromType: route.query.fromType,
+                    },
+                });
+            } else {
+                if (data.data.notInitiateType) {
+                    messageType.value = data.data.notInitiateType;
+                    TipsDialogVisible.value = true;
+                }
+            }
+        }
+    };
     // 调整
-    const goToAdjust = async(record) => {
+    const goToAdjust = async (record) => {
         if (isWithinDateRange()) {
             return;
         }
@@ -315,7 +361,7 @@
             message.warning('目前存在该项目其他版本计算，暂不能调整！');
             return false;
         }
-        checkPackage(PACKAGE_TYPE_TT[route.query.fromType], true).then(res => {
+        checkPackage(PACKAGE_TYPE_TT[route.query.fromType], true).then((res) => {
             if (res.isEffective) {
                 sessionStorage.setItem('projectId', record.id);
                 if (route.query.fromType === 'roadPlan') {
@@ -323,13 +369,13 @@
                         path: '/roadPlan/home',
                         query: {
                             fromType: 'roadPlan',
-                            type: 'edit'
+                            type: 'edit',
                         },
-                    })
+                    });
                 }
             }
-        })
-    }
+        });
+    };
 
     // 删除
     const openDeleteModal = ref(false);
@@ -367,23 +413,26 @@
             path: '/platform/reportResult',
             query: {
                 projectType: 1,
-                projectStatus: record.projectStatus
+                projectStatus: record.projectStatus,
             },
         });
     };
 
-    watch(() => route, () => {
-        if (route.query.fromType) {
-            fromTypeTitle.value = PACKAGE_TYPE_TT_LISTNAME[route.query.fromType] || '';
-        }
-    }, {
-        immediate: true,
-        deep: true
-    })
+    watch(
+        () => route,
+        () => {
+            if (route.query.fromType) {
+                fromTypeTitle.value = PACKAGE_TYPE_TT_LISTNAME[route.query.fromType] || '';
+            }
+        },
+        {
+            immediate: true,
+            deep: true,
+        },
+    );
 
     onBeforeMount(() => {});
-    onMounted(async () => {
-    });
+    onMounted(async () => {});
 </script>
 <style scoped lang="scss">
     @import '../../project.scss';

@@ -56,6 +56,7 @@ const PACKAGE_TYPE_TT_LEFTMENU = {
       iconActive: 'fengdian',
       icon: 'fengdian',
       leftMenu: true, //左侧菜单标识
+      isNeedCheckValidity: 'anemometer'
     },
   }, {
     path: '/platform/windProject',

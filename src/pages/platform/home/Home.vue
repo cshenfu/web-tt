@@ -21,7 +21,7 @@
                             <div
                                 class="gutter-box-item"
                                 :class="item.disabled ? 'gutter-box-item-disabled' : ''"
-                                @click="item.disabled ? null : goJump(item.path, item.itemType, item.fromType)"
+                                @click="item.disabled ? null : goJump(item.path, null, item.fromType)"
                                 >{{ item.name }}</div
                             >
                         </a-col>
@@ -86,7 +86,7 @@
     const windTool = ref([
         {
             name: 'AI测风塔分析',
-            path: '/anemometer/home',
+            path: '/platform/windProject',
             itemType: PACKAGE_TYPE_TT['anemometer'],
             fromType: 'anemometer'
         },
