@@ -423,6 +423,7 @@
         () => {
             if (route.query.fromType) {
                 fromTypeTitle.value = PACKAGE_TYPE_TT_LISTNAME[route.query.fromType] || '';
+                initData();
             }
         },
         {
