@@ -15,8 +15,6 @@
         onBeforeUnmount
     } from 'vue';
     import MyProjectList from './components/MyProjectList.vue';
-    import AutomaticList from './components/AutomaticList.vue';
-    import ProposalList from './components/ProposalList.vue';
     import { useRoute, useRouter } from 'vue-router';
     import { getProvince } from '@/api/modules/base';
     import useAreaDataStore from '@/pinia/modules/areaData';

@@ -209,7 +209,7 @@ $illustrate-color: #7C8294;
   padding: 24px 0;
   margin: 8px 0 0 16px;
   border-radius: 16px 0 0 0;
-  height: calc(100vh - 70px);
+  height: calc(100vh - 50px);
   h3 {
     margin-bottom: 16px;
     margin-left: 24px;
