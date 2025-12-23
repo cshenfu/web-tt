@@ -847,7 +847,7 @@
                     name: 'polygonData',
                     polygon: {
                         hierarchy: Cesium.Cartesian3.fromDegreesArray(itemData.flat(Infinity)),
-                        material: Cesium.Color.GOLD.withAlpha(0.1),
+                        material: Cesium.Color.GOLD.withAlpha(0.05),
                         perPositionHeight: true,
                         extrudedHeight: 0,
                         outlineColor: Cesium.Color.GOLD,
