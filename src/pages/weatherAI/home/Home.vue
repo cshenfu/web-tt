@@ -244,11 +244,13 @@
     import { message, Modal } from 'ant-design-vue';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import isInChinaMainlandPrecise from '@/utils/checkPointInChinaMainland';
+
     import {
         getHasDownloadHistory,
         postCreateDownloadTask,
         getHeightAndDetail,
     } from '@/api/modules/weather';
+    import chinaCounty from '@/assets/js/chinaCounty.json';
 
     const downLoadDisabled = ref(false);
     const weatherResultLoading = ref(false);
@@ -353,6 +355,17 @@
                     console.log(addressStr);
                     // weatherPointAddress.value = res.data.result.formatted_address;
                     weatherPointAddress.value = addressStr;
+                    // 绘制行政区边界
+                    const features = chinaCounty.features;
+                    const county_code = addressData.county_code;
+                    console.log('当前区域代码', county_code);
+                    const currentData = features.find(item => item.properties.gb === county_code);
+                    console.log('当前区域数据', currentData);
+                    currentData.geometry.coordinates.forEach(item => {
+                        item = item.flat(Infinity);
+                    });
+                    const currentGeoJson = currentData.geometry.coordinates;
+                    cesiumMapRef.value.addPolygonData(currentGeoJson);
                 }
             });
     };

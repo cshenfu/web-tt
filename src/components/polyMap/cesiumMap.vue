@@ -52,15 +52,12 @@
     // 获取屏幕四个角点坐标
     const getScreenCoordinateLonAndLat = (viewer) => {
         if (!viewer || !viewer.scene) {
-            console.log('Viewer 未初始化');
             return null;
         }
-        console.log('开始获取屏幕坐标');
 
         try {
             // 方法1：使用 computeViewRectangle 获取视图矩形
             const rectangle = viewer.camera.computeViewRectangle();
-            console.log('rectangle:', rectangle);
 
             if (rectangle) {
                 const result = {
@@ -91,7 +88,7 @@
                     },
                 };
 
-                console.log('屏幕四个角的经纬度:', result);
+                // console.log('屏幕四个角的经纬度:', result);
                 return result;
             }
 
@@ -144,7 +141,7 @@
                     },
                 };
 
-                console.log('屏幕四个角的经纬度（备用方法）:', result);
+                // console.log('屏幕四个角的经纬度（备用方法）:', result);
                 return result.corners;
             }
         } catch (error) {
@@ -278,12 +275,12 @@
             const targetHeight = Cesium.Cartographic.fromCartesian(targetPos).height;
 
             // 动态调整飞行高度曲线
-            console.log(
-                '安全高度数据：',
-                currentHeight,
-                targetHeight + FLY_OPTIONS.MIN_HEIGHT,
-                FLY_OPTIONS.MIN_HEIGHT,
-            );
+            // console.log(
+            //     '安全高度数据：',
+            //     currentHeight,
+            //     targetHeight + FLY_OPTIONS.MIN_HEIGHT,
+            //     FLY_OPTIONS.MIN_HEIGHT,
+            // );
             const altitude = Math.max(
                 currentHeight > 10000 ? 10000 : currentHeight,
                 targetHeight + FLY_OPTIONS.MIN_HEIGHT,
@@ -347,14 +344,12 @@
             var cartographic = Cesium.Cartographic.fromCartesian(position);
             var longitude = Cesium.Math.toDegrees(cartographic.longitude);
             var latitude = Cesium.Math.toDegrees(cartographic.latitude);
-            console.log('底图点击事件', longitude, latitude);
             const isInChinaMainland = isInChina(longitude, latitude);
             if (!isInChinaMainland) {
                 message.error('暂不支持该区域数据查询！');
                 return false;
             }
             if (position) {
-                console.log('安全位置：', position);
                 await flyToSafe(position);
                 addSurfacePoint(position);
             }
@@ -406,49 +401,37 @@
         };
 
         const viewIsInChina = (view) => {
-            console.log('view', view);
             let originView = view.corners;
             // 中国的大致地理边界
-            const chinaWest = 73.66;   // 最西端经度
-            const chinaEast = 135.05;  // 最东端经度
-            const chinaSouth = 3.86;   // 最南端纬度
-            const chinaNorth = 53.56;  // 最北端纬度
-
+            const chinaWest = 73.66; // 最西端经度
+            const chinaEast = 135.05; // 最东端经度
+            const chinaSouth = 3.86; // 最南端纬度
+            const chinaNorth = 53.56; // 最北端纬度
 
             const { west, east, south, north } = view;
-            console.log(west, east, south, north)
-            console.log(originView);
-            
+
             if (west) {
                 const lngTotal = east * 1 + west * 1;
                 const latTotal = north * 1 + south * 1;
                 // 考虑台湾岛情况
                 originView.point1 = { longitude: lngTotal / 2, latitude: latTotal / 2 };
-                originView.point2 = { longitude: lngTotal / 3 * 2, latitude: latTotal / 3 * 2 };
+                originView.point2 = { longitude: (lngTotal / 3) * 2, latitude: (latTotal / 3) * 2 };
                 // originView.point3 = { longitude: lngTotal / 3 * 2, latitude: latTotal / 3 };
                 // originView.point4 = { longitude: lngTotal / 3, latitude: latTotal / 3 * 2 };
-                console.log(originView);
+                // console.log(originView);
             }
-            
-
 
             // 情况1: 检查是否有至少一个角点在中国范围内
             let chinaPointCount = 0;
             for (const corner of Object.values(originView)) {
-                console.log(corner);
-                if (
-                    isInChina(
-                        corner.longitude,
-                        corner.latitude,
-                    )
-                ) {
+                if (isInChina(corner.longitude, corner.latitude)) {
                     chinaPointCount++;
                     if (chinaPointCount >= 1) {
                         return true;
                     }
                 }
             }
-            console.log(chinaPointCount);
+            // console.log(chinaPointCount);
 
             // 情况2: 检查视图是否完全包含中国范围
             // 注意：这里需要处理跨越180度经线的情况
@@ -486,10 +469,10 @@
 
         // 地图比例尺绘制事件
         viewer.camera.changed.addEventListener((event) => {
-            console.log('变化', event);
             const viewInChina = viewIsInChina(getScreenCoordinateLonAndLat(viewer));
-            console.log('是否在中国', viewInChina);
-            viewer.scene.screenSpaceCameraController.minimumZoomDistance = viewInChina ? 4000 : 300000;
+            viewer.scene.screenSpaceCameraController.minimumZoomDistance = viewInChina
+                ? 4000
+                : 300000;
 
             // if (viewer.camera.positionCartographic.height < 1000) {
             //     viewer.camera.setView({
@@ -595,7 +578,6 @@
         // 添加图层
         addLayer: function (provider, name, iconName, iconNameActive) {
             const layer = viewer.imageryLayers.addImageryProvider(provider);
-            console.log(name);
             if (name == '资源图谱') {
                 layer.alpha = 0.6;
             }
@@ -853,19 +835,27 @@
         addImageryNew();
     };
     const addPolygonData = (polygonData) => {
-        console.log(polygonData, 'polygonData');
-        viewer.entities.values.forEach((entity) => {
-            console.log(entity, 'entity');
-            if (entity.name == 'polygonData') {
-                viewer.entities.remove(entity);
+        for (let index = viewer.entities.values.length - 1; index >= 0; index--) {
+            const element = viewer.entities.values[index];
+            if (element.name == 'polygonData') {
+                viewer.entities.remove(element);
             }
-        });
-        viewer.entities.add({
-            name: 'polygonData',
-            polygon: {
-                hierarchy: Cesium.Cartesian3.fromDegreesArray(polygonData),
-                material: Cesium.Color.GREEN.withAlpha(0.5),
-            },
+        }
+        polygonData.map((data) => {
+            data.map((itemData) => {
+                viewer.entities.add({
+                    name: 'polygonData',
+                    polygon: {
+                        hierarchy: Cesium.Cartesian3.fromDegreesArray(itemData.flat(Infinity)),
+                        material: Cesium.Color.GOLD.withAlpha(0.05),
+                        perPositionHeight: true,
+                        extrudedHeight: 0,
+                        outlineColor: Cesium.Color.GOLD,
+                        outline: true,
+                        outlineWidth: 0,
+                    },
+                });
+            });
         });
     };
     // 切换地图模式
@@ -877,8 +867,6 @@
             // 开启路网
             roadKey && (roadKey.show = true);
         } else if (index == -1) {
-            console.log(resourceMapKey, 'resourceMapKey');
-            console.log(roadKey, 'roadKey');
             // 关闭资源图谱、关闭路网
             resourceMapKey && (resourceMapKey.show = false);
             roadKey && (roadKey.show = false);
@@ -926,7 +914,6 @@
     };
     // 添加地图点数据，并定位点数据中心
     const flyToCenter = (point) => {
-        console.log(point);
         let defaultPoint = {
             x: 116.397477,
             y: 39.908692,

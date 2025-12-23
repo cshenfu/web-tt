@@ -134,6 +134,8 @@ module.exports = defineConfig({
                     const fileName1 = facadeModuleId[facadeModuleId.length - 2] || '[name]';
                     return `js/${fileName1}/[name].[hash].js`;
                 },
+                // sourcemap: env.NODE_ENV !== 'production',
+                sourcemap: false,
                 entryFileNames: 'js/[name].[hash].js',
                 assetFileNames: '[ext]/[name].[hash:4].[ext]',
                 // chunkFileNames: (chunkInfo) => {
