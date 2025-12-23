@@ -244,7 +244,6 @@
     import { message, Modal } from 'ant-design-vue';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import isInChinaMainlandPrecise from '@/utils/checkPointInChinaMainland';
-
     import {
         getHasDownloadHistory,
         postCreateDownloadTask,
