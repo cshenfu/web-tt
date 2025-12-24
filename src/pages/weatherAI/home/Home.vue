@@ -244,7 +244,7 @@
     import { message, Modal } from 'ant-design-vue';
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import isInChinaMainlandPrecise from '@/utils/checkPointInChinaMainland';
-
+    import { isWithinDateRange } from '@/utils/isWithinDateRange.js';
     import {
         getHasDownloadHistory,
         postCreateDownloadTask,
@@ -620,6 +620,9 @@
             )
         ) {
             message.error('请完整填写要查询的经纬度坐标和轮毂高度信息！');
+            return false;
+        }
+        if (isWithinDateRange()) {
             return false;
         }
         const index = weatherResultData.value.findIndex((ele) => ele.code == ['winds']);
