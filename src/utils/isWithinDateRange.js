@@ -5,11 +5,26 @@ import {
     h
 } from 'vue';
 
-export const isWithinDateRange = () => {
+import {getPauseRunCycle} from '@/api/modules/base';
+
+export const isWithinDateRange = async() => {
+    const resultPauseRunCycle = await getPauseRunCycle();
     const current = new Date();
-    const start = new Date(2025, 11, 31, 12, 0, 0); // 2025-12-31 12:00:00
-    const end = new Date(2026, 0, 4, 0, 0, 0); // 2026-01-04 00:00:00
-    const result = (current >= start && current < end) && sessionStorage.getItem('userName') !== 'WHLN-YANSHI' && sessionStorage.getItem('userName') !== 'WHLN-EYS-TEST' && sessionStorage.getItem('userName') !== 'WHLN-PSD' && sessionStorage.getItem('userName') !== 'whln-test' && sessionStorage.getItem('userId') !== '25' && sessionStorage.getItem('userId') !== '125';
+    let start = new Date(2025, 9, 30, 18, 0, 0); // 2025-10-30 18:00:00
+    let end = new Date(2025, 10, 4, 12, 0, 0); // 2025-11-04 12:00:00
+    let status = 2; // 1:启用暂停 2:关闭暂停
+    let accountList = [];
+    if (resultPauseRunCycle.code == 200 && resultPauseRunCycle.data) {
+        start = new Date(resultPauseRunCycle.data.startTime);
+        end = new Date(resultPauseRunCycle.data.endTime);
+        status = resultPauseRunCycle.data.status;
+        accountList = resultPauseRunCycle.data.accountList;
+    }
+    console.log(current >= start && current < end);
+    console.log(!accountList.includes(sessionStorage.getItem('userName')));
+    console.log(status == 1);
+    const result = (current >= start && current < end) && !accountList.includes(sessionStorage.getItem('userName')) && status == 1;
+    console.log('result', result);
     if (result) {
         Modal.info({
             title: '温馨提示',

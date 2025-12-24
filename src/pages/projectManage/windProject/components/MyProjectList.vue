@@ -320,7 +320,7 @@
     };
     // 前去创建项目
     const goJumpCreate = async () => {
-        if (isWithinDateRange()) {
+        if (await isWithinDateRange()) {
             return;
         }
         // 进入前验证用户服务是否失效，失效给出相应提示
@@ -351,7 +351,7 @@
     };
     // 调整
     const goToAdjust = async (record) => {
-        if (isWithinDateRange()) {
+        if (await isWithinDateRange()) {
             return;
         }
         let { checkPackage } = await useProjectHandle();
