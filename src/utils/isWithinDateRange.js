@@ -7,8 +7,8 @@ import {
 
 export const isWithinDateRange = () => {
     const current = new Date();
-    const start = new Date(2025, 9, 30, 18, 0, 0); // 2025-10-30 18:00:00
-    const end = new Date(2025, 10, 4, 12, 0, 0); // 2025-11-04 12:00:00
+    const start = new Date(2025, 11, 31, 12, 0, 0); // 2025-12-31 12:00:00
+    const end = new Date(2026, 0, 4, 0, 0, 0); // 2026-01-04 00:00:00
     const result = (current >= start && current < end) && sessionStorage.getItem('userName') !== 'WHLN-YANSHI' && sessionStorage.getItem('userName') !== 'WHLN-EYS-TEST' && sessionStorage.getItem('userName') !== 'WHLN-PSD' && sessionStorage.getItem('userName') !== 'whln-test' && sessionStorage.getItem('userId') !== '25' && sessionStorage.getItem('userId') !== '125';
     if (result) {
         Modal.info({
