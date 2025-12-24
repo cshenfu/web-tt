@@ -8,7 +8,6 @@
         collapsedWidth="70"
     >
         <a-menu
-            @select="onSelectMenuEvent"
             mode="inline"
             v-model:selectedKeys="selectedKeys"
             :collapsed="collapsed"
@@ -16,6 +15,7 @@
         >
             <a-menu-item
                 :key="item.path"
+                @click="onSelectMenuEvent(item)"
                 v-for="item in leftMenuDataForOrigin.length
                     ? leftMenuDataForOrigin
                     : getLeftMenuData"
@@ -116,10 +116,8 @@
         // 点击菜单
         const onSelectMenuEvent = async(e) => {
             let routeKey = true;
-            
             if (leftMenuDataForOrigin.value.length) {
-                const currentItem = leftMenuDataForOrigin.value.find((item) => item.path === e.key);
-                console.log(currentItem, '当前项');
+                const currentItem = leftMenuDataForOrigin.value.find((item) => item.path === e.path);
                 if (currentItem && currentItem.meta?.isNeedCheckValidity) {
                     if (isWithinDateRange()) {
                         routeKey = false;
@@ -145,9 +143,9 @@
                 }
             }
             if (routeKey) {
-                leftMenuActiveIndex.value = e.key;
+                leftMenuActiveIndex.value = e.path;
                 routeKey && router.push({
-                    path: e.key,
+                    path: e.path,
                     query: route.query,
                 });
             }
