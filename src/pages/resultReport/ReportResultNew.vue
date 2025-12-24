@@ -1,82 +1,89 @@
 <template>
     <div class="report-result-template">
         <div class="report-result">
-        <div class="result-logo">
-
-
-
-            <!-- DRAFT(1, "草稿", List.of(1)),
+            <div class="result-logo">
+                <!-- DRAFT(1, "草稿", List.of(1)),
         QUEUE(2, "排队中", List.of(2，3，8)),
         ING(3, "计算中", List.of(4, 7)),
         STOP(4, "计算终止", List.of(5, 6)),
         FINISH(5, "已完成", List.of(9)); -->
 
-            <!-- 如果项目过程异常状态 -->
-            <template v-if="projectStatus == 4">
-                <iconpark-icon :size="32" name="tingzhi"></iconpark-icon>
-            </template>
-            <!-- 项目计算过程正常状态 -->
-            <template v-else>
-                <img
-                    v-if="projectStatus !== 5"
-                    src="@/assets/img/GIF2.gif"
-                    alt=""
-                    class="report-gif"
-                />
-                <iconpark-icon v-else style="color: #10B510" name="wancheng" :size="32"></iconpark-icon>
-            </template>
-        </div>
-        <div class="report-progress" v-if="projectStatus !== 2">
-            <div class="progress-bar">
-                <div class="progress-bar__outer">
-                    <div
-                        class="progress-bar__inner"
-                        :style="projectStatus == 4 ? errorBarStyle : barStyle"
-                    >
+                <!-- 如果项目过程异常状态 -->
+                <template v-if="projectStatus == 4">
+                    <iconpark-icon :size="32" name="tingzhi"></iconpark-icon>
+                </template>
+                <!-- 项目计算过程正常状态 -->
+                <template v-else>
+                    <img
+                        v-if="projectStatus !== 5"
+                        src="@/assets/img/GIF2.gif"
+                        alt=""
+                        class="report-gif"
+                    />
+                    <iconpark-icon
+                        v-else
+                        style="color: #10b510"
+                        name="wancheng"
+                        :size="32"
+                    ></iconpark-icon>
+                </template>
+            </div>
+            <div class="report-progress" v-if="projectStatus !== 2">
+                <div class="progress-bar">
+                    <div class="progress-bar__outer">
                         <div
-                            class="progress__text"
-                            :style="{ '--border-color': fontSizeMargin }"
+                            class="progress-bar__inner"
+                            :style="projectStatus == 4 ? errorBarStyle : barStyle"
+                        >
+                            <div
+                                class="progress__text"
+                                :style="{ '--border-color': fontSizeMargin }"
+                                v-if="projectStatus !== 4"
+                            >
+                                {{ percentage }}%
+                            </div>
+                        </div>
+                        <div
+                            :style="barIconStyle"
+                            class="progress-icon-content"
                             v-if="projectStatus !== 4"
                         >
-                            {{ percentage }}%
+                            <iconpark-icon
+                                v-if="projectStatus !== 5"
+                                name="huojian"
+                                class="progress-icon"
+                            ></iconpark-icon>
                         </div>
-                    </div>
-                    <div
-                        :style="barIconStyle"
-                        class="progress-icon-content"
-                        v-if="projectStatus !== 4"
-                    >
-                        <iconpark-icon
-                            v-if="projectStatus !== 5"
-                            name="huojian"
-                            class="progress-icon"
-                        ></iconpark-icon>
                     </div>
                 </div>
             </div>
-        </div>
-        <template v-if="projectStatus == 4">
-            <div class="report-title">计算终止</div>
-            <div class="report-reason" v-if="projectStatusIsErrorReason" v-html="'原因：' + projectStatusIsErrorReason  + '<br/>如有疑问可联系平台客服'"></div>
-        </template>
-        <template v-else>
-            
-            <div class="report-title" v-if="projectStatus == 5">已完成计算</div>
-            <div class="report-title" v-else>{{projectStatus == 2 ? '项目排队中': '项目计算中'}}</div>
-            <div class="report-content" v-if="projectStatus !== 5">
-              {{ projectStatus == 2 ? '若项目开始计算，' : ''}} 预计<span class="report-content-time">{{ dayLong }}</span
-                >分钟可完成， 可到<span
-                    class="report-content-item"
-                    @click="goMyItem"
-                    >【我的项目】</span
-                >中查看项目信息
-            </div>
-            <div class="report-content" v-else>
-                可到<span class="report-content-item" @click="goMyItem">【我的项目】</span
-                >中查看项目信息
-            </div>
+            <template v-if="projectStatus == 4">
+                <div class="report-title">计算终止</div>
+                <div
+                    class="report-reason"
+                    v-if="projectStatusIsErrorReason"
+                    v-html="'原因：' + projectStatusIsErrorReason + '<br/>如有疑问可联系平台客服'"
+                ></div>
+            </template>
+            <template v-else>
+                <div class="report-title" v-if="projectStatus == 5">已完成计算</div>
+                <div class="report-title" v-else>{{
+                    projectStatus == 2 ? '项目排队中' : '项目计算中'
+                }}</div>
+                <div class="report-content" v-if="projectStatus !== 5">
+                    {{ projectStatus == 2 ? '若项目开始计算，' : '' }} 预计<span
+                        class="report-content-time"
+                        >{{ dayLong }}</span
+                    >分钟可完成， 可到<span class="report-content-item" @click="goMyItem"
+                        >【我的项目】</span
+                    >中查看项目信息
+                </div>
+                <div class="report-content" v-else>
+                    可到<span class="report-content-item" @click="goMyItem">【我的项目】</span
+                    >中查看项目信息
+                </div>
 
-            <!-- <div class="report-tel" v-if="projectStatus !== 5">
+                <!-- <div class="report-tel" v-if="projectStatus !== 5">
                 <div class="report-tel-title">推送项目结果的手机号</div>
                 <a-input
                     placeholder="请输入手机号"
@@ -99,8 +106,8 @@
                     <iconpark-icon size="14" style="cursor: pointer;color: #0389EA;margin: 1px 0 0 8px;" name="wancheng" @click="saveTel"></iconpark-icon>
                 </template>
             </div> -->
-            <a-divider class="report-line" />
-            <!-- <div class="report-version" style="text-align: center">
+                <a-divider class="report-line" />
+                <!-- <div class="report-version" style="text-align: center">
                 <div style="display: flex">
                     <label style="margin-top: 8px; font-weight: 500"> 版本说明： </label>
                     <a-textarea
@@ -119,20 +126,14 @@
                     <a-button size="small" style="margin-left: 16px" type="primary" @click="saveTips">提交</a-button>
                 </template>
             </div> -->
-            <div class="report-tip">温馨提示：您可关闭该页面，不会影响报告生成</div>
-        </template>
+                <div class="report-tip">温馨提示：您可关闭该页面，不会影响报告生成</div>
+            </template>
+        </div>
     </div>
-    </div>
-    
 </template>
 
 <script setup>
-    import {
-        ref,
-        onBeforeMount,
-        onBeforeUnmount,
-        computed,
-    } from 'vue';
+    import { ref, onBeforeMount, onBeforeUnmount, computed } from 'vue';
     import { useRouter, useRoute } from 'vue-router';
     import { message } from 'ant-design-vue';
     import { submitPhone, getProjectStatus, submitVersion } from '@/api/modules/light/threeStep';
@@ -181,7 +182,12 @@
         });
         if (route.query.projectType == 1) {
             // 风电类
-            router.push({ path: '/platform/windProject' });
+            router.push({
+                path: '/platform/windProject',
+                query: {
+                    fromType: 'anemometer',
+                },
+            });
         }
     };
     // 手机号规则校验
@@ -270,7 +276,7 @@
         try {
             let res = await selectProjectInfoById({ id: sessionStorage.getItem('projectID') });
             if (res.code === 200) {
-               originVersion.value = version.value = res.data.version || '新建项目';
+                originVersion.value = version.value = res.data.version || '新建项目';
             }
         } catch (error) {}
     };
@@ -295,15 +301,15 @@
     });
 </script>
 <style scoped lang="scss">
-$primary-color: var(--theme);
-.report-result-template{
-    overflow: auto;
-    background-color: #fff;
-    height: calc(100vh - 50px);
-    // margin-left: 12px;
-    margin: 8px 0 0 16px;
-    border-radius: 16px 0 0;
-}
+    $primary-color: var(--theme);
+    .report-result-template {
+        overflow: auto;
+        background-color: #fff;
+        height: calc(100vh - 50px);
+        // margin-left: 12px;
+        margin: 8px 0 0 16px;
+        border-radius: 16px 0 0;
+    }
     .report-result {
         width: 429px;
         margin: 120px auto 0 auto;
