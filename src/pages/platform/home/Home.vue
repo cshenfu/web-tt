@@ -145,7 +145,7 @@
         gtag('event', 'create_project', {
             user_info_id: sessionStorage.getItem('userId'),
         });
-        if (isWithinDateRange()) {
+        if (await isWithinDateRange()) {
             return false;
         }
         if (type) {

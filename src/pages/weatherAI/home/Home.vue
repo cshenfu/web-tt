@@ -622,7 +622,7 @@
             message.error('请完整填写要查询的经纬度坐标和轮毂高度信息！');
             return false;
         }
-        if (isWithinDateRange()) {
+        if (await isWithinDateRange()) {
             return false;
         }
         const index = weatherResultData.value.findIndex((ele) => ele.code == ['winds']);
