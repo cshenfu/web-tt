@@ -23,7 +23,7 @@
                 inWrapper: true,
                 breakPages: true,
                 renderHeaders: true,
-                renderFooters: true,
+                renderFooters: false,
             });
             isLoading.value = false;
         } catch (error) {
