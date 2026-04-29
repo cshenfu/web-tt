@@ -160,7 +160,7 @@
                 if (data.data.isInitiate) {
                     path && router.push({ path: path, query: {fromType: fromType} });
                 } else {
-                    if (data.data.notInitiateType) {
+                    if (data.data.notInitiateType && data.data.notInitiateType != 6) {
                         messageType.value = data.data.notInitiateType;
                         TipsDialogVisible.value = true;
                     }

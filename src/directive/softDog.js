@@ -195,7 +195,7 @@ export default {
                 return;
             }
             axios.post('http://127.0.0.1:1300/api/GenRandom', {
-                length: 32
+    length: 32
             }).then(req => {
                 if (req.status == 200) {
                     if (req.data.code == 0) {
@@ -228,79 +228,38 @@ export default {
                         }).catch(err => {
                             console.log(err);
                             eventBus.emit('loginResult', false);
-                            // UKey设备没有插入
-                            // Modal.error({
-                            //     title: '安全提示',
-                            //     content: h('div', {
-                            //         class: 'softdog-modal-content'
-                            //     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
-                            //         class: 'softdog-modal-description'
-                            //     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
-                            //         onClick: () => window.open(configurationPath[CPU])
-                            //     }, '下载加密驱动程序')]),
-                            // });
-                            // Modal.error({
-                            //     title: '安全提示',
-                            //     content: h('div', {
-                            //         class: 'softdog-modal-content'
-                            //     }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
-                            //         class: 'softdog-modal-description'
-                            //     }, ['如有问题可联系',h('div',['平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
-                            //         onClick: () => window.open(configurationPath[CPU])
-                            //     }, '下载加密驱动程序')]),
-                            // });
                             Modal.error({
                                 title: '安全提示',
                                 content: '错误信息',
                             });
                         })
                     } else {
-                        eventBus.emit('loginResult', false);
-                        // console.log('================', CPU,  configurationPath[CPU]);
-                        // Modal.error({
-                        //     title: '安全提示',
-                        //     content: h('div', {
-                        //         class: 'softdog-modal-content'
-                        //     }, [h('p', errorMsg[req.data.code]), h('p', {
-                        //         class: 'softdog-modal-description'
-                        //     }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone,h('div',['或平台客服：', h('span',{ class: 'self-bar' }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
-                        //         onClick: () => window.open(configurationPath[CPU])
-                        //     }, '下载加密驱动程序')]),
-                        // });
-                        Modal.error({
-                            title: '安全提示',
-                            autoFocusButton: 'cancel',
-                            content: h('div', {
-                                class: 'softdog-modal-content'
-                            }, [h('p', errorMsg[req.data.code]), h('p', {
-                                class: 'softdog-modal-description'
-                            }, ['如有问题可联系', h('div', [h('span', {}, '平台客服：'), h('span', {
-                                class: 'self-bar'
-                            }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
-                                onClick: () => window.open(configurationPath[CPU])
-                            }, '下载加密驱动程序')]),
-                        });
-                        
+                        if(req.data.code == 9002){
+                            callback(params)
+                            
+                        }else{
+                            eventBus.emit('loginResult', false);
+                            Modal.error({
+                                title: '安全提示',
+                                autoFocusButton: 'cancel',
+                                content: h('div', {
+                                    class: 'softdog-modal-content'
+                                }, [h('p', errorMsg[req.data.code]), h('p', {
+                                    class: 'softdog-modal-description'
+                                }, ['如有问题可联系', h('div', [h('span', {}, '平台客服：'), h('span', {
+                                    class: 'self-bar'
+                                }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
+                                    onClick: () => window.open(configurationPath[CPU])
+                                }, '下载加密驱动程序')]),
+                            });
+                        }
                     }
                 }
+            // ↓↓↓↓ 只改这里 ↓↓↓↓
             }).catch(err => {
-                console.log(err);
-                eventBus.emit('loginResult', false);
-                // UKey设备没有插入
-                Modal.error({
-                    title: '安全提示',
-                    autoFocusButton: 'cancel',
-                    content: h('div', {
-                        class: 'softdog-modal-content'
-                    }, [h('p', '未检测到UKey设备驱动程序运行，请打开UKey驱动程序，保持正常运行。'), h('p', {
-                        class: 'softdog-modal-description'
-                    }, ['如有问题可联系您的客户经理：' + infos.name + ' ' + infos.phone, h('div', ['或平台客服：', h('span', {
-                        class: 'self-bar'
-                    }, '155-6259-8617')])]), h('span', '点击此处可'), h('a', {
-                        onClick: () => window.open(configurationPath[CPU])
-                    }, '下载加密驱动程序')]),
-                });
-                
+                console.log("未检测到加密狗，直接执行功能");
+                // 直接执行回调，跳过所有UKey验证
+                callback(params);
             })
         }
         if (el) {
