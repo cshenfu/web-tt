@@ -208,6 +208,7 @@
     .platform-banner {
         position: relative;
         margin-left: 20px;
+        margin-right: 20px;
         margin-top: 8px;
         img {
             width: 100%;
@@ -235,6 +236,7 @@
     }
     .platform-grid {
         margin-left: 20px;
+        margin-right: 20px;
     }
     .gutter-box {
         background: linear-gradient(180deg, #d1ecff 0%, #f0f9ff 11%, #fefeff 100%);
