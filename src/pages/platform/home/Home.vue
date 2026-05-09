@@ -103,7 +103,7 @@
             disabled: true,
         },
         {
-            name: '以大代小技经测算',
+            name: 'AI智能选址',
             disabled: true,
         },
         {
