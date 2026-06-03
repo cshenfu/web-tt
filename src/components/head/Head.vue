@@ -36,6 +36,16 @@
                                                 </div>
                                         </span>
                                     </li>
+                                    <li>
+                                        <!-- <i>天同平台</i> -->
+                                        <span class="" @click="goTianliang()">
+                                            <div
+                                                    class="wind-head platform-head"
+                                                >
+                                                    <img src="@/assets/img/head/tianliang.png" alt="" />
+                                                </div>
+                                        </span>
+                                    </li>
                                 </ul>
                             </div>
                         </template>
@@ -179,6 +189,12 @@
             })
         }
     };
+
+    const goTianliang = () => {
+        router.push({
+            path:'/tianliang'
+        })
+    }
     let targetWindow = null;
     const goPlatFrom = (item) => {
        targetWindow = window.open(platFormPath[item]);

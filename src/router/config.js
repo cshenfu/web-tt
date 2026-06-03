@@ -193,6 +193,15 @@ export const routes = [{
         children: [ ...weatherAI_ROUTES, ...anemometer_ROUTES, ...roadPlan_ROUTES, ...platform_ROUTES]
     },
     {
+        path: '/tianliang',
+        name: 'pointcloud',
+        component: () => import('@/pages/tianliang/index.vue'),
+        meta: {
+            title: 'tianlaing',
+            leftMenu: false,
+        },
+    },
+    {
         path: '/wh/login',
         name: 'login',
         component: () => import('@/pages/login/Login.vue'),
