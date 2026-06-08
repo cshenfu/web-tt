@@ -1,13 +1,13 @@
 <template>
   <div class="tianliang-wrap" :style="bgStyle">
-    <!-- 自研顶部导航栏（复刻原有样式，无引入公共Head） -->
+    <!-- 顶部导航栏 -->
     <div class="top-header">
       <div class="header-left">
-        <img class="logo" src="@/assets/img/login/login-logo.png" @click="goTianTong()" alt="logo" />
+        <img class="logo" src="@/assets/img/login/login-logo.png" @click="goHome" alt="logo" />
         <a-popover v-model:open="popOpen" trigger="click" placement="bottomLeft">
           <template #content>
             <div class="pop-list">
-              <div class="pop-item" @click="goHome('wind')">
+              <div class="pop-item" @click="goHome()">
                 <img src="@/assets/img/head/tianji.png" alt="" />
               </div>
               <div class="pop-item" @click="goTianTong()">
@@ -36,8 +36,8 @@
       </div>
     </div>
 
-    <!-- 主体内容 -->
-    <div class="content-box">
+    <!-- 主体内容盒子：高度 = 100vh - head高度，宽度 100% -->
+    <div class="main-box">
       <div class="title-row">
         <h1>五环绿能天梁平台</h1>
         <span class="tag">敬请期待</span>
@@ -116,13 +116,16 @@ onMounted(() => {
 </script>
 
 <style scoped lang="scss">
+$header-height: 50px;
+
+// 整体容器：撑满视口，禁止滚动条
 .tianliang-wrap {
-  overflow: hidden; // 整页禁止滚动、无滚动条
+  overflow: hidden;
 }
 
-// 顶部头部 白底
+// ─── 顶部导航 ────────────────────────────────────────────────────────────────
 .top-header {
-  height: 50px;
+  height: $header-height;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -132,6 +135,7 @@ onMounted(() => {
     display: flex;
     align-items: center;
     gap: 30px;
+
     .logo {
       height: 34px;
       cursor: pointer;
@@ -141,19 +145,15 @@ onMounted(() => {
       align-items: center;
       gap: 4px;
       cursor: pointer;
-      img {
-        height: 16px;
-      }
+      img { height: 16px; }
     }
   }
   .header-right {
-    .user-name {
-      cursor: pointer;
-    }
+    .user-name { cursor: pointer; }
   }
 }
 
-// 下拉弹窗
+// ─── 下拉弹窗 ────────────────────────────────────────────────────────────────
 .pop-list {
   padding: 6px;
   .pop-item {
@@ -163,78 +163,95 @@ onMounted(() => {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    img {
-      height: 14px;
-    }
+    img { height: 14px; }
   }
 }
 
-// 主体内容
-.content-box {
-  width: 1260px;
-  margin: 10px auto 0;
+// ─── 主体盒子 ─────────────────────────────────────────────────────────────────
+// 高度 = 100vh 减去 header，宽度 100% 自适应
+// 内部 flex 纵向排列，图片区自动填满剩余空间
+.main-box {
+  height: calc(100vh - #{$header-height});
+  width: 100%;
+  box-sizing: border-box;
+  padding: clamp(10px, 1.5vh, 20px) clamp(24px, 4vw, 80px) clamp(10px, 1.5vh, 20px);
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
 
+  // ── 标题行 ─────────────────────────────────────────────────────────────────
   .title-row {
-/* 关键：去掉 flex 居中，改成相对定位 */
-position: relative;
-justify-content: center;
-margin-bottom: 15px;
-height: 48px; /* 给个固定高度保证布局稳定 */
-
-h1 {
-  font-size: 35px;
-  margin: 0;
-  font-weight: 500;
-  /* 核心：让标题单独居中 */
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
-  line-height: 48px;
-}
-
-.tag {
-  border: 1px solid #555;
-  padding: 6px;
-  border-radius: 2px;
-  font-size: 12px;
-  /* 标签正常放在标题后面，不参与居中 */
-  position: absolute;
-  left: 50%;
-  transform: translateX(0);
-  margin-left: 160px; /* 控制距离标题的间距 */
-  top: 50%;
-  transform: translateY(-50%);
-  white-space: nowrap;
-}
-}
-
-  .desc-text {
-    font-size: 16px;
-    line-height: 1.8;
-    margin-bottom: 35px;
-  }
-
-  .img-container {
-display: grid;
-grid-template-columns: 1fr 1fr;
-gap: 26px;
-.img-card {
-  width: 100%;
-  img {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: clamp(8px, 1.2vh, 15px);
     width: 100%;
-    border-radius: 8px;
-    display: block;
+
+    h1 {
+      font-size: clamp(22px, 2.8vw, 35px);
+      margin: 0;
+      font-weight: 500;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .tag {
+      flex-shrink: 0;
+      border: 1px solid #555;
+      padding: 4px 6px;
+      border-radius: 2px;
+      font-size: 12px;
+      white-space: nowrap;
+      align-self: flex-end;
+      margin-bottom: 2px;
+    }
   }
-  /* 左列：1、3 只右边padding */
-  &:nth-child(even) {
-    padding-right: 5%;
+
+  // ── 描述文字 ───────────────────────────────────────────────────────────────
+  .desc-text {
+    flex-shrink: 0;
+    font-size: clamp(13px, 1.1vw, 16px);
+    line-height: 1.7;
+    margin-bottom: clamp(10px, 2vh, 35px);
+    width: 100%;
+
+    p { margin: 0; }
   }
-  /* 右列：2、4 只左边padding */
-  &:nth-child(odd) {
-    padding-left: 5%;
+
+  // ── 图片区：占满剩余高度，2×2 网格均分 ────────────────────────────────────
+  .img-container {
+    flex: 1;
+    min-height: 0;         // 关键：允许 flex 子项缩小
+    width: 100%;
+    max-width: 1260px;     // 超宽屏不过分撑开
+
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;   // 两行等分剩余高度
+    gap: clamp(10px, 1.5vh, 26px);
+
+    .img-card {
+      min-height: 0;
+      overflow: hidden;
+
+      // 左列（1、3）内边距
+      &:nth-child(odd)  { padding-left: 5%; }
+      // 右列（2、4）内边距
+      &:nth-child(even) { padding-right: 5%; }
+
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 8px;
+        display: block;
+      }
+    }
   }
-}
-}
 }
 </style>

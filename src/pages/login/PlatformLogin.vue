@@ -215,12 +215,12 @@
                             getCertificate().then((res) => {
                                 if (res && res.data) {
                                     const credentials = {
-                                        // accessKeyId: response.data.access, // 
-                                        // accessKeySecret: response.data.secret,
-                                        // stsToken: response.data.securityToken,
+                                        accessKeyId: response.data.access, // 
+                                        accessKeySecret: response.data.secret,
+                                        stsToken: response.data.securityToken,
                                         // expiration: response.data.expiration,
-                                        accessKeyId:'LTAI5tSJAqRhUoAPCSeQWcpM' , // 
-                                        accessKeySecret:'OB4XVKwsivfe9KLFpAy7w16lqZZErp' ,
+                                        // accessKeyId:'LTAI5tSJAqRhUoAPCSeQWcpM' , // 
+                                        // accessKeySecret:'OB4XVKwsivfe9KLFpAy7w16lqZZErp' ,
                                         bucket: bucketname,
                                         region: region,
                                         refreshSTSToken: async () => {
