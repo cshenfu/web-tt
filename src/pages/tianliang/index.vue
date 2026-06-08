@@ -3,11 +3,11 @@
     <!-- 顶部导航栏 -->
     <div class="top-header">
       <div class="header-left">
-        <img class="logo" src="@/assets/img/login/login-logo.png" @click="goHome" alt="logo" />
+        <img class="logo" src="@/assets/img/login/login-logo.png" @click="goTianTong" alt="logo" />
         <a-popover v-model:open="popOpen" trigger="click" placement="bottomLeft">
           <template #content>
             <div class="pop-list">
-              <div class="pop-item" @click="goHome()">
+              <div class="pop-item" @click="goHome('wind')">
                 <img src="@/assets/img/head/tianji.png" alt="" />
               </div>
               <div class="pop-item" @click="goTianTong()">
