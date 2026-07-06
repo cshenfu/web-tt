@@ -775,6 +775,7 @@
             lat: weatherPointLngLat.value[1],
             height: hubHeight.value,
         });
+        console.log(res,"dddddddddddddddddddddd")
         if (res.code == 200 && res.data) {
             console.log(res);
             for (let i = 0; i < weatherResultData.value.length; i++) {
