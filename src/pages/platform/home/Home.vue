@@ -4,7 +4,7 @@
         <div class="platform-banner-content">
             <img src="@/assets/img/head/tiantong.png" alt="" />
             <p
-                >天同平台利用自研AI技术能力，为新能源工程前期及设计各个业务场景提供专业的工具，具有智能、简单、便捷、专业的特点，<br />主要包括风电设计工具套件、光伏设计工具套件、气象精灵平台。</p
+                >天同平台利用自研AI技术能力，为新能源工程前期及设计各个业务场景提供专业的工具，具有智能、简单、便捷、专业的特点，<br />主要包括风电设计工具集、光伏设计工具集、气象精灵平台。</p
             >
         </div>
     </div>
@@ -14,7 +14,7 @@
                 <div class="gutter-box">
                     <div class="gutter-box-header">
                         <img src="@/assets/img/index/wind-tool-icon.png" alt="" />
-                        风电设计工具套件
+                        风电设计工具集
                     </div>
                     <a-row justify="space-between" :gutter="16">
                         <a-col :span="12" v-for="item in windTool">
@@ -31,7 +31,7 @@
             <a-col :span="8"
                 ><div class="gutter-box">
                     <div class="gutter-box-header">
-                        <img src="@/assets/img/index/light-tool-icon.png" alt="" />光伏设计工具套件
+                        <img src="@/assets/img/index/light-tool-icon.png" alt="" />光伏设计工具集
                     </div>
                     <a-row justify="space-between" :gutter="16">
                         <a-col :span="12" v-for="item in lightTool">
