@@ -1,0 +1,4 @@
+include:
+  - project: 'wuhuan/fd/whln-web-cicd'
+    ref: main
+    file: '/.gitlab-ci.yml'

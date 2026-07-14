@@ -1,0 +1,9 @@
+services:
+  wh-weather-web:
+    image: ${APP_IMAGE}
+    container_name: wh-weather-web
+    ports:
+      - "30003:80"
+    environment:
+      - TZ=Asia/Shanghai
+    restart: unless-stopped
