@@ -10,4 +10,4 @@ deploy_test:
 
 deploy_prod:
   variables:
-    HOST_PORT: "5001"
+    HOST_PORT: "30003"
