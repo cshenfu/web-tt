@@ -151,11 +151,13 @@
         }
         if (routeKey) {
             leftMenuActiveIndex.value = e.path;
-            routeKey &&
-                router.push({
-                    path: e.path,
-                    query: route.query,
-                });
+            // routeKey &&
+            //     router.push({
+            //         path: e.path,
+            //         query: route.query,
+            //     });
+            const query = route.query.fromType ? { fromType: route.query.fromType } : {};
+            router.push({ path: e.path, query });
         }
     };
     // 检测1280，小于缩进菜单
