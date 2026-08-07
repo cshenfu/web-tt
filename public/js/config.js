@@ -10,6 +10,7 @@ const $config_api = {
     production: {
         // publicServiceUrl: 'https://api.wh-ge.com/',
         publicServiceUrl: 'https://i-api.wh-ge.com/',
+        publicServiceUrl2: 'https://i-mapi.wh-ge.com/',
     }
 };
 

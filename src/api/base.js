@@ -24,6 +24,8 @@ console.log('base.ts:22 ==> envUrl-->', envUrl);
  */
 export const publicService = new ServiceModule(envUrl.publicServiceUrl);
 
+export const publicService2 = new ServiceModule(envUrl.publicServiceUrl2);
+
 export const get = publicService.get.bind(publicService);
 
 export const post = publicService.post.bind(publicService);
