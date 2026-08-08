@@ -21,7 +21,7 @@
                             <div
                                 class="gutter-box-item"
                                 :class="item.disabled ? 'gutter-box-item-disabled' : ''"
-                                @click="item.disabled ? null : goJump(item.path, null, item.fromType)"
+                                @click="handleToolClick(item)"
                                 >{{ item.name }}</div
                             >
                         </a-col>
@@ -38,6 +38,7 @@
                             <div
                                 class="gutter-box-item"
                                 :class="item.disabled ? 'gutter-box-item-disabled' : ''"
+                                @click="handleToolClick(item)"
                                 >{{ item.name }}</div
                             >
                         </a-col>
@@ -52,7 +53,7 @@
                     <div class="gutter-box-desc">
                         气象精灵平台是一款面向风电场选址与资源评估场景打造的智能化气象数据服务工具，充分融合最新的AI模型能力与行业专业算法，为新能源项目提供精准、高效的风资源支撑。主要功能包括风资源图谱，提供气象精灵数据、ERA5中尺度数据下载服务。
                     </div>
-                    <button class="gutter-box-button" @click="goJump('/weatherAI', null, 'weatherDownload')">
+                    <button class="gutter-box-button" @click="goJump('/weatherAI/home', null, 'weatherDownload')">
                         去使用
                     </button>
                 </div>
@@ -75,9 +76,13 @@
     import { useRoute, useRouter } from 'vue-router';
     import { PACKAGE_TYPE_TT } from '@/assets/js/static';
     import { checkPackageEffective } from '@/api/modules/reportIndex.js';
+    import { copyPrice } from '@/api/modules/sourceData/estimateProject.js'
     import projectPackage from '@/components/projectPackage/projectPackage.vue';
     import eventBus from '@/utils/eventBus';
     import { isWithinDateRange } from '@/utils/isWithinDateRange.js';
+    // antd message 提示
+    import { message } from 'ant-design-vue';
+
     const route = useRoute();
     const router = useRouter();
     const TipsDialogVisible = ref(false);
@@ -91,16 +96,22 @@
             fromType: 'anemometer'
         },
         {
-            name: 'AI发电量计算',
-            disabled: true,
+            name: '风电场选址',
+            // disabled: true,
         },
         {
             name: '技经概算',
-            disabled: true,
+            // disabled: true,
+            path: '/costEstimate/windProject',
+            itemType: PACKAGE_TYPE_TT['costEstimate'],
+            fromType: 'costEstimate'
         },
         {
-            name: '财务评价分析',
-            disabled: true,
+            name: '财务评价',
+            // disabled: true,
+            path: '/financeEval/windProject',
+            itemType: PACKAGE_TYPE_TT['financeEval'],
+            fromType: 'financeEval',
         },
         {
             name: 'AI智能选址',
@@ -140,6 +151,34 @@
             disabled: true,
         },
     ]);
+
+    // 封装工具点击事件
+    const handleToolClick = async (item) => {
+        // 禁用项直接返回
+        if (item.disabled) return;
+
+        // 判断是否是技经概算
+        if (item.name === '技经概算') {
+            try {
+                // 调用copyPrice无参接口
+                const res = await copyPrice();
+                // 返回非200 报错提示
+                if (res.code !== 200) {
+                    message.error(res.msg || '复制价格接口调用失败，请稍后重试');
+                    return;
+                }
+                // 200成功，继续跳转逻辑
+            } catch (err) {
+                // 接口异常捕获
+                message.error('复制价格接口请求异常，请检查网络');
+                return;
+            }
+        }
+
+        // 原有跳转逻辑
+        goJump(item.path, item.itemType, item.fromType);
+    };
+
     const goJump = async (path, type, fromType) => {
         // 用户行为日志--创建项目
         gtag('event', 'create_project', {

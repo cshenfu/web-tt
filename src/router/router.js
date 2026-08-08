@@ -15,7 +15,7 @@ const versionCheck = async(to) => {
     // if (process.env.NODE_ENV === 'development') return;
     console.log(404, window.location.origin + '/version.json');
     const response = await axios.get(window.location.origin + '/version.json');
-   
+    console.log('当前版本', response, __APP_VERSION__);
     if (__APP_VERSION__ !== response.data.version) {
         console.log('有新版本，5秒后自动刷新页面', window.location);
         window.location.href = window.location.origin + to.fullPath;
