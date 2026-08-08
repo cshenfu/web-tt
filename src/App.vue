@@ -29,6 +29,7 @@
                 // window.document.getElementsByTagName('body')[0].style.setProperty('--themeGradation', 'linear-gradient( 90deg, #049087 0%, #3FAFA8 100%)');
             }
         },
+        { immediate: true }
     );
     // onBeforeUpdate(()=> {
     //   //

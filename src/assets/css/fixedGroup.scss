@@ -1,0 +1,16 @@
+.fixed-group{
+    position: absolute;
+    right: 24px;
+    top: 70px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+    button {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        iconpark-icon{
+            margin-right: 5px;
+        }
+    }
+}
