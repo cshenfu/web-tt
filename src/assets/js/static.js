@@ -31,7 +31,10 @@ const PACKAGE_TYPE_TT = {
   'weather': 103,
   'ERA5Download': 1200000,
   'weatherDownload': 120,
-  'roadPlan': 101
+  'roadPlan': 101,
+  'financeEval': 105,
+   // 新增计经概算验证套餐
+   'costEstimate': 102
 }
 const PACKAGE_TYPE_TT_LISTNAME = {
   'anemometer': 'AI测风塔分析',
@@ -150,7 +153,105 @@ const PACKAGE_TYPE_TT_LEFTMENU = {
       icon: 'fuwuweixuan',
       leftMenu: true, //左侧菜单标识
     },
-  }]
+  }],
+  // 计经概算
+  // 在 PACKAGE_TYPE_TT_LEFTMENU 对象里追加下面这段
+  'costEstimate': [
+    {
+      path: '/costEstimate/home',
+      meta: {
+        title: '首页',
+        parentActiveKey: 'costEstimate',
+        iconActive: 'shouyexuanzhong1',
+        icon: 'shouyeweixuan',
+        leftMenu: true
+      },
+    },
+    {
+      path: '/costEstimate/estimateList',
+      meta: {
+        title: '创建',
+        parentActiveKey: 'costEstimate',
+        iconActive: 'fengdian',
+        icon: 'fengdian',
+        leftMenu: true,
+        // isNeedCheckValidity: 'costEstimate'
+      },
+    },
+    {
+      path: '/costEstimate/windProject',
+      meta: {
+        title: '项目',
+        parentActiveKey: 'costEstimate',
+        iconActive: 'wodexiangmuxuanzhong',
+        icon: 'wodexiangmumoren',
+        leftMenu: true,
+      },
+    },
+    {
+      path: '/costEstimate/costPrice',
+      meta: {
+        title: '价格',
+        parentActiveKey: 'costEstimate',
+        iconActive: 'xiazaixuanzhong',
+        icon: 'xiazaiweixuan',
+        leftMenu: true,
+      },
+    },
+    {
+      path: '/costEstimate/package',
+      meta: {
+        title: '服务',
+        parentActiveKey: 'costEstimate',
+        iconActive: 'fuwuxuanzhong1',
+        icon: 'fuwuweixuan',
+        leftMenu: true,
+      },
+    }
+  ],
+    // 财务评价分析
+    'financeEval': [
+      {
+        path: '/platform/home',
+        meta: {
+          title: '首页',
+          parentActiveKey: 'financeEval',
+          iconActive: 'shouyexuanzhong1',
+          icon: 'shouyeweixuan',
+          leftMenu: true
+        },
+      },
+      {
+        path: '/financeEval/create',
+        meta: {
+          title: '创建',
+          parentActiveKey: 'financeEval',
+          iconActive: 'fengdian',
+          icon: 'fengdian',
+          leftMenu: true,
+        },
+      },
+      {
+        path: '/financeEval/windProject',
+        meta: {
+          title: '项目',
+          parentActiveKey: 'financeEval',
+          iconActive: 'wodexiangmuxuanzhong',
+          icon: 'wodexiangmumoren',
+          leftMenu: true,
+        },
+      },
+      {
+        path: '/platform/package',
+        meta: {
+          title: '服务',
+          parentActiveKey: 'financeEval',
+          iconActive: 'fuwuxuanzhong1',
+          icon: 'fuwuweixuan',
+          leftMenu: true,
+        },
+      }
+    ],
 }
 // 天地图Key
 const tdKey = $config_tdKey;
@@ -185,12 +286,12 @@ const TJPlatform = {
   wind: {
     development: 'https://testr.wh-ge.com/styleAI/home',
     test: 'https://testr.wh-ge.com/styleAI/home',
-    production: 'https://i-r.wh-ge.com/styleAI/home'
+    production: 'https://qaiq.wh-ge.com/styleAI/home'
   },
   light: {
     development: 'https://testr.wh-ge.com/light/home',
     test: 'https://testr.wh-ge.com/wh/light/home',
-    production: 'https://i-r.wh-ge.com/light/home'
+    production: 'https://qaiq.wh-ge.com/light/home'
   }
 }
 export {
