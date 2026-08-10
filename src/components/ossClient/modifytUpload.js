@@ -98,7 +98,7 @@
          return `/${cleanObjectName}`;
      }
  
-     return `/${cleanBucket}/${cleanObjectName}`;
+     return `/${cleanObjectName}`;
  };
  
  
@@ -175,8 +175,8 @@
              throw new Error('后端未返回 secret');
          }
  
-         if (!credentials.publicBucket) {
-             throw new Error('后端未返回 publicBucket');
+         if (!credentials.privateBucket) {
+             throw new Error('后端未返回 privateBucket');
          }
  
          return credentials;
@@ -192,7 +192,7 @@
              secret,
              securityToken,
              region,
-             publicBucket,
+             privateBucket,
              expiresAt,
          } = credentials;
  
@@ -203,7 +203,7 @@
              accessKeySecret: secret,
              stsToken: securityToken || undefined,
              region: ossRegion,
-             bucket: publicBucket,
+             bucket: privateBucket,
              secure: true,
  
              /**
@@ -234,7 +234,7 @@
          return {
              type: 'ali_oss',
              client,
-             bucket: publicBucket,
+             bucket: privateBucket,
              region: ossRegion,
              expireAt: Number(expiresAt || 0),
          };
@@ -250,7 +250,7 @@
              secret,
              securityToken,
              region,
-             publicBucket,
+             privateBucket,
              expiresAt,
          } = credentials;
  
@@ -274,7 +274,7 @@
          return {
              type: 'rust_fs',
              client,
-             bucket: publicBucket,
+             bucket: privateBucket,
              endpoint: RUSTFS_ENDPOINT,
              expireAt: Number(expiresAt || 0),
          };
@@ -290,7 +290,7 @@
              secret,
              securityToken,
              region,
-             publicBucket,
+             privateBucket,
              expiresAt,
          } = credentials;
  
@@ -310,7 +310,7 @@
          return {
              type: 'huawei_obs',
              client,
-             bucket: publicBucket,
+             bucket: privateBucket,
              endpoint,
              expireAt: Number(expiresAt || 0),
          };
