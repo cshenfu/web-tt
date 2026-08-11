@@ -95,10 +95,10 @@
      const cleanObjectName = String(objectName || '').replace(/^\/+/g, '');
  
      if (!cleanBucket) {
-         return `/${cleanObjectName}`;
+         return `${cleanObjectName}`;
      }
  
-     return `/${cleanObjectName}`;
+     return `${cleanObjectName}`;
  };
  
  
