@@ -291,7 +291,7 @@ const TJPlatform = {
   light: {
     development: 'https://testr.wh-ge.com/light/home',
     test: 'https://testr.wh-ge.com/wh/light/home',
-    production: 'https://i-r.wh-ge.com/light/home'
+    production: 'https://r.wh-ge.com/light/home'
   }
 }
 export {
