@@ -286,12 +286,12 @@ const TJPlatform = {
   wind: {
     development: 'https://testr.wh-ge.com/styleAI/home',
     test: 'https://testr.wh-ge.com/styleAI/home',
-    production: 'https://r.wh-ge.com/styleAI/home'
+    production: 'https://wh-ge.com/styleAI/home'
   },
   light: {
     development: 'https://testr.wh-ge.com/light/home',
     test: 'https://testr.wh-ge.com/wh/light/home',
-    production: 'https://r.wh-ge.com/light/home'
+    production: 'https://wh-ge.com/light/home'
   }
 }
 export {
