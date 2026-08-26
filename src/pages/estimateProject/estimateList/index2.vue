@@ -123,7 +123,7 @@
                             />
                         </div>
                         <div class="bi-form-item">
-                            <label class="bi-label">地区分类<span class="bi-required">*</span></label>
+                            <label class="bi-label">地区分类</label>
                             <a-select
                                 v-model:value="basicInfoForm.regionCategory"
                                 placeholder="请选择"
@@ -812,6 +812,7 @@
         ref,
         onBeforeMount,
         onMounted,
+        onUnmounted,
         computed,
         createVNode,
         watch,
@@ -858,8 +859,10 @@
         editQuota,
         clearQuota
     } from '@/api/modules/sourceData/estimateProject.js';
+    import { getDefaultPricValue } from '@/api/modules/pric.js';
     import { getProvince } from '@/api/modules/base';
     import { flattenTree, arrayToTree } from '@/utils/treeFormateArray.js';
+    import { getManualCoefficient, getMechanicalCoefficient } from '@/utils/altitudeCoefficient';
     import * as XLSX from 'xlsx';
     import useAreaDataStore from '@/pinia/modules/areaData';
     import { QuestionCircleOutlined } from '@ant-design/icons-vue';
@@ -868,6 +871,7 @@
 
     const scrollHeight = ref(500);
     const route = useRoute();
+    const router = useRouter();
     // 编辑模式下缓存 getProjectDetailByIdEdit 的返回数据（4 个树 + 基本信息）
     const projectEditDetail = ref(null);
     const addPriceVisible = ref(false);
@@ -948,7 +952,7 @@
                     dataIndex: 'age',
                     children: [
                         { title: '设备费', dataIndex: 'equipmentTotalFee', width: 160 },
-                        { title: '安装费', dataIndex: 'installUnitFee', width: 160 },
+                        { title: '安装费', dataIndex: 'installTotalFee', width: 160 },
                         { title: '装置性材料费', dataIndex: 'materialsTotalFee', width: 160 },
                         { title: '甲供装置性材料费', dataIndex: 'supplyMaterialsTotalFee', width: 160 },
                     ],
@@ -1133,6 +1137,91 @@
         return ids;
     };
 
+
+    /**
+ * 等待五环平台发送登录态
+ *
+ * 只有 URL 中带 origin=wh 时才执行跨平台登录态同步。
+ * 普通从天同平台内部进入时，直接继续执行。
+ */
+const waitForSessionStorage = () => {
+    // 普通进入概算页面，不需要跨平台同步
+    if (route.query.origin !== 'wh') {
+        return Promise.resolve();
+    }
+    // 没有 opener，无法向五环平台请求数据
+    if (!window.opener) {
+        console.warn('概算页面没有找到来源窗口');
+        return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+        let finished = false;
+        const finish = () => {
+            if (finished) {
+                return;
+            }
+            finished = true;
+            window.removeEventListener(
+                'message',
+                handleSessionMessage,
+            );
+            resolve();
+        };
+        const handleSessionMessage = (e) => {
+            // 只接收打开当前页面的窗口发来的消息
+            if (e.source !== window.opener) {
+                return;
+            }
+            // weather / wh 是握手消息，不是 JSON
+            if (e.data === 'weather' || e.data === 'wh') {
+                return;
+            }
+            let sessionStorageData;
+            try {
+                sessionStorageData =
+                    typeof e.data === 'string'
+                        ? JSON.parse(e.data)
+                        : e.data;
+            } catch (error) {
+                console.warn(
+                    '概算页面收到的消息不是有效 JSON：',
+                    e.data,
+                );
+                return;
+            }
+            if (
+                !sessionStorageData ||
+                typeof sessionStorageData !== 'object'
+            ) {
+                return;
+            }
+            Object.keys(sessionStorageData).forEach((key) => {
+                sessionStorage.setItem(
+                    key,
+                    sessionStorageData[key] ?? '',
+                );
+            });
+            console.log('概算页面登录态同步完成');
+            // 删除跨平台参数，保留 id、quotaCatalogId 等业务参数
+            const query = {
+                ...route.query,
+            };
+            delete query.origin;
+            router.replace({
+                path: route.path,
+                query,
+            });
+            finish();
+        };
+        window.addEventListener(
+            'message',
+            handleSessionMessage,
+        );
+        // 向五环平台发起登录态请求
+        window.opener.postMessage('weather', '*');
+    });
+};
+
     /** 全部展开 / 全部收起 */
     const handleExpandAll = async () => {
         console.log("dddddddddddddddddd")
@@ -1259,7 +1348,6 @@
         { key: 'projectName',       label: '项目名称' },
         { key: 'installedCapacity', label: '装机容量' },
         { key: 'region',            label: '项目所属区域' },
-        { key: 'regionCategory',    label: '地区分类' },
         { key: 'altitude',          label: '项目海拔高度' },
         { key: 'hubHeight',         label: '风机轮毂高度' },
         { key: 'cableLayingMethod', label: '集电线路铺设方式' },
@@ -2185,11 +2273,67 @@
         }
     };
 
+    const validateBasicForm = () => {
+  const errors = [];
+
+  // 1. 必填项检查（只检查 BASIC_INFO_REQUIRED 列表中的）
+  const missing = getMissingBasicFields();
+  if (missing.length) {
+    errors.push(`请填写必填项：${missing.map(f => f.label).join('、')}`);
+  }
+
+  // 2. 装机容量：>0, <10000, 最多三位小数
+  const capacity = parseFloat(basicInfoForm.installedCapacity);
+  if (isNaN(capacity) || capacity <= 0 || capacity >= 10000) {
+    errors.push('装机容量必须为大于0且小于10000的数字');
+  } else if (!/^\d+(\.\d{1,3})?$/.test(basicInfoForm.installedCapacity)) {
+    errors.push('装机容量最多保留三位小数');
+  }
+
+  // 3. 轮毂高度：80~300（根据实际需求，最大为300）
+  const hub = parseFloat(basicInfoForm.hubHeight);
+  if (isNaN(hub) || hub < 80 || hub > 300) {
+    errors.push('风机轮毂高度必须在80~300之间');
+  }
+
+  // 4. 资本金比例：20~100
+  const capital = parseFloat(basicInfoForm.capitalRatio);
+  if (isNaN(capital) || capital < 20 || capital > 100) {
+    errors.push('资本金比例必须在20~100之间');
+  }
+
+  // 5. 长期贷款利率：0~20
+  const loan = parseFloat(basicInfoForm.loanRate);
+  if (isNaN(loan) || loan < 0 || loan > 20) {
+    errors.push('长期贷款利率必须在0~20之间');
+  }
+
+  // 6. 人工总体系数：0.001~10
+  const manual = parseFloat(basicInfoForm.overallManualCoeff);
+  if (isNaN(manual) || manual < 0.001 || manual > 10) {
+    errors.push('人工总体系数必须在0.001~10之间');
+  }
+
+  // 7. 机械总体系数：0.001~10
+  const machine = parseFloat(basicInfoForm.overallMachineCoeff);
+  if (isNaN(machine) || machine < 0.001 || machine > 10) {
+    errors.push('机械总体系数必须在0.001~10之间');
+  }
+
+  return errors;
+};
+
     // ─── 保存模板 ──────────────────────────────────────────────
     const saveTemplate = async () => {
         if (leftActive.value === 0) {
             basicInfoTouched.value = true;
-
+            const validationErrors = validateBasicForm();
+            if (validationErrors.length) {
+                // 可仅显示第一条错误，或全部列出
+                message.error(validationErrors[0]);
+                // 如果希望显示所有错误，可以用 message.error 逐条或合并
+                return;
+            }
             const missing = getMissingBasicFields();
             if (missing.length > 0) {
                 message.error(`请填写必填项：${missing.map(f => f.label).join('、')}`);
@@ -2592,6 +2736,22 @@ const patchTableRow = (rowData) => {
         }
     });
 
+    watch(
+        () => basicInfoForm.altitude,
+        (newAlt) => {
+            const alt = parseFloat(newAlt);
+            if (!isNaN(alt) && alt > 0) {
+            basicInfoForm.altitudeCoeffManual = getManualCoefficient(alt).toFixed(4);
+            basicInfoForm.altitudeCoeffMachine = getMechanicalCoefficient(alt).toFixed(4);
+            } else {
+            // 如果海拔为空或无效，可以清空（或保留原值，按需处理）
+            // basicInfoForm.altitudeCoeffManual = '';
+            // basicInfoForm.altitudeCoeffMachine = '';
+            }
+        },
+        { immediate: false }
+        );
+
     watchEffect(() => {
         if (startedDrag.value) {
             transformX.value =
@@ -2766,43 +2926,77 @@ const patchTableRow = (rowData) => {
 
     onBeforeMount(async() => {
         leftActive.value = 0;
-        await getAllAreaData();
+        // await getAllAreaData();
     });
 
-    onMounted(async() => {
+    
+
+    onMounted(async () => {
+    try {
+        // 先同步五环平台登录态
+        await waitForSessionStorage();
+
+        // 登录态同步完成后，再调用业务接口
+        await getAllAreaData();
         await getPriceData();
+
         const projectId = route.query.id;
-        if (projectId) {
-            try {
-                const [detailRes, editDetailRes] = await Promise.all([
-                    getProjectDetailById(projectId),
-                    getProjectDetailByIdEdit(projectId),
-                ]);
-                if (detailRes && detailRes.code === 200) {
-                    fillFormFromDetail(detailRes.data);
-                    // resultParam 非空 → 解析并缓存，直接显示工程总概算 tab
-                    if (detailRes.data.resultParam) {
-                        try {
-                            cachedResultData.value = JSON.parse(detailRes.data.resultParam);
-                            // hasEstimateResult.value = true;
-                            fillEstimateData(cachedResultData.value);
-                        } catch {
-                            hasEstimateResult.value = false;
-                        }
-                    }
-                } else {
-                    message.error(detailRes?.message || '获取项目详情失败');
-                }
-                if (editDetailRes && editDetailRes.code === 200) {
-                    projectEditDetail.value = editDetailRes.data;
-                } else {
-                    message.error(editDetailRes?.message || '获取树形数据失败');
-                }
-            } catch (err) {
-                message.error('获取项目详情失败');
-            }
+
+        if (!projectId) {
+            message.warning('缺少概算项目ID');
+            return;
         }
-    });
+
+        const [detailRes, editDetailRes] = await Promise.all([
+            getProjectDetailById(projectId),
+            getProjectDetailByIdEdit(projectId),
+        ]);
+
+        if (detailRes && detailRes.code === 200) {
+            fillFormFromDetail(detailRes.data);
+
+            if (detailRes.data.resultParam) {
+                try {
+                    cachedResultData.value = JSON.parse(
+                        detailRes.data.resultParam,
+                    );
+
+                    fillEstimateData(
+                        cachedResultData.value,
+                    );
+                } catch (error) {
+                    console.warn(
+                        '概算结果数据解析失败：',
+                        error,
+                    );
+
+                    hasEstimateResult.value = false;
+                }
+            }
+        } else {
+            message.error(
+                detailRes?.message || '获取项目详情失败',
+            );
+        }
+
+        if (editDetailRes && editDetailRes.code === 200) {
+            projectEditDetail.value = editDetailRes.data;
+        } else {
+            message.error(
+                editDetailRes?.message || '获取树形数据失败',
+            );
+        }
+    } catch (error) {
+        console.error('概算页面初始化失败：', error);
+        message.error('获取概算项目详情失败');
+    }
+});
+onUnmounted(() => {
+    window.removeEventListener(
+        'message',
+        () => {},
+    );
+});
 </script>
 
 <style scoped lang="scss">
