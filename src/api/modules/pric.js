@@ -35,7 +35,10 @@ export async function getDefaultPricValue() {
 }
 
 
-
+// 重新生成报告
+export async function againGeneReport(estProjectId) {
+    return await publicService2.post(`/admin-api/est/estimate-project/againGeneReport/{estProjectId}`);
+}
 
 
 
