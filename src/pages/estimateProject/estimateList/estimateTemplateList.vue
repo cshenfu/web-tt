@@ -373,7 +373,7 @@
                                 >
                                     <template v-if="leftActive == 2">
                                         <a-input
-                                            v-model:value.trim="record.installTotalFee"
+                                            v-model:value.trim="record.installUnitFee"
                                             style="width: 100%"
                                             @focus="handlePriceInputFocus(record, 'installUnitFee', $event)"
                                             @input="handleRowInputChange(record, 'installUnitFee')"
@@ -865,11 +865,13 @@
         editQuota,                    // ★ 新增
         clearQuota,
     } from '@/api/modules/sourceData/estimateProject.js';
+    import { getDefaultPricValue } from '@/api/modules/pric.js';
     import { flattenTree, arrayToTree } from '@/utils/treeFormateArray.js';
     import useAreaDataStore from '@/pinia/modules/areaData';
     import { QuestionCircleOutlined } from '@ant-design/icons-vue';
     import { useDraggable } from '@vueuse/core';
     import { getProvince } from '@/api/modules/base';
+    import { getManualCoefficient, getMechanicalCoefficient } from '@/utils/altitudeCoefficient';
 
     // ─── 图标配置（从独立配置文件引入）──────────────────────────────────────────
     import { MENU_ICON_SVGS, STATUS_ACTIVE_SVG, STATUS_DONE_SVG } from './menuIcons.js';
@@ -979,7 +981,7 @@
                     dataIndex: 'age',
                     children: [
                         { title: '设备费', dataIndex: 'equipmentTotalFee', width: 160 },
-                        { title: '安装费', dataIndex: 'installUnitFee', width: 160 },
+                        { title: '安装费', dataIndex: 'installTotalFee', width: 160 },
                         { title: '装置性材料费', dataIndex: 'materialsTotalFee', width: 160 },
                         { title: '甲供装置性材料费', dataIndex: 'supplyMaterialsTotalFee', width: 160 },
                     ],
@@ -1335,7 +1337,6 @@
         { key: 'projectName',       label: '项目名称' },
         { key: 'installedCapacity', label: '装机容量' },
         { key: 'region',            label: '项目所属区域' },
-        { key: 'regionCategory',    label: '地区分类' },
         { key: 'altitude',          label: '项目海拔高度' },
         { key: 'hubHeight',         label: '风机轮毂高度' },
         { key: 'cableLayingMethod', label: '集电线路铺设方式' },
@@ -1362,6 +1363,58 @@
         if (!required) return false;
         return isEmptyValue(basicInfoForm[key]);
     };
+
+
+    // 校验基本信息表单（创建项目时调用）
+const validateBasicForm = () => {
+  const errors = [];
+
+  // 1. 必填空值检查（保留原有）
+  const missing = getMissingBasicFields();
+  if (missing.length) {
+    errors.push(`请填写必填项：${missing.map(f => f.label).join('、')}`);
+  }
+
+  // 2. 装机容量：>0, <10000, 最多三位小数
+  const capacity = parseFloat(basicInfoForm.installedCapacity);
+  if (isNaN(capacity) || capacity <= 0 || capacity >= 10000) {
+    errors.push('装机容量必须为大于0且小于10000的数字');
+  } else if (!/^\d+(\.\d{1,3})?$/.test(basicInfoForm.installedCapacity)) {
+    errors.push('装机容量最多保留三位小数');
+  }
+
+  // 3. 轮毂高度：80~300（暂定，若实际为30请修改）
+  const hub = parseFloat(basicInfoForm.hubHeight);
+  if (isNaN(hub) || hub < 80 || hub > 300) {
+    errors.push('风机轮毂高度必须在80~300之间');
+  }
+
+  // 4. 资本金比例：20~100
+  const capital = parseFloat(basicInfoForm.capitalRatio);
+  if (isNaN(capital) || capital < 20 || capital > 100) {
+    errors.push('资本金比例必须在20~100之间');
+  }
+
+  // 5. 长期贷款利率：0~20
+  const loan = parseFloat(basicInfoForm.loanRate);
+  if (isNaN(loan) || loan < 0 || loan > 20) {
+    errors.push('长期贷款利率必须在0~20之间');
+  }
+
+  // 6. 人工总体系数：0.001~10
+  const manual = parseFloat(basicInfoForm.overallManualCoeff);
+  if (isNaN(manual) || manual < 0.001 || manual > 10) {
+    errors.push('人工总体系数必须在0.001~10之间');
+  }
+
+  // 7. 机械总体系数：0.001~10
+  const machine = parseFloat(basicInfoForm.overallMachineCoeff);
+  if (isNaN(machine) || machine < 0.001 || machine > 10) {
+    errors.push('机械总体系数必须在0.001~10之间');
+  }
+
+  return errors;
+};
 
     // ─── 切换左侧菜单 ────────────────────────────────────────────────────────
     const changeMenu = async (val) => {
@@ -2224,6 +2277,11 @@ await refreshAndSyncSelectedData();
     const saveTemplate = async () => {
         if (leftActive.value === 0) {
             basicInfoTouched.value = true;
+            const validationErrors = validateBasicForm();
+            if (validationErrors.length) {
+                message.error(validationErrors[0]); // 只显示第一条错误，或全部列出
+                return;
+            }
             const missing = getMissingBasicFields();
             if (missing.length > 0) {
                 message.error(`请填写必填项：${missing.map(f => f.label).join('、')}`);
@@ -2675,6 +2733,23 @@ await refreshAndSyncSelectedData();
         }
     });
 
+    // 在 setup 中添加 watch
+    watch(
+    () => basicInfoForm.altitude,
+    (newAlt) => {
+        const alt = parseFloat(newAlt);
+        if (!isNaN(alt) && alt > 0) {
+            basicInfoForm.altitudeCoeffManual = getManualCoefficient(alt).toFixed(4);
+            basicInfoForm.altitudeCoeffMachine = getMechanicalCoefficient(alt).toFixed(4);
+        } else {
+            // 海拔为空或无效时，可清空或保留原值，按需处理
+            basicInfoForm.altitudeCoeffManual = '';
+            basicInfoForm.altitudeCoeffMachine = '';
+        }
+    },
+    { immediate: false }
+    );
+
     watchEffect(() => {
         if (startedDrag.value) {
             transformX.value =
@@ -2699,6 +2774,17 @@ await refreshAndSyncSelectedData();
 
     onMounted(async () => {
         await getPriceData();
+// 获取长期，短期，资本金比例默认值
+        try {
+            const res = await getDefaultPricValue();
+            if (res.code === 200) {
+                basicInfoForm.loanRate = res.data.longTermRate?.toString() || '';
+                basicInfoForm.capitalRatio = res.data.workingCapitalRatio?.toString() || '';
+                // shortTermRate 用不到，忽略
+            }
+        } catch (err) {
+            console.error('获取默认利率失败', err);
+        }
     });
 </script>
 
