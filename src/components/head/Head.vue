@@ -37,6 +37,14 @@
                                         </span>
                                     </li>
                                     <li>
+                                        <!-- <i>天府平台</i> -->
+                                        <span @click="(isShowPlatform = !isShowPlatform),goPlatFrom2('weather')">
+                                            <div class="weather-head platform-head">
+                                                <img src="@/assets/img/head/tflogo.png" alt="" />
+                                            </div>
+                                        </span>
+                                    </li>
+                                    <li>
                                         <!-- <i>天同平台</i> -->
                                         <span class="" @click="goTianliang()">
                                             <div
@@ -157,7 +165,7 @@
     import lightPlatformIcon from '@/assets/img/head/light.png';
     // import weatherPlatformIcon from '@/assets/img/head/weather.png'
     import weatherPlatformIcon from '@/assets/img/head/tiantong.png'
-    import { TJPlatform } from '@/assets/js/static';
+    import { TJPlatform,TFPlatform } from '@/assets/js/static';
     const publicDataStore = usePublicDataStore();
     const router = useRouter();
     const activeIndex = ref(-1);
@@ -171,6 +179,12 @@
         wind: TJPlatform['wind'][process.env.NODE_ENV] + '?origin=weather&to=wind',
         light: TJPlatform['light'][process.env.NODE_ENV] + '?origin=weather&to=light',
     }
+    const platFormPath2 = {
+        wind: window.location.origin + '/styleAI/home',
+        light: window.location.origin + '/light/home',
+        // weather: window.location.origin + '/weather/home',
+        weather: TFPlatform[process.env.NODE_ENV] + '?origin=wh',
+    };
     const goJump = (menu, index) => {
         // if (menu['route'] == '/project') {
         //     // 用户行为日志--项目列表查看
@@ -199,6 +213,11 @@
     const goPlatFrom = (item) => {
        targetWindow = window.open(platFormPath[item]);
     }
+
+    const goPlatFrom2 = (item) => {
+        console.log(item)
+        targetWindow = window.open(platFormPath2[item]);
+    };
     const visibleChange = (value) => {
         isShow.value = value;
     };

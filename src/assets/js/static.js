@@ -294,6 +294,11 @@ const TJPlatform = {
     production: 'https://tj.wh-ge.com/light/home'
   }
 }
+const TFPlatform = {
+  development: 'https://t-tf.wh-ge.com/platform/home',
+  test: 'https://t-tf.wh-ge.com/platform/home',
+  production: 'https://tf.wh-ge.com/platform/home'
+}
 export {
   fileIconList,
   dogKey,
@@ -308,5 +313,6 @@ export {
   tdKeyList,
   ossClientInfo,
   PACKAGE_TYPE_TT_LEFTMENU,
-  PACKAGE_TYPE_TT_LISTNAME
+  PACKAGE_TYPE_TT_LISTNAME,
+  TFPlatform
 }

@@ -13,6 +13,9 @@
               <div class="pop-item" @click="goTianTong()">
                 <img src="@/assets/img/head/tiantong.png" alt="" />
               </div>
+              <div class="pop-item" @click="goPlatFrom2('weather')">
+                <img src="@/assets/img/head/tflogo.png" alt="" />
+              </div>
               <div class="pop-item">
                 <img src="@/assets/img/head/tianliang.png" alt="" />
               </div>
@@ -66,11 +69,17 @@ const popOpen = ref(false)
 const dropShow = ref(false)
 const userName = ref('')
 const isDevelopment = ref(true);
-import { TJPlatform } from '@/assets/js/static';
+import { TJPlatform,TFPlatform } from '@/assets/js/static';
 const platFormPath = {
     wind: TJPlatform['wind'][process.env.NODE_ENV] + '?origin=weather&to=wind',
     light: TJPlatform['light'][process.env.NODE_ENV] + '?origin=weather&to=light',
 }
+const platFormPath2 = {
+        wind: window.location.origin + '/styleAI/home',
+        light: window.location.origin + '/light/home',
+        // weather: window.location.origin + '/weather/home',
+        weather: TFPlatform[process.env.NODE_ENV] + '?origin=wh',
+    };
 let targetWindow = null;
 // 渐变背景、固定满屏高度
 const bgStyle = computed(() => ({
@@ -82,6 +91,11 @@ const bgStyle = computed(() => ({
 const goHome = (item) => {
   targetWindow = window.open(platFormPath[item]);
 }
+
+const goPlatFrom2 = (item) => {
+        console.log(item)
+        targetWindow = window.open(platFormPath2[item]);
+    };
 const goTianTong = () => {
   router.push({
     path:'/platform/home'
