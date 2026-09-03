@@ -13,7 +13,7 @@
               <div class="pop-item" @click="goTianTong()">
                 <img src="@/assets/img/head/tiantong.png" alt="" />
               </div>
-              <div class="pop-item" @click="goPlatFrom2('weather')">
+              <div v-if="isTestUser" class="pop-item" @click="goPlatFrom2('weather')">
                 <img src="@/assets/img/head/tflogo.png" alt="" />
               </div>
               <div class="pop-item">
@@ -69,6 +69,7 @@ const popOpen = ref(false)
 const dropShow = ref(false)
 const userName = ref('')
 const isDevelopment = ref(true);
+const isTestUser = ref(false);
 import { TJPlatform,TFPlatform } from '@/assets/js/static';
 const platFormPath = {
     wind: TJPlatform['wind'][process.env.NODE_ENV] + '?origin=weather&to=wind',
@@ -125,6 +126,7 @@ onMounted(() => {
   userName.value = sessionStorage.getItem('userName') || '';
   // 获取当前路由
   const currentRoute = router.currentRoute.value.path;
+  isTestUser.value = sessionStorage.getItem('userName') == 'WHLN-YANSHI';
   // findParentRoute(menu.value, currentRoute, null);
 })
 </script>

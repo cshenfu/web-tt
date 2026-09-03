@@ -36,7 +36,7 @@
                                                 </div>
                                         </span>
                                     </li>
-                                    <li>
+                                    <li v-if="isTestUser">
                                         <!-- <i>天府平台</i> -->
                                         <span @click="(isShowPlatform = !isShowPlatform),goPlatFrom2('weather')">
                                             <div class="weather-head platform-head">
@@ -175,6 +175,7 @@
     const userName = ref('');
     const isDevelopment = ref(true);
     const currentPlatformIcon = ref(null);
+    const isTestUser = ref(false);
     const platFormPath = {
         wind: TJPlatform['wind'][process.env.NODE_ENV] + '?origin=weather&to=wind',
         light: TJPlatform['light'][process.env.NODE_ENV] + '?origin=weather&to=light',
@@ -274,6 +275,7 @@
         // 获取当前路由
         const currentRoute = router.currentRoute.value.path;
         findParentRoute(menu.value, currentRoute, null);
+        isTestUser.value = sessionStorage.getItem('userName') == 'WHLN-YANSHI';
     });
     // 筛选路由
     const findParentRoute = (routes, targetPath, parent = null) => {
