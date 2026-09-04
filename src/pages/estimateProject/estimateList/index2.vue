@@ -7,6 +7,11 @@
             <span class="ts-title">技经概算</span>
             <div class="ts-actions">
                 <a-button
+                    v-if="hasProjectId"
+                    type="primary"
+                    @click="agaiGeneReport"
+                >重新生成报告</a-button>
+                <a-button
                     v-if="leftActive === 0"
                     type="primary"
                     @click="saveTemplate"
@@ -547,6 +552,9 @@
                         <template #headerCell="{ column }">
                             <p class="self_table_title">{{ column.title }}</p>
                         </template>
+                        <template #bodyCell="{ text }">
+                            {{ hideIfZero(text) }}
+                        </template>
                     </a-table>
                     <div class="no-result" v-else>
                         <img src="@/assets/img/no-result-bg.png" alt="" /><p>暂无数据</p>
@@ -568,6 +576,9 @@
                     >
                         <template #headerCell="{ column }">
                             <p class="self_table_title">{{ column.title }}</p>
+                        </template>
+                        <template #bodyCell="{ text }">
+                            {{ hideIfZero(text) }}
                         </template>
                     </a-table>
                     <div class="no-result" v-else>
@@ -591,6 +602,9 @@
                         <template #headerCell="{ column }">
                             <p class="self_table_title">{{ column.title }}</p>
                         </template>
+                        <template #bodyCell="{ text }">
+                            {{ hideIfZero(text) }}
+                        </template>
                     </a-table>
                     <div class="no-result" v-else>
                         <img src="@/assets/img/no-result-bg.png" alt="" /><p>暂无数据</p>
@@ -612,6 +626,9 @@
                     >
                         <template #headerCell="{ column }">
                             <p class="self_table_title">{{ column.title }}</p>
+                        </template>
+                        <template #bodyCell="{ text }">
+                            {{ hideIfZero(text) }}
                         </template>
                     </a-table>
                     <div class="no-result" v-else>
@@ -635,6 +652,9 @@
                         <template #headerCell="{ column }">
                             <p class="self_table_title">{{ column.title }}</p>
                         </template>
+                        <template #bodyCell="{ text }">
+                            {{ hideIfZero(text) }}
+                        </template>
                     </a-table>
                     <div class="no-result" v-else>
                         <img src="@/assets/img/no-result-bg.png" alt="" /><p>暂无数据</p>
@@ -656,6 +676,9 @@
                     >
                         <template #headerCell="{ column }">
                             <p class="self_table_title">{{ column.title }}</p>
+                        </template>
+                        <template #bodyCell="{ text }">
+                            {{ hideIfZero(text) }}
                         </template>
                     </a-table>
                     <div class="no-result" v-else>
@@ -857,7 +880,8 @@
         comprehensiveEstimateData,
         getOtherPrice,
         editQuota,
-        clearQuota
+        clearQuota,
+        againGeneReport
     } from '@/api/modules/sourceData/estimateProject.js';
     import { getDefaultPricValue } from '@/api/modules/pric.js';
     import { getProvince } from '@/api/modules/base';
@@ -892,6 +916,9 @@
     const dragRect = ref({ left: 0, right: 0, top: 0, bottom: 0 });
     const calculateLoading = ref(false);
     const completedTabs = ref(new Set());
+
+    // 判断是否有科研项目id
+    const hasProjectId = ref(false)
 
     const getMenuIcon = (value) => {
         return MENU_ICON_SVGS[value] || '';
@@ -1138,86 +1165,98 @@
     };
 
 
-    /**
+    // 单元格为0替换成空
+    // ─── 单元格值精确等于 0（数字0 或 字符串"0"）时不显示 ─────────────
+const hideIfZero = (text) => (text === 0 || text === '0') ? '' : text;
+
+/**
  * 等待五环平台发送登录态
  *
  * 只有 URL 中带 origin=wh 时才执行跨平台登录态同步。
  * 普通从天同平台内部进入时，直接继续执行。
+ * 
+ * 增加 5 秒超时机制：如果父窗口没有响应，自动放行，避免页面卡死
  */
-const waitForSessionStorage = () => {
+ const waitForSessionStorage = () => {
     // 普通进入概算页面，不需要跨平台同步
     if (route.query.origin !== 'wh') {
         return Promise.resolve();
     }
+
     // 没有 opener，无法向五环平台请求数据
     if (!window.opener) {
-        console.warn('概算页面没有找到来源窗口');
+        console.warn('概算页面没有找到来源窗口，跳过登录态同步');
         return Promise.resolve();
     }
+
     return new Promise((resolve) => {
         let finished = false;
+
+        // 结束函数：清理监听器并 resolve
         const finish = () => {
-            if (finished) {
-                return;
-            }
+            if (finished) return;
             finished = true;
-            window.removeEventListener(
-                'message',
-                handleSessionMessage,
-            );
+            window.removeEventListener('message', handleSessionMessage);
             resolve();
         };
+
+        // ✅ 超时机制：5秒后如果还没收到消息，自动放行
+        const timeoutId = setTimeout(() => {
+            console.warn('等待登录态超时（5s），继续执行');
+            finish();
+        }, 5000);
+
+        // 消息处理函数
         const handleSessionMessage = (e) => {
             // 只接收打开当前页面的窗口发来的消息
             if (e.source !== window.opener) {
                 return;
             }
-            // weather / wh 是握手消息，不是 JSON
+
+            // 'weather' / 'wh' 是握手消息，不是真正的数据
             if (e.data === 'weather' || e.data === 'wh') {
                 return;
             }
+
+            // 尝试解析 JSON 数据
             let sessionStorageData;
             try {
-                sessionStorageData =
-                    typeof e.data === 'string'
-                        ? JSON.parse(e.data)
-                        : e.data;
+                sessionStorageData = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
             } catch (error) {
-                console.warn(
-                    '概算页面收到的消息不是有效 JSON：',
-                    e.data,
-                );
+                console.warn('概算页面收到的消息不是有效 JSON：', e.data);
                 return;
             }
-            if (
-                !sessionStorageData ||
-                typeof sessionStorageData !== 'object'
-            ) {
+
+            // 校验数据格式
+            if (!sessionStorageData || typeof sessionStorageData !== 'object') {
                 return;
             }
+
+            // 将收到的数据写入 sessionStorage
             Object.keys(sessionStorageData).forEach((key) => {
-                sessionStorage.setItem(
-                    key,
-                    sessionStorageData[key] ?? '',
-                );
+                sessionStorage.setItem(key, sessionStorageData[key] ?? '');
             });
-            console.log('概算页面登录态同步完成');
-            // 删除跨平台参数，保留 id、quotaCatalogId 等业务参数
-            const query = {
-                ...route.query,
-            };
+
+            console.log('✅ 概算页面登录态同步完成');
+
+            // 清除超时定时器
+            clearTimeout(timeoutId);
+
+            // 删除 URL 中的 origin 参数，避免重复触发
+            const query = { ...route.query };
             delete query.origin;
             router.replace({
                 path: route.path,
                 query,
             });
+
             finish();
         };
-        window.addEventListener(
-            'message',
-            handleSessionMessage,
-        );
-        // 向五环平台发起登录态请求
+
+        // 监听消息事件
+        window.addEventListener('message', handleSessionMessage);
+
+        // 向父窗口发起登录态请求
         window.opener.postMessage('weather', '*');
     });
 };
@@ -2400,6 +2439,17 @@ const waitForSessionStorage = () => {
         checkDataValidate();
     };
 
+    // 重新生成报告
+    const agaiGeneReport = async() => {
+        try{
+            const id = route.query.id
+            const res = await againGeneReport(id)
+            console.log(res)
+        }catch(err){
+            console.log(err)
+        }
+    }
+
     // ─── 从树数组中提取并渲染表格 ──────────────────────────────
     const renderTreeData = (treeArr) => {
         defaultExpandedRowKeys.value = [];
@@ -2941,6 +2991,9 @@ const patchTableRow = (rowData) => {
         await getPriceData();
 
         const projectId = route.query.id;
+        const kyProjectId = route.query.projectId
+
+        
 
         if (!projectId) {
             message.warning('缺少概算项目ID');
@@ -2952,8 +3005,15 @@ const patchTableRow = (rowData) => {
             getProjectDetailByIdEdit(projectId),
         ]);
 
+
         if (detailRes && detailRes.code === 200) {
             fillFormFromDetail(detailRes.data);
+
+            if (detailRes.data.channel == 0) {
+                hasProjectId.value = false
+            }else{
+                hasProjectId.value = true
+            }
 
             if (detailRes.data.resultParam) {
                 try {

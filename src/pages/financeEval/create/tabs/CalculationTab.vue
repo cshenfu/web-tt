@@ -114,9 +114,10 @@ const activeKey = ref('summary')
 
 // ── 格式化工具 ───────────────────────────────────────────────
 function fmt(val) {
-  if (val === null || val === undefined) return '—'
+  if (val === null || val === undefined || val === '') return '—'
   const n = Number(val)
   if (isNaN(n)) return String(val)
+  if (n === 0) return ''          // ← 新增：数值为 0 时不显示
   return n.toFixed(2)
 }
 

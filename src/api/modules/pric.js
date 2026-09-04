@@ -35,9 +35,14 @@ export async function getDefaultPricValue() {
 }
 
 
+// 可研财务调整创建项目
+export async function createProjectByProjectId(data) {
+    return await publicService2.post(`/admin-api/fin/finance-project/reportFinAdjust`,data);
+}
+
 // 重新生成报告
 export async function againGeneReport(estProjectId) {
-    return await publicService2.post(`/admin-api/est/estimate-project/againGeneReport/{estProjectId}`);
+    return await publicService2.post(`/admin-api/fin/finance-project/againFinGeneReport/${estProjectId}`);
 }
 
 

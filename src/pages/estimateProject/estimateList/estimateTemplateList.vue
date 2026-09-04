@@ -228,7 +228,7 @@
                         <div class="bi-section-title">投资设置</div>
                         <div class="bi-form-grid">
                             <div class="bi-form-item">
-                                <label class="bi-label">资本金比例<span class="bi-required">*</span></label>
+                                <label class="bi-label">资本金比例</label>
                                 <a-input
                                     class="bi-input"
                                     :class="{ 'bi-field-error': isFieldError('capitalRatio') }"
@@ -239,7 +239,7 @@
                                 </a-input>
                             </div>
                             <div class="bi-form-item">
-                                <label class="bi-label">长期贷款利率<span class="bi-required">*</span></label>
+                                <label class="bi-label">长期贷款利率</label>
                                 <a-input
                                     class="bi-input"
                                     :class="{ 'bi-field-error': isFieldError('loanRate') }"
@@ -553,6 +553,9 @@
                             <template #headerCell="{ column }">
                                 <p class="self_table_title">{{ column.title }}</p>
                             </template>
+                            <template #bodyCell="{ text }">
+                            {{ hideIfZero(text) }}
+                        </template>
                         </a-table>
                         <div class="no-result" v-else>
                             <img src="@/assets/img/no-result-bg.png" alt="" /><p>暂无数据</p>
@@ -575,6 +578,9 @@
                             <template #headerCell="{ column }">
                                 <p class="self_table_title">{{ column.title }}</p>
                             </template>
+                            <template #bodyCell="{ text }">
+                            {{ hideIfZero(text) }}
+                        </template>
                         </a-table>
                         <div class="no-result" v-else>
                             <img src="@/assets/img/no-result-bg.png" alt="" /><p>暂无数据</p>
@@ -597,6 +603,9 @@
                             <template #headerCell="{ column }">
                                 <p class="self_table_title">{{ column.title }}</p>
                             </template>
+                            <template #bodyCell="{ text }">
+                            {{ hideIfZero(text) }}
+                        </template>
                         </a-table>
                         <div class="no-result" v-else>
                             <img src="@/assets/img/no-result-bg.png" alt="" /><p>暂无数据</p>
@@ -618,6 +627,9 @@
                         >
                             <template #headerCell="{ column }">
                                 <p class="self_table_title">{{ column.title }}</p>
+                            </template>
+                            <template #bodyCell="{ text }">
+                                {{ hideIfZero(text) }}
                             </template>
                         </a-table>
                         <div class="no-result" v-else>
@@ -641,6 +653,9 @@
                             <template #headerCell="{ column }">
                                 <p class="self_table_title">{{ column.title }}</p>
                             </template>
+                            <template #bodyCell="{ text }">
+                                {{ hideIfZero(text) }}
+                            </template>
                         </a-table>
                         <div class="no-result" v-else>
                             <img src="@/assets/img/no-result-bg.png" alt="" /><p>暂无数据</p>
@@ -662,6 +677,9 @@
                         >
                             <template #headerCell="{ column }">
                                 <p class="self_table_title">{{ column.title }}</p>
+                            </template>
+                            <template #bodyCell="{ text }">
+                                {{ hideIfZero(text) }}
                             </template>
                         </a-table>
                         <div class="no-result" v-else>
@@ -1365,7 +1383,7 @@
     };
 
 
-    // 校验基本信息表单（创建项目时调用）
+    // 校验基本信息表单（保存项目时调用）
 const validateBasicForm = () => {
   const errors = [];
 
@@ -1426,7 +1444,7 @@ const validateBasicForm = () => {
                 message.warning(`请先填写完必填项：${missing.map(f => f.label).join('、')}`);
                 return;
             }
-            // 未创建项目时自动保存（等同于点击「保存模板」）
+            // 未保存项目时自动保存（等同于点击「保存模板」）
             if (!createdProjectId.value) {
                 await saveTemplate();
                 // 保存失败（接口错误或校验未通过）则中止跳转
@@ -1522,6 +1540,11 @@ const validateBasicForm = () => {
             });
         }
     };
+
+        // 单元格为0替换成空
+    // ─── 单元格值精确等于 0（数字0 或 字符串"0"）时不显示 ─────────────
+const hideIfZero = (text) => (text === 0 || text === '0') ? '' : text;
+
 
     const handleCopyEvent = (record) => {
         if (record.children && record.children.length) {

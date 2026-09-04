@@ -1,48 +1,63 @@
 <template>
     <div class="my-project-list">
+        <!-- 页面头部 -->
+        <div class="finance-project-header">
+            <span class="title">我的项目</span>
+            <div class="header-actions">
+                <a-button type="primary" ghost @click="openAdjustModal">
+                    可研概算调整
+                </a-button>
+                <a-button type="primary" @click="goCreate">
+                    创建项目
+                </a-button>
+            </div>
+        </div>
+
         <!-- 搜索栏 -->
         <FinanceSearchBar @search="onSearch" />
 
-        <a-table
-            :columns="columns"
-            :data-source="tableData"
+        <table-list
             :loading="loading"
-            row-key="id"
-            :pagination="pagination"
-            @change="handleTableChange"
+            :tableData="tableData"
+            :tableColumn="columns"
+            :page="page"
+            :height="480"
+            @changePage="changePage"
         >
-            <template #bodyCell="{ column, record }">
-                <!-- 项目区域 -->
-                <template v-if="column.key === 'region'">
-                    {{ [record.provinceName, record.cityName, record.districtName].filter(Boolean).join('/') || '-' }}
-                </template>
-                <!-- 状态 -->
-                <template v-if="column.key === 'status'">
-                    <div v-if="record.status === 0" class="status-tag default-icon">草稿</div>
-                    <div v-else-if="record.status === 1" class="status-tag compute-icon">计算中</div>
-                    <div v-else-if="record.status === 2" class="status-tag finish-icon">完成</div>
-                    <div v-else class="status-tag default-icon">-</div>
-                </template>
-                <!-- 来源 -->
-                <template v-if="column.key === 'source'">
-                    {{ SOURCE_MAP[record.platformType] ?? '-' }}
-                </template>
-                <!-- 创建时间 -->
-                <template v-if="column.key === 'createTime'">
-                    {{ formatTime(record.createTime) }}
-                </template>
-                <!-- 操作 -->
-                <template v-if="column.key === 'action'">
-                    <div class="operation-btn">
-                        <span class="operation-btn-item" @click="goEdit(record)">编辑</span>
-                        <span class="operation-btn-item danger" @click="showDeleteModal(record)">删除</span>
-                    </div>
-                    <div class="operation-btn">
-                        <span class="operation-btn-item" @click="goPreview(record)">预览</span>
-                    </div>
-                </template>
+            <!-- 项目区域 -->
+            <template #region="{ record }">
+                {{ [record.provinceName, record.cityName, record.districtName].filter(Boolean).join('/') || '-' }}
             </template>
-        </a-table>
+
+            <!-- 状态 -->
+            <template #status="{ record }">
+                <div v-if="record.status === 0" class="status-tag default-icon">草稿</div>
+                <div v-else-if="record.status === 1" class="status-tag compute-icon">计算中</div>
+                <div v-else-if="record.status === 2" class="status-tag finish-icon">完成</div>
+                <div v-else class="status-tag default-icon">-</div>
+            </template>
+
+            <!-- 来源 -->
+            <template #source="{ record }">
+                {{ SOURCE_MAP[record.platformType] ?? '-' }}
+            </template>
+
+            <!-- 创建时间 -->
+            <template #createTime="{ record }">
+                {{ formatTime(record.createTime) }}
+            </template>
+
+            <!-- 操作 -->
+            <template #action="{ record }">
+                <div class="operation-btn">
+                    <span class="operation-btn-item" @click="goEdit(record)">编辑</span>
+                    <span class="operation-btn-item danger" @click="showDeleteModal(record)">删除</span>
+                </div>
+                <div class="operation-btn">
+                    <span class="operation-btn-item" @click="goPreview(record)">预览</span>
+                </div>
+            </template>
+        </table-list>
 
         <!-- 删除确认弹窗 -->
         <a-modal
@@ -55,6 +70,15 @@
         >
             <p>确认删除项目「{{ pendingRecord?.projectName }}」？此操作不可恢复。</p>
         </a-modal>
+
+        <!-- 可研概算调整弹窗 -->
+        <AdjustBudgetModal
+            v-model:visible="adjustModalVisible"
+            adjust-type="finance"
+            portal-type="customer"
+            @confirm="handleAdjustConfirm"
+            @create="handleAdjustCreate"
+            />
     </div>
 </template>
 
@@ -63,15 +87,15 @@ import { ref, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import { message } from 'ant-design-vue';
 import FinanceSearchBar from './FinanceSearchBar.vue';
+import AdjustBudgetModal from '@/components/AdjustBudgetModal/index.vue';
+import tableList from '@/components/tableList2/TableList.vue';
 import { getProjectList, deletProjectById } from '@/api/modules/pric.js';
 
 const router = useRouter();
-const route  = useRoute();
+const route = useRoute();
 
-// ─── 枚举映射 ──────────────────────────────────────────────
 const SOURCE_MAP = { 1: '系统', 2: '用户' };
 
-// ─── 时间格式化（时间戳 → YYYY-MM-DD HH:mm） ───────────────
 function formatTime(ts) {
     if (!ts) return '-';
     const d = new Date(ts);
@@ -79,48 +103,46 @@ function formatTime(ts) {
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
-// ─── 表格列定义 ────────────────────────────────────────────
+// 注意：table-list 组件用 scopedSlots 字段来对应具名插槽，不是 key
 const columns = [
-    { title: '项目编号', dataIndex: 'id',          key: 'id',         width: 130 },
-    { title: '项目名称', dataIndex: 'projectName',  key: 'projectName' },
-    { title: '项目区域', key: 'region' },
-    { title: '状态',     key: 'status' },
-    { title: '来源',     key: 'source' },
-    { title: '创建时间', key: 'createTime' },
-    { title: '操作',     key: 'action',             width: 200, fixed: 'right' },
+    { title: '项目编号', dataIndex: 'id', width: 130 },
+    { title: '项目名称', dataIndex: 'projectName' },
+    { title: '项目区域', dataIndex: 'region',     scopedSlots: 'region' },
+    { title: '状态',     dataIndex: 'status',     scopedSlots: 'status' },
+    { title: '来源',     dataIndex: 'source',     scopedSlots: 'source' },
+    { title: '创建时间', dataIndex: 'createTime', scopedSlots: 'createTime' },
+    { title: '操作',     dataIndex: 'action',     scopedSlots: 'action', width: 200, fixed: 'right' },
 ];
 
-// ─── 表格数据 ──────────────────────────────────────────────
-const loading    = ref(false);
-const tableData  = ref([]);
-const pagination = ref({ current: 1, pageSize: 10, total: 0, showSizeChanger: true });
-
-// ─── 当前搜索条件缓存 ──────────────────────────────────────
+const loading = ref(false);
+const tableData = ref([]);
+// table-list 组件要求的分页字段格式：pageNo / pageSize / total
+const page = ref({ pageNo: 1, pageSize: 10, total: 0 });
 const currentSearchKey = ref({});
 
-// ─── 请求列表 ──────────────────────────────────────────────
-const fetchList = async (page = pagination.value.current) => {
+const adjustModalVisible = ref(false);
+
+const fetchList = async () => {
     loading.value = true;
     try {
         const sk = currentSearchKey.value;
         const params = {
-            pageNo:          page,
-            pageSize:        pagination.value.pageSize,
-            platformType:    2,
-            projectName:     sk.projectName  || undefined,
-            projectType:     sk.projectType  ?? undefined,
-            status:          sk.status !== null && sk.status !== undefined ? sk.status : undefined,
+            pageNo: page.value.pageNo,
+            pageSize: page.value.pageSize,
+            platformType: 2,
+            projectName: sk.projectName || undefined,
+            projectType: sk.projectType ?? undefined,
+            status: sk.status !== null && sk.status !== undefined ? sk.status : undefined,
             createTimeStart: sk.dataTime?.[0] || undefined,
-            createTimeEnd:   sk.dataTime?.[1] || undefined,
-            provinceCode:    sk.areaCode?.[0] || undefined,
-            cityCode:        sk.areaCode?.[1] || undefined,
-            districtCode:    sk.areaCode?.[2] || undefined,
+            createTimeEnd: sk.dataTime?.[1] || undefined,
+            provinceCode: sk.areaCode?.[0] || undefined,
+            cityCode: sk.areaCode?.[1] || undefined,
+            districtCode: sk.areaCode?.[2] || undefined,
         };
         const res = await getProjectList(params);
         if (res && res.code === 200) {
-            tableData.value          = res.data?.list  ?? [];
-            pagination.value.total   = res.data?.total ?? 0;
-            pagination.value.current = page;
+            tableData.value  = res.data?.list ?? [];
+            page.value.total = res.data?.total ?? 0;
         } else {
             message.error(res?.msg || '获取项目列表失败');
         }
@@ -131,20 +153,19 @@ const fetchList = async (page = pagination.value.current) => {
     }
 };
 
-// ─── 搜索栏回调 ────────────────────────────────────────────
-const onSearch = ({ searchKey, page }) => {
+const onSearch = ({ searchKey }) => {
     currentSearchKey.value = searchKey;
-    pagination.value.current = 1;
-    fetchList(page ?? 1);
+    page.value.pageNo = 1;
+    fetchList();
 };
 
-// ─── 翻页 / 改每页条数 ─────────────────────────────────────
-const handleTableChange = (pag) => {
-    pagination.value.pageSize = pag.pageSize;
-    fetchList(pag.current);
+// table-list 分页回调，参数为 { page, pageSize }
+const changePage = (val) => {
+    page.value.pageNo   = val.page;
+    page.value.pageSize = val.pageSize;
+    fetchList();
 };
 
-// ─── 删除弹窗 ──────────────────────────────────────────────
 const deleteVisible = ref(false);
 const pendingRecord = ref(null);
 
@@ -159,8 +180,9 @@ const handleDelete = async () => {
         if (res && res.code === 200) {
             message.success('删除成功');
             deleteVisible.value = false;
-            const lastPage = Math.ceil((pagination.value.total - 1) / pagination.value.pageSize) || 1;
-            fetchList(Math.min(pagination.value.current, lastPage));
+            const lastPage = Math.ceil((page.value.total - 1) / page.value.pageSize) || 1;
+            page.value.pageNo = Math.min(page.value.pageNo, lastPage);
+            fetchList();
         } else {
             message.error(res?.msg || '删除失败');
         }
@@ -169,25 +191,44 @@ const handleDelete = async () => {
     }
 };
 
-// ─── 路由跳转 ──────────────────────────────────────────────
 const goCreate = () => {
     router.push({ path: '/financeEval/create', query: route.query });
 };
 
 const goEdit = (record) => {
-    router.push({ path: '/financeEval/create', query: { ...route.query, id: record.projectId, projectId: record.id,fromType:"financeEval" } });
+    router.push({ path: '/financeEval/create', query: { ...route.query, id: record.projectId, projectId: record.id, fromType: "financeEval" } });
 };
 
-// ─── 预览跳转（保留 head + 侧边栏 layout） ──────────────────
-// 路由路径待你确认后替换 '/financeEval/preview'
 const goPreview = (record) => {
     router.push({
         path: '/financeEval/preview',
-        query: { ...route.query, id: record.projectId, projectId: record.id,fromType:"financeEval" },
+        query: { ...route.query, id: record.projectId, projectId: record.id, fromType: "financeEval" },
     });
 };
 
-onMounted(() => fetchList(1));
+// 调整弹窗
+const openAdjustModal = () => {
+    adjustModalVisible.value = true;
+};
+
+// 弹窗确认回调 - 使用接口返回的 newProjectId 跳转
+const handleAdjustConfirm = ({ project, newProjectId }) => {
+    router.push({
+        path: '/financeEval/create',
+        query: {
+            ...route.query,
+            id: newProjectId.businessId,
+            projectId: newProjectId.id, // 使用接口返回的 data 作为 projectId
+            fromType: "financeEval"
+        },
+    });
+};
+
+const handleAdjustCreate = () => {
+    goCreate();
+};
+
+onMounted(() => fetchList());
 </script>
 
 <style scoped lang="scss">
@@ -198,7 +239,8 @@ $primary-color: var(--theme);
     margin: 8px 0 0 16px;
     height: 100%;
     background-color: #fff;
-    border-radius: 12px 0 0 0 ;
+    border-radius: 12px 0 0 0;
+
     .finance-project-header {
         display: flex;
         justify-content: space-between;
@@ -210,15 +252,22 @@ $primary-color: var(--theme);
             font-weight: 600;
             color: #363b4d;
         }
+
+        .header-actions {
+            display: flex;
+            gap: 8px;
+        }
     }
 }
 
-// ── 状态标签（与 project.scss 保持一致）──────────────────────
+:deep(.table-list) {
+    margin-top: 16px;
+}
+
 .status-tag {
     display: inline-block;
     padding: 0 8px;
     height: 22px;
-    background: #fef1df;
     border-radius: 2px;
     text-align: center;
     font-size: 12px;
@@ -237,34 +286,22 @@ $primary-color: var(--theme);
     background: #e8f7e3;
     color: #50b72a;
 }
-.error-icon {
-    background: #ffeeef;
-    color: #ff5f61;
-}
-.pending-icon {
-    color: #ff8411;
-}
 
-// ── 操作列（与 project.scss 保持一致）────────────────────────
 .operation-btn {
     display: flex;
     align-items: center;
     line-height: 1.6;
-
     .operation-btn-item {
         font-size: 13px;
         color: $primary-color;
         cursor: pointer;
         padding: 0 4px;
-
         &:hover {
             opacity: 0.8;
         }
-
         & + .operation-btn-item {
             margin-left: 8px;
         }
-
         &.danger {
             color: #ff4d4f;
         }

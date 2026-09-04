@@ -126,3 +126,15 @@ export function getTakeFeeItemAllList(feeManageId) {
 export function getTakeFeeDetailTree(feeDataId) { 
     return publicService2.get(`/admin-api/est/feeDetail/list/tree/${feeDataId}`);
 }
+
+
+// 获取计算完成的可研项目列表
+export function getDoneProject(params) { 
+    return publicService2.post('/admin-api/wind/project/doneProject/page', params);
+}
+
+
+// 可研概算调整创建项目
+export function reportEstAdjust(params) { 
+    return publicService2.post('/admin-api/est/estimate-project/reportEstAdjust', params);
+}

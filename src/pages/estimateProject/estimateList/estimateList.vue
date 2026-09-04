@@ -31,19 +31,14 @@
                     <span class="operation-btn-item" @click.stop="editTemplateFn(record)"
                         >编辑</span
                     >
-                    <!-- <span class="operation-btn-item" @click.stop="copyTemplateFn(record)"
-                        >复制</span
-                    > -->
                 </div>
                 <div class="operation-btn">
-                    <!-- <span class="operation-btn-item" @click.stop="copyTemplateFn(record)"
-                        >复制</span
-                    > -->
                     <span class="operation-btn-item" @click.stop="deleteBtn(record)">删除</span>
                 </div>
             </template>
         </table-list>
-        <!-- 编辑名称--添加子类 -->
+
+        <!-- 编辑名称弹窗 -->
         <modify-public
             v-if="modifyPublicFlag"
             v-model:modifyPublicFlag="modifyPublicFlag"
@@ -52,8 +47,8 @@
             :title="modifyTitle"
             @getModifyPublicData="getModifyPublicData"
         ></modify-public>
-        <!-- 删除 -->
-        <!-- fix: :openTipsModal.sync → v-model:openTipsModal（Vue 3 已移除 .sync） -->
+
+        <!-- 删除确认弹窗 -->
         <tips-modal
             v-if="deleteClassModal"
             :width="'490px'"
@@ -68,6 +63,16 @@
                 <span class="modalTip">确定删除该模版么？</span>
             </template>
         </tips-modal>
+
+        <!-- 可研概算调整弹窗 -->
+        <AdjustBudgetModal
+            v-model:visible="adjustModalVisible"
+            adjust-type="budget"
+            :projectType="1"
+            portal-type="customer"
+            @confirm="handleAdjustConfirm"
+            @create="handleAdjustCreate"
+            />
     </div>
 </template>
 
@@ -82,6 +87,7 @@
     import tableList from '@/components/tableList2/TableList.vue';
     import TipsModal from '@/components/tipsDialog/TipsModal.vue';
     import ModifyPublic from '../components/ModifyPublic.vue';
+    import AdjustBudgetModal from '@/components/AdjustBudgetModal/index.vue';
     import {
         getEstimateProjectList,
         createEstimateProject,
@@ -115,7 +121,6 @@
     const publicData = ref({});
     const modifyType = ref('');
     const modifyTitle = ref('');
-    // fix: 改为 ref，避免 reactive([]) 整体替换时响应性断开
     const formItemsPublic = ref([]);
 
     const quotaCatalogData = ref([]);
@@ -123,6 +128,9 @@
 
     // 删除
     const deleteClassModal = ref(false);
+
+    // 可研概算调整弹窗
+    const adjustModalVisible = ref(false);
 
     const changePage = (val) => {
         page.value.pageNo = val.page;
@@ -135,7 +143,7 @@
         loading.value = true;
         const { pageNo, pageSize } = page.value;
         try {
-            const res = await getEstimateProjectList({ pageNo, pageSize, platformType:2 });
+            const res = await getEstimateProjectList({ pageNo, pageSize, platformType: 2 });
             if (res.code == 200 && res.data?.list) {
                 dataList.value = res.data.list;
                 page.value.total = res.data.total;
@@ -146,69 +154,66 @@
         } catch (err) {
             console.log('报错', err);
         } finally {
-            // fix: 移到 finally，接口异常时 loading 也能正常关闭
             loading.value = false;
         }
     };
 
-    // 深拷贝表单配置，避免污染原始常量 EDIT_TEMPLATE_LIST_FORM
     const cloneFormItems = (source) => JSON.parse(JSON.stringify(source));
 
-    // 模版设置（跳转）
     const editTemplateFn = (record) => {
-        console.log(record)
         router.push({
             path: '/costEstimate/set',
             query: {
                 id: record.id,
                 quotaCatalogId: record.quotaCatalogId,
-                fromType:"costEstimate"
+                fromType: "costEstimate"
             },
         });
     };
 
-    // 复制
-    const copyTemplateFn = (record) => {
-        const originData = { ...record };
-        modifyTitle.value = '复制模版';
-        modifyType.value = 'copy';
-        // fix: 赋值给 .value，保持响应性
-        formItemsPublic.value = cloneFormItems(COPY_TEMPLATE_LIST_FORM);
-        originData.projectName = `${record.projectName}_副本`;
-        originData.tag = `${record.tag}_new`;
-        publicData.value = { ...originData };
-        modifyPublicFlag.value = true;
-    };
-
-    // 新增
     const createFn = () => {
-        
         router.push({
             path: '/costEstimate/estimateList',
             query: {
-                fromType:"costEstimate"
+                fromType: "costEstimate"
             },
         });
     };
 
-
+    // 可研概算调整 - 打开弹窗
     const setSetting = () => {
-        console.log("可研概算调整")
-    }
+        adjustModalVisible.value = true;
+    };
 
-    // 预览按钮跳转函数（跳新建预览页面）
+    // 弹窗确认回调 - 使用接口返回的 newProjectId 跳转
+    const handleAdjustConfirm = ({ project, newProjectId }) => {
+        router.push({
+            path: '/costEstimate/set',
+            query: {
+                id: newProjectId, // 使用接口返回的 data 作为 id
+                quotaCatalogId: project.quotaCatalogId,
+                fromType: "costEstimate",
+                projectId:project.id
+            },
+        });
+    };
+
+    // 弹窗"创建"按钮回调
+    const handleAdjustCreate = () => {
+        createFn();
+    };
+
     const editFn = (record) => {
         router.push({
             path: '/costEstimate/newTemplatePreview',
             query: {
                 id: record.id,
                 quotaCatalogId: record.quotaCatalogId,
-                fromType:"costEstimate"
+                fromType: "costEstimate"
             },
         });
     };
 
-    // 获取弹窗提交数据
     const getModifyPublicData = async (val) => {
         const { id, projectName, feeManageId, projectType, quotaCatalogId, tag } = val;
         const params = {
@@ -233,13 +238,11 @@
         }
     };
 
-    // 模版-删除（点击删除按钮）
     const deleteBtn = (val) => {
         publicData.value = { ...val };
         deleteClassModal.value = true;
     };
 
-    // 删除确认/取消回调
     const handleChangeClose = (val) => {
         if (val) {
             submitDeleteData();
@@ -247,7 +250,6 @@
         deleteClassModal.value = false;
     };
 
-    // 提交删除
     const submitDeleteData = async () => {
         try {
             const res = await deleteEstimateProject(publicData.value.id);
@@ -258,8 +260,6 @@
         } catch (err) {}
     };
 
-    // 获取定额库 & 费用项下拉选项，写入 EDIT_TEMPLATE_LIST_FORM 各项的 options
-    // fix: 仅在此处直接改常量（初始化一次），后续 createFn/editFn 用深拷贝读取
     const getQuotaLibData = async () => {
         try {
             const [res, rew] = await Promise.all([
