@@ -126,7 +126,7 @@ onMounted(() => {
   userName.value = sessionStorage.getItem('userName') || '';
   // 获取当前路由
   const currentRoute = router.currentRoute.value.path;
-  isTestUser.value = sessionStorage.getItem('userName') == 'WHLN-YANSHI';
+  isTestUser.value = userName.value == 'WHLN-YANSHI';
   // findParentRoute(menu.value, currentRoute, null);
 })
 </script>
