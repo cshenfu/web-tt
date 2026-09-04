@@ -17,7 +17,7 @@
                     v-if="leftActive === 0"
                     type="primary"
                     @click="saveTemplate"
-                >创建项目</a-button>
+                >保存项目</a-button>
                 <!-- <a-button
                     v-if="leftActive >= 1 && leftActive <= 4"
                     type="primary"
@@ -2390,7 +2390,7 @@ await refreshAndSyncSelectedData();
 
     const handleCalculate = async () => {
         if (!createdProjectId.value) {
-            message.warning('请先保存模板（创建项目）后再进行计算');
+            message.warning('请先保存模板（保存项目）后再进行计算');
             return;
         }
         calculateLoading.value = true;
@@ -2630,7 +2630,7 @@ await refreshAndSyncSelectedData();
     // ─── 下载报告 Excel ──────────────────────────────────────────────────────
     const handleDownloadExcel = async () => {
         if (!createdProjectId.value) {
-            message.warning('请先保存模板（创建项目）后再下载报告');
+            message.warning('请先保存模板（保存项目）后再下载报告');
             return;
         }
         downloadExcelLoading.value = true;

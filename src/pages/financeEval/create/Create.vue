@@ -14,7 +14,8 @@
           <template #icon><span v-html="downloadIconSvg" class="btn-icon" /></template>
           预览下载
         </a-button> -->
-        <a-button type="primary" v-if="activeTab !== 'calculation'" :loading="saving" @click="handleSave">创建项目</a-button>
+        <a-button type="primary" v-if="hasProjectId" :loading="saving" @click="aginreport">重新生成报告</a-button>
+        <a-button type="primary" v-if="activeTab !== 'calculation'" :loading="saving" @click="handleSave">保存项目</a-button>
       </div>
     </div>
 
@@ -111,7 +112,12 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import {
+    ref,
+    computed,
+    onMounted,
+    onUnmounted,
+} from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { message } from 'ant-design-vue'
 
@@ -124,12 +130,110 @@ import CalculationTab  from './tabs/CalculationTab.vue'
 
 import { TOTAL_YEARS, PARAM_CODE, initTableRow } from './types.js'
 import { MENU_ICON_SVGS, STATUS_ACTIVE_SVG, STATUS_DONE_SVG } from './icons.js'
-import { saveFinanceProject, getProjectIfnoById, comprehensiveFinanceData, getDefaultPricValue } from '@/api/modules/pric.js'
+import { saveFinanceProject, getProjectIfnoByProjectid, comprehensiveFinanceData, getDefaultPricValue,againGeneReport } from '@/api/modules/pric.js'
 
 const router = useRouter()
-const route  = useRoute()
+const route = useRoute()
 const projectId = ref(null)
 
+
+// 重新生成报告按钮显示控制
+const hasProjectId = ref(false)
+
+/**
+ * 等待五环平台传递登录态
+ */
+/**
+ * 等待五环平台传递登录态
+ * 
+ * 只有 URL 中带 origin=wh 时才执行跨平台登录态同步。
+ * 普通从天同平台内部进入时，直接继续执行。
+ * 增加 5 秒超时机制：如果父窗口没有响应，自动放行，避免页面卡死。
+ */
+ const waitForSessionStorage = () => {
+    // 普通进入财务页面，不需要跨平台同步
+    if (route.query.origin !== 'wh') {
+        return Promise.resolve();
+    }
+
+    // 没有 opener，无法向五环平台请求数据
+    if (!window.opener) {
+        console.warn('财务页面没有找到来源窗口，跳过登录态同步');
+        return Promise.resolve();
+    }
+
+    return new Promise((resolve) => {
+        let finished = false;
+
+        // 结束函数：清理监听器并 resolve
+        const finish = () => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timeoutId); // 清除超时定时器
+            window.removeEventListener('message', handleSessionMessage);
+            resolve();
+        };
+
+        // ✅ 超时机制：5秒后如果还没收到消息，自动放行
+        const timeoutId = setTimeout(() => {
+            console.warn('等待登录态超时（5s），继续执行');
+            finish();
+        }, 5000);
+
+        // 消息处理函数
+        const handleSessionMessage = (event) => {
+            // 只接收打开当前页面的窗口发来的消息
+            if (event.source !== window.opener) {
+                return;
+            }
+
+            // 'weather' / 'wh' 是握手消息，不是真正的数据
+            if (event.data === 'weather' || event.data === 'wh') {
+                return;
+            }
+
+            // 尝试解析 JSON 数据
+            let sessionStorageData;
+            try {
+                sessionStorageData = typeof event.data === 'string'
+                    ? JSON.parse(event.data)
+                    : event.data;
+            } catch (error) {
+                console.warn('财务页面收到的消息不是有效 JSON：', event.data);
+                return;
+            }
+
+            // 校验数据格式
+            if (!sessionStorageData || typeof sessionStorageData !== 'object') {
+                return;
+            }
+
+            // 将收到的数据写入 sessionStorage
+            Object.keys(sessionStorageData).forEach((key) => {
+                sessionStorage.setItem(key, sessionStorageData[key] ?? '');
+            });
+
+            console.log('✅ 财务页面登录态同步完成');
+
+            // 删除 URL 中的 origin 参数，避免重复触发
+            const query = { ...route.query };
+            delete query.origin;
+            router.replace({
+                path: route.path,
+                query,
+            });
+
+            // 同步完成，结束等待
+            finish();
+        };
+
+        // 监听消息事件
+        window.addEventListener('message', handleSessionMessage);
+
+        // 向父窗口发起登录态请求
+        window.opener.postMessage('weather', '*');
+    });
+};
 // ── 预览下载按钮图标 ──────────────────────────────────────────
 const downloadIconSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 16 16" fill="none">
 <path d="M2 11v2a1 1 0 001 1h10a1 1 0 001-1v-2M8 3v7M5 8l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
@@ -191,7 +295,7 @@ const investment = ref({
 
 const depreciation = ref({
   method: '直线折旧法',
-  depreciationYears: 15,
+  depreciationYears: 20,
   residualRate: 5,
 })
 
@@ -255,7 +359,7 @@ const getDefaultPriceValue = async() => {
     if(res.code == 200){
       investment.value.longTermLoanRate = res.data.longTermRate;
       investment.value.shortTermLoanRate = res.data.shortTermRate;
-      investment.value.workingCapitalPerKW = res.data.workingCapitalRatio;
+      investment.value.capitalRatio = res.data.workingCapitalRatio;
 
     }
     console.log(res)
@@ -467,6 +571,18 @@ async function handleSave() {
   }
 }
 
+const aginreport = async () => {
+    try{
+        const id = route.query.projectId
+        const res = await againGeneReport(id)
+        if(res.code == 200){
+            message.success('报告重新生成成功');
+        }
+    }catch(err){
+        message.error(res.msg);
+    }
+}
+
 const calculating = ref(false)
 
 function handlePreview() {
@@ -581,23 +697,52 @@ function loadProjectData(data) {
 }
 
 onMounted(async () => {
-  
-  const id = route.query.id
-  if (!id) {
-    await getDefaultPriceValue()
-  }else{
     try {
-      const res = await getProjectIfnoById(id)
-      if (res && res.code === 200 && res.data) {
-        loadProjectData(res.data)
-      } else {
-        message.error(res?.msg || '加载项目数据失败')
-      }
-    } catch {
-      message.error('加载项目数据失败，请稍后重试')
+        // 先等待五环平台传递登录态
+        await waitForSessionStorage()
+
+        // 财务页面使用 projectId
+        const queryProjectId =
+            route.query.projectId || route.query.id
+
+        projectId.value = queryProjectId || null
+
+        if (!queryProjectId) {
+            // 没有项目ID，说明是新建财务项目
+            await getDefaultPriceValue()
+            return
+        }
+        // 有项目ID，加载已有财务项目
+        const res = await getProjectIfnoByProjectid(
+            queryProjectId,
+        )
+
+        if (
+            res &&
+            res.code === 200 &&
+            res.data
+        ) {
+            loadProjectData(res.data)
+            if (res.data.channel == 0) {
+              hasProjectId.value = false
+          }else{
+              hasProjectId.value = true
+          }
+        } else {
+            message.error(
+                res?.msg || '加载项目数据失败',
+            )
+        }
+    } catch (error) {
+        console.error(
+            '财务页面初始化失败：',
+            error,
+        )
+
+        message.error(
+            '加载项目数据失败，请稍后重试',
+        )
     }
-  }
-  
 })
 </script>
 

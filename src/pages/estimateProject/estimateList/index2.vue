@@ -10,7 +10,7 @@
                     v-if="leftActive === 0"
                     type="primary"
                     @click="saveTemplate"
-                >创建项目</a-button>
+                >保存项目</a-button>
                 <!-- <a-button
                     v-if="leftActive >= 1 && leftActive <= 4"
                     type="primary"
