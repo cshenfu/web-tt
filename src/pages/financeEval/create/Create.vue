@@ -334,7 +334,9 @@ const calcResult = ref(null)
 async function handleCalculate() {
   calculating.value = true
   try {
-    const saved = await handleSave()
+    // 新建项目首次计算时需要先保存；项目已经保存过并拿到 ID 后直接计算，
+    // 避免再次触发保存接口。
+    const saved = projectId.value ? true : await handleSave()
     if (!saved) return
 
     const res = await comprehensiveFinanceData(projectId.value)
@@ -481,7 +483,7 @@ function buildPayload() {
   })
 
   return {
-    ...(route.query.projectId ? { id: Number(route.query.projectId) } : {}),
+    ...(projectId.value ? { id: Number(projectId.value) } : {}),
     platformType: '2',
     projectType:  3,
     businessId: route.query.businessId || undefined,
@@ -552,7 +554,10 @@ async function handleSave() {
     const payload = buildPayload()
     const res = await saveFinanceProject(payload)
     if (res && res.code === 200) {
-      projectId.value = res.data
+      // 保存接口返回的 data 即项目 ID，后续计算直接复用，避免重复保存。
+      if (res.data !== null && res.data !== undefined) {
+        projectId.value = res.data
+      }
       // 标记已通过校验的 Tab 为已完成
       completedTabs.value.basicInfo    = true
       completedTabs.value.investment   = true
