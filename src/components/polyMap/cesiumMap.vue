@@ -29,8 +29,11 @@
             type: Boolean,
             default: false,
         },
+        ghiMapKey: {
+            type: Boolean,
+            default: false,
+        },
     });
-    console.log(Cesium)
     Cesium.Ion.defaultAccessToken =
         'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJqdGkiOiJmZGUyMWFkMC0yMjNhLTRhOGItYTkzZi1lNDczYTViZWMwNGIiLCJpZCI6MjM3Mjg3LCJpYXQiOjE3MjQ3NTEyMjh9.69ON-sVcu0zuQGUVjUAeZWKZ5zsaqCc1oBGW3Q-M08Q';
     let viewer;
@@ -472,7 +475,7 @@
         viewer.camera.changed.addEventListener((event) => {
             const viewInChina = viewIsInChina(getScreenCoordinateLonAndLat(viewer));
             viewer.scene.screenSpaceCameraController.minimumZoomDistance = viewInChina
-                ? 4000
+                ? 1200
                 : 300000;
 
             // if (viewer.camera.positionCartographic.height < 1000) {
@@ -542,14 +545,14 @@
         // var imgMap =
         // viewer.imageryLayers.addImageryProvider(imgMap);
         roadProvide = new Cesium.UrlTemplateImageryProvider({
-            url: `https://gis.wh-ge.com/data/gaode/{z}/{x}/{y}.png`,
+            url: `https://gis.wh-ge.com:5443/data/gaode/{z}/{x}/{y}.png`,
             tilingScheme: new Cesium.WebMercatorTilingScheme(),
             maximumLevel: 18,
         });
 
         // 高程底图切片数据
         const xyzDemProvider = new Cesium.UrlTemplateImageryProvider({
-            url: 'https://gis.wh-ge.com/data/dem/{z}/{x}/{y}.png',
+            url: 'https://gis.wh-ge.com:5443/data/dem/{z}/{x}/{y}.png',
             maximumLevel: 18,
             minimumLevel: 1,
             credit: 'dem',
@@ -564,7 +567,21 @@
         //     credit: 'Tianditu2',
         // });
         // viewer.imageryLayers.addImageryProvider(geoserverRasterProvider, 11);
+        // 光资源图谱（GHI）WMTS 图层 — EPSG:4326 坐标系
+        const ghiProvide = new Cesium.WebMapTileServiceImageryProvider({
+            url: 'https://gis.wh-ge.com/whln-map-service/ghi/gwc/service/wmts',
+            layer: 'ghi:china-ghi',
+            style: '',
+            format: 'image/png',
+            tileMatrixSetID: 'EPSG:4326',
+            // GeoServer EPSG:4326 的 TileMatrix 标识格式为 EPSG:4326:{level}
+            tileMatrixLabels: Array.from({ length: 19 }, (_, i) => `EPSG:4326:${i}`),
+            tilingScheme: new Cesium.GeographicTilingScheme(),
+            maximumLevel: 18,
+        });
+
         layerManager.addLayer(xyzDemProvider, '地形图', 'ziyuantupuxuanzhong', 'ziyuantupumoren');
+        layerManager.addLayer(ghiProvide, '光资源图谱', 'ziyuantupuxuanzhong', 'ziyuantupumoren');
         layerManager.addLayer(
             resourceProvide,
             '资源图谱',
@@ -573,13 +590,14 @@
         );
         layerManager.addLayer(roadProvide, '路网', 'ziyuantupuxuanzhong', 'ziyuantupumoren');
     };
+
     // 图层管理器
     const layerManager = {
         layers: [],
         // 添加图层
         addLayer: function (provider, name, iconName, iconNameActive) {
             const layer = viewer.imageryLayers.addImageryProvider(provider);
-            if (name == '资源图谱') {
+            if (name == '资源图谱' || name == '光资源图谱') {
                 layer.alpha = 0.6;
             }
             layer.show = false;
@@ -967,7 +985,7 @@
                     pitch: pitch,
                     roll: 0,
                 },
-                minimumHeight: 5000,
+                minimumHeight: 1200,
             });
             // viewer.camera.setView({
             //     destination: new Cesium.Cartesian3.fromDegrees(point.x, point.y, point.z + 10000),
@@ -1434,13 +1452,10 @@
     };
 
     watch(
-        () => [props.resourceMapKey, props.roadKey, props.terrainMapKey],
+        () => [props.resourceMapKey, props.roadKey, props.terrainMapKey, props.ghiMapKey],
         () => {
-            // resourceMapKey && (resourceMapKey.show = props.resourceMapKey);
-            // roadKey && (roadKey.show = props.roadKey);
-            // terrainMapKey && (terrainMapKey.show = props.terrainMapKey);
-
             layerManager.controlLayerShowOrHidden('地形图', props.terrainMapKey);
+            layerManager.controlLayerShowOrHidden('光资源图谱', props.ghiMapKey);
             layerManager.controlLayerShowOrHidden('资源图谱', props.resourceMapKey);
             layerManager.controlLayerShowOrHidden('路网', props.roadKey);
             layerManager.controlLayerShowOrHidden('aaa', true);
