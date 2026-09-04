@@ -175,7 +175,8 @@
     const userName = ref('');
     const isDevelopment = ref(true);
     const currentPlatformIcon = ref(null);
-    const isTestUser = ref(false);
+    // const isTestUser = ref(false);
+    const isTestUser = computed(() => userName.value === 'WHLN-YANSHI');
     const platFormPath = {
         wind: TJPlatform['wind'][process.env.NODE_ENV] + '?origin=weather&to=wind',
         light: TJPlatform['light'][process.env.NODE_ENV] + '?origin=weather&to=light',
@@ -264,6 +265,7 @@
         console.log(menu.value);
         eventBus.on('updateUserInfo', (val) => {
             userName.value = val;
+            // isTestUser.value = userName.value === 'WHLN-YANSHI';
         });
     });
     onMounted(() => {
@@ -275,7 +277,7 @@
         // 获取当前路由
         const currentRoute = router.currentRoute.value.path;
         findParentRoute(menu.value, currentRoute, null);
-        isTestUser.value = sessionStorage.getItem('userName') == 'WHLN-YANSHI';
+        // isTestUser.value = sessionStorage.getItem('userName') == 'WHLN-YANSHI';
     });
     // 筛选路由
     const findParentRoute = (routes, targetPath, parent = null) => {
