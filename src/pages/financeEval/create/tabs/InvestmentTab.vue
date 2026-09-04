@@ -119,6 +119,8 @@
           v-model:value="form.unitCostDynamic"
           placeholder="请输入"
           :precision="2"
+          :min="0"
+          :max="999999999"
           class="uni-input"
           style="width:100%"
         />
