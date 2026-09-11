@@ -5,7 +5,7 @@
             <span class="title">我的项目</span>
             <div class="header-actions">
                 <a-button type="primary" ghost @click="openAdjustModal">
-                    可研概算调整
+                    可研财评调整
                 </a-button>
                 <a-button type="primary" @click="goCreate">
                     创建项目
