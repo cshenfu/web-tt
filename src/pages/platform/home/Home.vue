@@ -96,8 +96,8 @@
             fromType: 'anemometer'
         },
         {
-            name: '风电场选址',
-            // disabled: true,
+            name: 'AI发电量计算',
+            disabled: true,
         },
         {
             name: '技经概算',
