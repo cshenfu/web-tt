@@ -160,6 +160,8 @@
     const userName = ref('');
     const isDevelopment = ref(true);
     const currentPlatformIcon = ref(null);
+
+    // ★ 用 computed，userName 变化时自动响应
     const isTestUser = computed(() => userName.value === 'WHLN-YANSHI');
 
     const platFormPath = {
@@ -209,6 +211,7 @@
             }
             logout().then(() => {
                 sessionStorage.clear();
+                sessionStorage.setItem('manualLogout', '1');
                 router.push({ path: '/wh/login' });
             });
         }
@@ -235,38 +238,46 @@
         return data;
     };
 
-    // 保留原函数名，逻辑改为用 e.source 回传
     const postMessage = (source, origin) => {
-        if (source && typeof source.postMessage === 'function') {
-            source.postMessage(JSON.stringify(dumpSession()), origin || '*');
-            return;
-        }
-        // 兼容旧逻辑：如果传进来的不是窗口，尝试用 targetWindow
-        if (targetWindow && !targetWindow.closed) {
-            targetWindow.postMessage(JSON.stringify(dumpSession()), '*');
-        }
+        if (!source || typeof source.postMessage !== 'function') return;
+        source.postMessage(JSON.stringify(dumpSession()), origin || '*');
     };
 
     const getMessageEvent = (e) => {
-        // ① 对方在向我请求 sessionStorage → 回传
+        // ① 对方请求数据
         if (e.data === SESSION_HANDSHAKE) {
+            if (
+                sessionStorage.getItem('accessToken') ||
+                sessionStorage.getItem('manualLogout')
+            ) {
+                console.log('[天同Head] 本地已登录/已退出，不回传');
+                return;
+            }
             postMessage(e.source, e.origin);
             return;
         }
 
-        // ② 对方在回传数据 → 写入本地
+        // ② 接收数据
         try {
             const data = JSON.parse(e.data);
             if (!data || typeof data !== 'object') return;
+
+            if (
+                sessionStorage.getItem('accessToken') ||
+                sessionStorage.getItem('userName') ||
+                sessionStorage.getItem('manualLogout')
+            ) {
+                console.log('[天同Head] 本地已有登录信息/主动退出，忽略握手数据');
+                return;
+            }
+
             Object.keys(data).forEach((key) => {
                 if (data[key] !== null && data[key] !== undefined) {
                     sessionStorage.setItem(key, data[key]);
                 }
             });
             userName.value = sessionStorage.getItem('userName') || '';
-        } catch (err) {
-            // 非 JSON 忽略
-        }
+        } catch (err) {}
     };
 
     onBeforeMount(() => {
@@ -300,7 +311,9 @@
                 activeIndex.value = parent?.meta?.activeKey;
                 publicDataStore.headActiveKey = parent?.meta?.activeKey;
                 currentPlatformIcon.value =
-                    publicDataStore.headActiveKey == 'wind' ? windPlatformIcon : lightPlatformIcon;
+                    publicDataStore.headActiveKey == 'wind'
+                        ? windPlatformIcon
+                        : lightPlatformIcon;
                 return parent;
             }
             if (route.children && route.children.length > 0) {
