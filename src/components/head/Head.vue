@@ -161,7 +161,7 @@
     const isDevelopment = ref(true);
     const currentPlatformIcon = ref(null);
 
-    // ★ 用 computed，userName 变化时自动响应
+    // 用 computed，userName 变化时自动响应
     const isTestUser = computed(() => userName.value === 'WHLN-YANSHI');
 
     const platFormPath = {
@@ -246,11 +246,12 @@
     const getMessageEvent = (e) => {
         // ① 对方请求数据
         if (e.data === SESSION_HANDSHAKE) {
-            if (
-                sessionStorage.getItem('accessToken') ||
-                sessionStorage.getItem('manualLogout')
-            ) {
-                console.log('[天同Head] 本地已登录/已退出，不回传');
+            if (sessionStorage.getItem('manualLogout')) {
+                console.log('[天同Head] 用户主动退出，不回传');
+                return;
+            }
+            if (!sessionStorage.getItem('accessToken')) {
+                console.log('[天同Head] 本地无登录数据，不回传');
                 return;
             }
             postMessage(e.source, e.origin);
@@ -290,7 +291,7 @@
     onMounted(() => {
         window.addEventListener('message', getMessageEvent);
 
-        // 作为被打开方，主动请求 opener 的 sessionStorage
+        // 作为被打开方，主动请求 opener
         if (window.opener && window.opener !== window) {
             try {
                 window.opener.postMessage(SESSION_HANDSHAKE, '*');
