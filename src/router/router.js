@@ -1,45 +1,68 @@
-// router/router.js
 import { createRouter, createWebHistory } from 'vue-router';
 import { routes } from '@/router/config';
-import axios from 'axios';
 
 const routers = createRouter({
     history: createWebHistory('/'),
     routes,
 });
 
-// 不需要登录就能访问的白名单
+// 完全免登录白名单
 const WHITE_LIST = ['/wh/login', '/guide'];
 
-// 获取 token（按你项目实际存储方式改）
+// 带参放行：「路径 + 必填 query 字段」同时匹配才放行
+const PASS_THROUGH = [
+    // 天同调整概算（天机跳过来）
+    { path: '/costEstimate/set', required: ['id', 'fromType'] },
+    // 天同调整财务（天机跳过来）
+    { path: '/financeEval/create', required: ['projectId', 'fromType'] },
+    // 平台首页（弱安全，可选；如不需要可删）
+    { path: '/platform/home', required: ['origin'] },
+];
+
 const getToken = () => {
-    return localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken') || '';
+    return (
+        localStorage.getItem('accessToken') ||
+        sessionStorage.getItem('accessToken') ||
+        ''
+    );
+};
+
+const matchPassThrough = (to) => {
+    return PASS_THROUGH.find((rule) => {
+        if (rule.path !== to.path) return false;
+        return rule.required.every((key) => {
+            const val = to.query[key];
+            return val !== undefined && val !== null && val !== '';
+        });
+    });
 };
 
 routers.beforeEach(async (to, from, next) => {
-    const token = getToken();
-
-    // 1. 已登录还去登录页 → 直接回首页
-    if (token && to.path === '/wh/login') {
+    // 1. 已登录访问登录页 → 回首页
+    if (getToken() && to.path === '/wh/login') {
         return next('/platform/home');
     }
 
-    // 2. 白名单直接放行
+    // 2. 完全白名单直接放行
     if (WHITE_LIST.includes(to.path)) {
         return next();
     }
 
-    // 3. 没 token → 跳登录页，并带上 redirect
-    if (!token) {
+    // 3. 带参放行
+    if (matchPassThrough(to)) {
+        console.log('[天同守卫] 命中放行规则:', to.path, to.query);
+        return next();
+    }
+
+    // 4. 没 token → 跳登录页
+    if (!getToken()) {
         return next({
             path: '/wh/login',
             query: { redirect: to.fullPath },
         });
     }
 
-    // 4. 有 token，做版本检测（可选）
-    // await versionCheck(to);
-
+    // 5. 有 token，放行
     next();
 });
 
