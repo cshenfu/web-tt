@@ -299,6 +299,13 @@ const TFPlatform = {
   test: 'https://t-tf.wh-ge.com/platform/home',
   production: 'https://tf.wh-ge.com/platform/home'
 }
+
+// 天梁平台地址配置
+const TLPlatform = {
+  development: 'https://t-tl.wh-ge.com/projectOverview',
+  test:        'https://t-tl.wh-ge.com/projectOverview',
+  production:  'https://tl.wh-ge.com/projectOverview',
+};
 export {
   fileIconList,
   dogKey,
@@ -314,5 +321,6 @@ export {
   ossClientInfo,
   PACKAGE_TYPE_TT_LEFTMENU,
   PACKAGE_TYPE_TT_LISTNAME,
-  TFPlatform
+  TFPlatform,
+  TLPlatform
 }

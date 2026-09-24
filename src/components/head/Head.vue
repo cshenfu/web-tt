@@ -149,7 +149,7 @@
     import windPlatformIcon from '@/assets/img/head/wind.png';
     import lightPlatformIcon from '@/assets/img/head/light.png';
     import weatherPlatformIcon from '@/assets/img/head/tiantong.png';
-    import { TJPlatform, TFPlatform } from '@/assets/js/static';
+    import { TJPlatform, TFPlatform,TLPlatform } from '@/assets/js/static';
 
     const publicDataStore = usePublicDataStore();
     const router = useRouter();
@@ -183,9 +183,14 @@
         }
     };
 
-    const goTianliang = () => {
-        router.push({ path: '/tianliang' });
-    };
+    // 原：const goTianliang = () => { router.push({ path: '/tianliang' }); };
+
+// 改成：
+const goTianliang = () => {
+    targetWindow = window.open(
+        TLPlatform[process.env.NODE_ENV] + '?origin=wh'
+    );
+};
 
     let targetWindow = null;
     const goPlatFrom = (item) => {
