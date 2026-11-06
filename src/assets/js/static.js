@@ -259,9 +259,9 @@ const tdKeyList = ['73d12bf9ba3a754d082c3187012ae118', '145553950507d4901480f35f
 const dogKey = 1;
 // 机密狗配置环境文件
 const configurationPath = {
-  1: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/configuration/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x86%29.rar',
-  2: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/configuration/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x64%29.rar',
-  3: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/configuration/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x64%29.rar'
+  1: 'https://rustfs.wh-ge.com/whln-prod-public/configuration/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x86%29.rar',
+  2: 'https://rustfs.wh-ge.com/whln-prod-public/configuration/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x64%29.rar',
+  3: 'https://rustfs.wh-ge.com/whln-prod-public/configuration/%E8%BF%90%E8%A1%8C%E7%A8%8B%E5%BA%8F%28x64%29.rar'
 }
 const templatePath = {
   // 场区点位模板
@@ -278,9 +278,9 @@ const templatePath = {
   anemometerTower: 'https://rustfs.wh-ge.com/whln-prod-public/template/%E6%B5%8B%E9%A3%8E%E5%A1%94%E5%AF%BC%E5%85%A5%E6%A8%A1%E6%9D%BF.csv',
 }
 // 用户操作指南文件
-const guideReportPath = 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/configuration/%E4%B8%80%E9%94%AE%E9%A3%8E%E7%94%B5%E5%8F%AF%E7%A0%94%E4%BA%A7%E5%93%81%E6%93%8D%E4%BD%9C%E8%AF%B4%E6%98%8E%E6%89%8B%E5%86%8C.pdf';
+const guideReportPath = 'https://rustfs.wh-ge.com/whln-prod-public/configuration/%E4%B8%80%E9%94%AE%E9%A3%8E%E7%94%B5%E5%8F%AF%E7%A0%94%E4%BA%A7%E5%93%81%E6%93%8D%E4%BD%9C%E8%AF%B4%E6%98%8E%E6%89%8B%E5%86%8C.pdf';
 // pdfview插件配置文件
-const pdfViewConfigurationPath = 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/configuration/viewer.properties';
+const pdfViewConfigurationPath = 'https://rustfs.wh-ge.com/whln-prod-public/configuration/viewer.properties';
 // 天机平台地址配置
 const TJPlatform = {
   wind: {

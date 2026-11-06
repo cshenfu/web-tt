@@ -451,7 +451,7 @@
                 state: 'test_snsapi_userinfo',
                 style: 'black',
                 self_redirect: true,
-                href: 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com/website/wx.css',
+                href: 'https://rustfs.wh-ge.com/whln-prod-public/website/wx.css',
                 onRead: function (isReady) {
                     console.log('isReady', isReady);
                 },

@@ -307,7 +307,7 @@
                 'https://whln.obs.cn-north-4.myhuaweicloud.com:443'
             ];
             // 目标阿里云域名前缀
-            const newDomain = 'https://whln-prod-public.oss-cn-beijing.aliyuncs.com';
+            const newDomain = 'https://rustfs.wh-ge.com/whln-prod-public';
             
             let newFilePath = item.filePath;
             // 遍历旧域名列表，匹配到则替换前缀
