@@ -59,9 +59,9 @@ const isDisabledDevtool = () => {
  * @param {string} region - OSS区域名称（可选，默认为'oss-cn-beijing'）
  * @returns {string|null} - 提取的路径部分，如果无法匹配则返回null
  */
- const extractOssPath = (url, region = 'oss-cn-beijing', isSplice) => {
+ const extractOssPath = (url, region = 'rustfs.wh-ge', isSplice) => {
   let result = null;
-  let isRegion = region?region :'oss-cn-beijing'
+  let isRegion = region?region :'rustfs.wh-ge'
   // 转义区域名称中的特殊字符
   const escapedRegion = isRegion.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const regex = new RegExp(`${escapedRegion}\\.aliyuncs\\.com\\/(.*)`);

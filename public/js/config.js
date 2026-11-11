@@ -19,17 +19,17 @@ const $config_api = {
 const $config_oss = {
     development: {
         bucketname: 'whln-test-private',
-        region: 'oss-cn-beijing',
-        publicBucketname: 'whln-public',
+        region: 'rustfs.wh-ge',
+        publicBucketname: 'whln-test-public',
     },
     test: {
         bucketname: 'whln-test-private',
-        region: 'oss-cn-beijing',
-        publicBucketname: 'whln-public',
+        region: 'rustfs.wh-ge',
+        publicBucketname: 'whln-test-public',
     },
     production: {
         bucketname: 'whln-prod-private',
-        region: 'oss-cn-beijing',
+        region: 'rustfs.wh-ge',
         publicBucketname: 'whln-prod-public',
     },
 }
